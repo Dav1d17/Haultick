@@ -10,54 +10,54 @@ Screenshots (optional): add your own captures at these paths and uncomment below
 
 ## Features
 
-- **Focused two-view workspace:** `Dashboard` for live KPIs, category/monthly charts, and stock alerts; `Management` for resizable split-pane `Items & Costs` and `Sales Log`, plus a clean `Settings` drawer.
-- **Exact integer minor-unit accounting:** Every price, shipping charge, sale fee, COGS, stock value, and profit figure is stored and computed in exact integer minor units (`×100`) with cumulative `BigInt` rounding—so `Stock Value Left + In-Transit Value + COGS === Total Spent` reconciles to the exact unit with zero floating-point drift.
-- **"On the Way" / In-Transit Stock:** Mark any purchase or restock batch as **On the Way** with an optional expected arrival date and copyable tracking note. Paid incoming hauls count toward `Total Spent` and `Net Cash`, stay out of sellable `Qty Left` until arrival, and reconcile separately as `In-Transit Value`. Mark shipments delivered in one click with instant `Ctrl+Z` Undo.
-- **Top 30 global display currencies:** Searchable currency selector in Settings supporting the top 30 global ISO 4217 currencies (including `USD`, `EUR`, `GBP`, `JPY`, `ILS`, and 25 more — display symbol only with no FX conversion and fixed 2-decimal precision across all currencies).
-- **Fast reseller entry & shortcuts:** `Ctrl+I` / `Alt+N` to add stock, `Ctrl+J` / `Alt+S` to record a sale (Total or Per-unit mode with exact bundle preservation and past-deal chips), `/` to search, `Ctrl+K` for Quick Actions, and `Ctrl+Z` to undo.
-- **Bilingual & accessible:** Full mixed Hebrew/English (`dir="auto"` text + `dir="ltr"` numeric isolation), Light/Dark/System themes, UTF-8 BOM CSV (with Excel formula-injection protection), and styled multi-sheet Excel (`.xlsx`) exports.
-- **Safe local storage:** Atomic writes with retry resilience, 20 auto-rotated rolling backup snapshots, automatic pre-migration backups on schema upgrades, and JSON backup/restore.
+- Two main views: `Dashboard` for totals, charts, and stock alerts, and `Management` for a split view of your items and sales log (plus a `Settings` panel).
+- Integer math instead of floats: prices, shipping, fees, COGS, stock value, and profit are stored as whole numbers (x100) with `BigInt` rounding, so `Stock Value Left + In-Transit Value + COGS` always matches `Total Spent` without rounding drift.
+- "On the Way" batches: mark purchases or restocks as still shipping, with an optional ETA and tracking note. They count toward `Total Spent` and `Net Cash`, stay out of sellable `Qty Left` until delivered, and show up separately under `In-Transit Value`. You can mark them delivered in one click (and undo with `Ctrl+Z`).
+- 30 display currencies: searchable picker in Settings covering the top 30 ISO 4217 currencies (USD, EUR, GBP, JPY, ILS, and 25 others). It changes the symbol only (no exchange-rate conversion) and keeps 2 decimal places across all currencies.
+- Keyboard shortcuts: `Ctrl+I` / `Alt+N` to add stock, `Ctrl+J` / `Alt+S` to log a sale (total or per-unit, bundles, and past-deal presets), `/` to search, `Ctrl+K` for quick actions, and `Ctrl+Z` to undo.
+- Hebrew + English support: mixed RTL/LTR text works with `dir="auto"` while numbers stay `dir="ltr"`. Includes light, dark, and system themes, CSV export (UTF-8 BOM, Excel formula-injection safe), and `.xlsx` export.
+- Local backups: atomic file saves with retries, 20 rolling backup snapshots, automatic backups before schema upgrades, and manual JSON export/import.
 
 ## Privacy
 
-Haultick is **100% local-first — no cloud storage, no accounts, no analytics, and no tracking**. Your inventory lives exclusively on your machine (see [PRIVACY.md](PRIVACY.md)). Optional in-app update checks only fetch public release metadata from GitHub Releases when you click **Check for Updates** (or opt in to launch checks) and never transmit inventory data.
+Everything is stored on your computer. There are no accounts, no cloud sync, no analytics, and no tracking (see [PRIVACY.md](PRIVACY.md)). If you check for updates, the app only pulls public release info from GitHub Releases and never sends your inventory data.
 
 ## Installer vs. Portable (Windows x64)
 
-- **`Haultick-Setup-1.0.0.exe` (Recommended):** Per-user Windows installer (no administrator / UAC prompt required). Creates Start Menu and Desktop shortcuts and supports seamless in-app auto-updates.
-- **`Haultick-Portable-1.0.0.exe` (No-install):** Single standalone executable you can run from any folder or USB drive.
+- `Haultick-Setup-1.0.0.exe` (recommended): Installs per-user with no admin prompt. Adds Start Menu and Desktop shortcuts and supports in-app updates.
+- `Haultick-Portable-1.0.0.exe`: Standalone exe that runs without installing from any folder or USB drive.
 
-Both builds share the same local data folder (`%AppData%\Haultick` on Windows, `~/Library/Application Support/Haultick` on macOS), so switching between portable and installed keeps your saved data intact. Brand-new installs with no existing save file start 100% blank.
+Both versions use the same save folder (`%AppData%\Haultick` on Windows, `~/Library/Application Support/Haultick` on macOS), so switching between them keeps your data. Fresh installs with no existing save file start completely blank.
 
-> **Windows SmartScreen note:** Community releases are currently unsigned. On first launch, Windows SmartScreen may show a "Windows protected your PC" prompt—click **More info → Run anyway** (and you can verify the download against `SHA256SUMS.txt` on the release page).
+> Note: Builds are unsigned right now, so Windows SmartScreen may show a "Windows protected your PC" warning the first time you run them. Click **More info > Run anyway**. You can verify the files using `SHA256SUMS.txt` on the release page.
 
-## How Auto-Updates Work
+## How Updates Work
 
-- **Installed build (`Haultick-Setup-*.exe`):** Open **Settings → About & updates** and click **Check for Updates** (or optionally enable automatic read-only checks on launch). When a newer version is published on [GitHub Releases](https://github.com/Dav1d17/Haultick/releases), Haultick lets you download it with a live progress bar and click **Restart & Install** when ready. Haultick never force-restarts while you are working, flushes all pending saves before quitting, and keeps all local inventory and snapshots untouched.
-- **Portable build (`Haultick-Portable-*.exe`):** In-app auto-updates are disabled in portable mode; download the newer `Haultick-Portable-x.y.z.exe` directly from [GitHub Releases](https://github.com/Dav1d17/Haultick/releases).
+- **Installed build (`Haultick-Setup-*.exe`):** Open **Settings > About & updates** and click **Check for Updates** (or turn on automatic checks on launch). When a new version is out on [GitHub Releases](https://github.com/Dav1d17/Haultick/releases), you can download it inside the app and click **Restart & Install** whenever you're ready. It won't force-restart on its own, and pending saves are flushed before it closes.
+- **Portable build (`Haultick-Portable-*.exe`):** In-app updates are turned off in portable mode. Grab the latest `Haultick-Portable-x.y.z.exe` from [GitHub Releases](https://github.com/Dav1d17/Haultick/releases).
 
 ## Local Development & Building
 
-Requirements: Node.js 22+ (or 24) and pnpm 10+.
+Requires Node.js 22+ (or 24) and pnpm 10+.
 
 ```bash
 # Install dependencies
 pnpm install
 
-# Typecheck & run unit tests
+# Typecheck and run unit tests
 pnpm typecheck
 pnpm test
 
-# Build renderer + Electron main/preload + icons
+# Build renderer, Electron main/preload, and icons
 pnpm build
 
-# Package Windows NSIS installer, Portable .exe, blockmap, latest.yml & SHA256SUMS.txt into dist/
+# Package Windows installer, portable exe, blockmap, latest.yml, and SHA256SUMS.txt into dist/
 pnpm dist:win
 
-# Package Portable .exe only
+# Package portable exe only
 pnpm portable
 ```
 
 ## License
 
-> **Note for repository owner:** Confirm and add a `LICENSE` file (for example, MIT) in the repository root before publishing `v1.0.0`.
+Released under the [MIT License](LICENSE).
