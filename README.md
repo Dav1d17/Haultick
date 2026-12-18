@@ -38,6 +38,7 @@ In **Management**, search for an item or tracking note on the left while you che
 ## Features
 
 - **Purchases and restocks.** Record unit costs, shipping, and extra expenses by batch. Set a low-stock alert for each item and add an expected date or tracking note to incoming orders.
+- **Package tracking.** Enter a tracking number in **Tracking / Note**. Haultick suggests a carrier offline. Change it in the batch form, copy the number, or click **Track Package** to open the carrier’s site in your browser. Unrecognized numbers use 17TRACK.
 - **Sales and margins.** Enter a bundle total or a per-unit price, reuse a past deal, and see the break-even amount before saving. Filter sales by channel or date.
 - **Reports.** Compare spending, revenue, and profit by category. Select a category to see its items, or switch years to compare monthly performance.
 - **Display options.** Choose light, dark, or system mode. Mix Hebrew and English in item names and notes. Pick from 30 display currencies, all shown with two decimal places. Changing the symbol doesn't convert prices.
@@ -74,8 +75,8 @@ Everything is stored on your computer. There are no accounts, no cloud sync, no 
 
 Choose a Windows x64 build from [GitHub Releases](https://github.com/Dav1d17/Haultick/releases).
 
-- `Haultick-Setup-1.0.0.exe` (recommended): Installs per-user with no admin prompt. Adds Start Menu and Desktop shortcuts and supports in-app updates.
-- `Haultick-Portable-1.0.0.exe`: Standalone exe that runs without installing from any folder or USB drive.
+- `Haultick-Setup-*.exe` (recommended): Installs per-user with no admin prompt. Adds Start Menu and Desktop shortcuts and supports in-app updates.
+- `Haultick-Portable-*.exe`: Standalone exe that runs without installing from any folder or USB drive.
 
 Both versions use the same save folder (`%AppData%\Haultick` on Windows, `~/Library/Application Support/Haultick` on macOS), so switching between them keeps your data. Fresh installs with no existing save file start completely blank.
 

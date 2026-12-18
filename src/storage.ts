@@ -62,6 +62,7 @@ function browserStore(): API {
       isPortable: false,
     }),
     openExternal: async () => false,
+    trackPackage: async () => false,
     updaterState: async () => unavailableUpdate,
     checkUpdates: async () => unavailableUpdate,
     downloadUpdate: async () => unavailableUpdate,

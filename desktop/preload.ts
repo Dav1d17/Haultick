@@ -9,6 +9,7 @@ const api: API = {
   action: (a) => ipc.invoke('action', a),
   appInfo: () => ipc.invoke('appInfo'),
   openExternal: (url) => ipc.invoke('openExternal', url),
+  trackPackage: (input) => ipc.invoke('trackPackage', input),
   updaterState: () => ipc.invoke('updater:state'),
   checkUpdates: () => ipc.invoke('updater:check'),
   downloadUpdate: () => ipc.invoke('updater:download'),

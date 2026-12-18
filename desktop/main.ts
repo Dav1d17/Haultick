@@ -26,6 +26,7 @@ import {
 } from './security'
 import { UpdateController, defaultUpdateConfigPath, isPortableRuntime } from './updater'
 import { today, validate } from '../src/model'
+import { trackingInfo } from '../src/tracking'
 
 // Lock userData folder name and exact casing consistently across installed, portable, and macOS builds,
 // while preserving --user-data-dir overrides for isolated tests.
@@ -198,6 +199,14 @@ function create() {
     const safeUrl = isSafeHttpsUrl(rawUrl)
     if (!safeUrl) throw Error('Invalid external URL')
     await shell.openExternal(safeUrl)
+    return true
+  })
+  ipcMain.handle('trackPackage', async (e, input: unknown) => {
+    check(e)
+    // Build the destination here. Never trust a renderer-supplied URL.
+    const tracking = trackingInfo(input)
+    if (!tracking) throw Error('Invalid tracking number')
+    await shell.openExternal(tracking.url)
     return true
   })
   ipcMain.handle('updater:state', (e) => {
