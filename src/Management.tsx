@@ -28,6 +28,7 @@ import {
   today,
 } from './model'
 import { Badge } from './Dashboard'
+import { TrackingActions } from './TrackingActions'
 
 export type Panel =
   | { kind: 'settings' | 'quick' }
@@ -864,7 +865,7 @@ export function Details({
         .slice()
         .reverse()
         .map((b) => (
-          <div className="batch" key={b.id}>
+          <div className="batch purchaseBatch" key={b.id}>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <b className="num">
@@ -883,7 +884,7 @@ export function Details({
                   ? ` · Delivered ${showDate(b.deliveredDate)}`
                   : ''}
               </small>
-              {b.trackingNote && (
+              {b.trackingNote && b.deliveryStatus !== 'on_the_way' && (
                 <div className="trackingNote selectable">
                   <Truck size={12} aria-hidden="true" />
                   <bdi dir="auto">{b.trackingNote}</bdi>
@@ -931,6 +932,9 @@ export function Details({
               >
                 <Trash2 />
               </button>
+            )}
+            {b.deliveryStatus === 'on_the_way' && b.trackingNote && (
+              <TrackingActions value={b.trackingNote} />
             )}
           </div>
         ))}

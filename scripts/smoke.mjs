@@ -20,7 +20,7 @@ const positional = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const exePath = positional[0]
   ? path.resolve(positional[0])
   : path.resolve('release/win-unpacked/Haultick.exe')
-const expectedVersion = positional[1] || '1.0.0'
+const expectedVersion = positional[1] || JSON.parse(fs.readFileSync('package.json', 'utf8')).version
 
 const errors = []
 let app, page
@@ -162,16 +162,59 @@ try {
   await field('Cost each ($)').fill('80')
   await dialogButton('On the Way').click()
   await field('Expected date').fill('2026-12-28')
-  await field('Tracking / Note').fill('DHL-V1-777')
+  // Exercise the real preload and main process, stopping at the OS boundary.
+  const requests = []
+  page.on('request', (request) => {
+    if (/^https?:/i.test(request.url())) requests.push(request.url())
+  })
+  await app.evaluate(({ shell }) => {
+    globalThis.opened = []
+    shell.openExternal = async (url) => { globalThis.opened.push(url) }
+  })
+  const opened = () => app.evaluate(() => globalThis.opened)
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async (value) => { window.copied = value }
+  })
+  const tracking = field('Tracking / Note')
+  const carrier = field('Tracking carrier')
+  await tracking.fill('הערה פרטית 1234567890')
+  assert.equal(await dialogButton('Track Package').count(), 0)
+  await tracking.fill('1234 5678 9012')
+  assert.equal(await carrier.locator('option:checked').innerText(), 'Auto · FedEx')
+  await carrier.selectOption('DHL')
+  await dialogButton('Copy').click()
+  await page.waitForFunction(() => window.copied === '123456789012')
+  assert.deepEqual(await opened(), [])
+  await dialogButton('Track Package').click()
+  await shot('tracking-form')
+  assert.deepEqual(await opened(), ['https://www.dhl.com/global-en/home/tracking.html?tracking-id=123456789012'])
   await dialogButton('Add item').click()
   await page.getByText('Incoming item added').waitFor()
   await dismiss()
 
   await button('Management').click()
-  await page.locator('#inventorySearch').fill('DHL-V1-777')
+  await page.locator('#inventorySearch').fill('123456789012')
   await page.getByText('אוזניות Pro Max').waitFor()
   await page.locator('.badge.transit').waitFor()
   await page.locator('#inventorySearch').fill('')
+
+  await page.locator('.entryMain').first().click()
+  await page.locator('.trackingActions .badge').filter({ hasText: 'DHL' }).waitFor()
+  await page.getByTitle('Edit item and batch').click()
+  assert.equal(await carrier.inputValue(), 'DHL')
+  await carrier.selectOption('')
+  await tracking.fill('zz123456789xy')
+  await dialogButton('Save changes').click()
+  await page.getByText('Item updated').waitFor()
+  await dismiss()
+  await page.locator('.entryMain').first().click()
+  await dialogButton('Track Package').click()
+  await shot('tracking-details')
+  assert.equal((await opened())[1], 'https://www.17track.net/en#nums=ZZ123456789XY')
+  await assert.rejects(page.evaluate(() => window.haultick.trackPackage('http://example.com/123456')))
+  assert.equal((await opened()).length, 2)
+  assert.deepEqual(requests, [])
+  await page.keyboard.press('Escape')
 
   await page.locator('.deliverBtn').first().click()
   await page.getByText('Batch marked delivered').waitFor()

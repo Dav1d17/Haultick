@@ -42,6 +42,7 @@ export interface API {
   action: (a: Action) => Promise<void>
   appInfo: () => Promise<AppInfo>
   openExternal: (url: string) => Promise<boolean>
+  trackPackage: (input: string) => Promise<boolean>
   updaterState: () => Promise<UpdateState>
   checkUpdates: () => Promise<UpdateState>
   downloadUpdate: () => Promise<UpdateState>

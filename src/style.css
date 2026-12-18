@@ -1642,6 +1642,40 @@ button.link.deliverBtn:hover {
   width: 100%;
   align-self: stretch;
 }
+.purchaseBatch {
+  flex-wrap: wrap;
+}
+.trackingActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 8px 10px;
+  background: var(--bg);
+  border-radius: 9px;
+  font-size: 12px;
+  min-width: 0;
+  flex-basis: 100%;
+}
+.trackingActions bdi {
+  flex-basis: 100%;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.trackingActions .carrier {
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 600;
+  padding: 5px;
+  border-radius: 7px;
+}
+.trackingActions option {
+  background: var(--surface);
+  color: var(--text);
+}
+.trackingActions [role="status"]:empty {
+  display: none;
+}
 .trackingNote {
   display: flex;
   align-items: center;

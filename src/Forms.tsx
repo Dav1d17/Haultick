@@ -1,6 +1,7 @@
 import { useRef, useState, useMemo, type FormEvent } from 'react'
 import { ChevronDown, Check, Truck, PackageCheck } from 'lucide-react'
 import type { Commit } from './session'
+import { TrackingActions } from './TrackingActions'
 import {
   type Data,
   type Row,
@@ -297,6 +298,9 @@ export function ItemForm({
               onChange={(e) => setTrackingNote(e.target.value)}
             />
           </label>
+        )}
+        {deliveryStatus === 'on_the_way' && (
+          <TrackingActions value={trackingNote} onChange={setTrackingNote} />
         )}
         {!restock && (
           <>
