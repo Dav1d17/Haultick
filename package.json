@@ -2,6 +2,7 @@
   "name": "haultick",
   "productName": "Haultick",
   "version": "1.0.0",
+  "license": "UNLICENSED",
   "description": "100% local inventory, purchase, and profit tracker",
   "author": "Haultick Contributors",
   "repository": "https://github.com/Dav1d17/Haultick",
