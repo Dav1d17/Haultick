@@ -1,6 +1,6 @@
 # Haultick
 
-A fast, 100% local desktop inventory, haul, purchase, and profit tracker for resellers—built with Electron, React, TypeScript, Vite, and Tailwind CSS.
+Desktop app for keeping track of what you buy, orders still on the way, and your actual profit after fees. All data stays on your PC with no account or cloud sync. Built with Electron, React, TypeScript, Vite, and Tailwind CSS.
 
 <!--
 Screenshots (optional): add your own captures at these paths and uncomment below:
