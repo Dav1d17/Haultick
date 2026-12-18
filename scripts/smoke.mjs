@@ -1,0 +1,332 @@
+import { _electron } from 'playwright'
+import path from 'node:path'
+import fs from 'node:fs'
+import os from 'node:os'
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { setTimeout as sleep } from 'node:timers/promises'
+
+const outDir = path.resolve('.smoke', 'v1')
+fs.mkdirSync(outDir, { recursive: true })
+const work = fs.mkdtempSync(path.join(os.tmpdir(), 'haultick-smoke-'))
+const profile = path.join(work, 'profile')
+fs.mkdirSync(profile, { recursive: true })
+
+const cleanEnv = { ...process.env }
+delete cleanEnv.ELECTRON_RUN_AS_NODE
+
+const localMode = process.argv.includes('--local')
+const positional = process.argv.slice(2).filter((a) => !a.startsWith('--'))
+const exePath = positional[0]
+  ? path.resolve(positional[0])
+  : path.resolve('release/win-unpacked/Haultick.exe')
+const expectedVersion = positional[1] || '1.0.0'
+
+const errors = []
+let app, page
+
+async function launch(userDataDir = profile) {
+  app = await _electron.launch(
+    localMode
+      ? { args: ['--user-data-dir=' + userDataDir, '.'], env: cleanEnv }
+      : {
+          executablePath: exePath,
+          args: ['--user-data-dir=' + userDataDir],
+          env: cleanEnv,
+        },
+  )
+  page = await app.firstWindow()
+  page.setDefaultTimeout(8000)
+  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message))
+  page.on('console', (m) => {
+    if (['error', 'warning'].includes(m.type())) errors.push(m.type() + ': ' + m.text())
+  })
+  const actualUserData = await app.evaluate(({ app }) => app.getPath('userData'))
+  assert.equal(path.resolve(actualUserData), path.resolve(userDataDir))
+  await page.locator('h1').waitFor()
+}
+
+async function closeApp() {
+  if (app) {
+    await app.close()
+    app = null
+  }
+}
+
+async function aligned() {
+  const failures = await page.evaluate(() => {
+    const cards = [...document.querySelectorAll('.metric')].map((e) => e.getBoundingClientRect())
+    const chart = [...document.querySelectorAll('.chart')].map((e) => e.getBoundingClientRect())
+    const issues = []
+    if (cards.length !== 8 || chart.length < 2) return ['missing cards/charts']
+    for (const line of [cards.slice(0, 4), cards.slice(4)]) {
+      for (const [a, b] of [
+        [line[0].left, chart[0].left],
+        [line[1].right, chart[0].right],
+        [line[2].left, chart[1].left],
+        [line[3].right, chart[1].right],
+      ]) {
+        if (Math.abs(a - b) > 0.75) issues.push(`align ${a} vs ${b}`)
+      }
+      for (const card of line) {
+        if (Math.abs(card.height - cards[0].height) > 0.75)
+          issues.push(`row height ${card.height} vs ${cards[0].height}`)
+      }
+    }
+    for (const el of document.querySelectorAll('.metric strong,.metric span,.chartHead')) {
+      if (el.scrollWidth > el.clientWidth + 1) issues.push('overflow: ' + el.innerText)
+    }
+    return issues
+  })
+  assert.deepEqual(failures, [])
+}
+
+async function shot(name) {
+  await page.evaluate(() => document.fonts.ready)
+  await sleep(250)
+  await page.screenshot({ path: path.join(outDir, name + '.png') })
+  const overflowX = await page.locator('main').evaluate((e) => e.scrollWidth > e.clientWidth + 1)
+  assert.equal(overflowX, false, `Horizontal overflow in ${name}`)
+}
+
+const button = (name) => page.getByRole('button', { name, exact: true })
+const dialogButton = (name) => page.locator('dialog').getByRole('button', { name, exact: true })
+const field = (name) => page.getByLabel(name, { exact: true })
+const dismiss = async () => {
+  if (await page.getByTitle('Dismiss').count()) await page.getByTitle('Dismiss').click()
+}
+
+try {
+  // 1. Blank first launch (Light)
+  await launch(profile)
+  await button('Add your first item').waitFor()
+  assert.equal(fs.existsSync(path.join(profile, 'inventory.json')), false)
+  await aligned()
+  await shot('01-empty-light-dashboard')
+  await button('Management').click()
+  await page.getByText('Add an inventory item first', { exact: false }).waitFor()
+  await shot('02-empty-light-management')
+
+  // Check Settings live version, currency combobox, updater UI & security/CSP
+  await page.getByTitle(/^Settings/).click()
+  const verText = await page.getByTestId('app-version').textContent()
+  assert.equal(verText?.trim(), 'Haultick v' + expectedVersion)
+  await page.getByText('100% local — no cloud, no tracking').waitFor()
+  await page.getByTestId('update-panel').waitFor()
+
+  // Search Top-30 currency combobox (starts at USD default -> select JPY -> switch back to USD)
+  const currencyInput = page.locator('#currency')
+  assert.equal(await currencyInput.inputValue(), 'USD — US Dollar ($)')
+  await currencyInput.click()
+  await currencyInput.fill('JPY')
+  await page.locator('#currency-opt-JPY').click()
+  await page.getByText('Display currency set to JPY', { exact: false }).waitFor()
+  await dismiss()
+  await currencyInput.click()
+  await currencyInput.fill('USD')
+  await page.locator('#currency-opt-USD').click()
+  await dismiss()
+
+  // Verify security prefs & strict CSP
+  const sec = await app.evaluate(({ BrowserWindow }) => {
+    const p = BrowserWindow.getAllWindows()[0].webContents.getLastWebPreferences()
+    return { sandbox: p.sandbox, contextIsolation: p.contextIsolation, nodeIntegration: p.nodeIntegration }
+  })
+  assert.deepEqual(sec, { sandbox: true, contextIsolation: true, nodeIntegration: false })
+  const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')
+  assert(csp.includes("default-src 'none'"))
+  assert(csp.includes("script-src 'self'"))
+  assert(csp.includes("connect-src 'none'"))
+  assert(!csp.includes('unsafe-eval'))
+
+  // 2. Regression: Insert Demo -> immediate Wipe in-session (2-step confirm)
+  await button('Load demo data').click()
+  await page.getByText('Demo data loaded').waitFor()
+  await dismiss()
+  await button('Management').click()
+  await page.locator('.chipToggle').click()
+  assert((await page.locator('.management section').first().locator('.entry').count()) >= 2)
+  await page.locator('.chipToggle').click()
+
+  await page.getByTitle(/^Settings/).click()
+  await button('Wipe all data').click()
+  await page.getByPlaceholder('Type WIPE to confirm').fill('WIPE')
+  await button('Permanently wipe data').click()
+  await button('Add your first item').waitFor()
+  await dismiss()
+
+  // 3. Full On the Way workflow: Add -> Filter -> Search Tracking -> 1-click Deliver -> Undo -> 2nd batch opens drawer
+  await button('Add your first item').click()
+  await field('Item name').fill('אוזניות Pro Max')
+  await field('Qty bought').fill('5')
+  await field('Cost each ($)').fill('80')
+  await dialogButton('On the Way').click()
+  await field('Expected date').fill('2026-12-28')
+  await field('Tracking / Note').fill('DHL-V1-777')
+  await dialogButton('Add item').click()
+  await page.getByText('Incoming item added').waitFor()
+  await dismiss()
+
+  await button('Management').click()
+  await page.locator('#inventorySearch').fill('DHL-V1-777')
+  await page.getByText('אוזניות Pro Max').waitFor()
+  await page.locator('.badge.transit').waitFor()
+  await page.locator('#inventorySearch').fill('')
+
+  await page.locator('.deliverBtn').first().click()
+  await page.getByText('Batch marked delivered').waitFor()
+  assert.equal(await page.locator('.badge.good').count(), 1)
+  await page.keyboard.press('Control+z')
+  await page.getByText('Change undone').waitFor()
+  await page.locator('.badge.transit').waitFor()
+  await dismiss()
+
+  await button('Restock').first().click()
+  await field('Qty bought').fill('3')
+  await field('Cost each ($)').fill('75')
+  await dialogButton('On the Way').click()
+  await field('Tracking / Note').fill('UPS-BATCH-2')
+  await dialogButton('Add stock').click()
+  await page.getByText('Incoming stock added').waitFor()
+  await dismiss()
+
+  await page.locator('.deliverBtn').first().click()
+  await page.locator('dialog.details').waitFor()
+  await page.locator('dialog.details .deliverBtn').first().click()
+  await page.getByText('Batch marked delivered').waitFor()
+  assert.equal(await page.locator('dialog.details .deliverBtn').count(), 1)
+  await page.keyboard.press('Control+z')
+  await page.getByText('Change undone').waitFor()
+  assert.equal(await page.locator('dialog.details .deliverBtn').count(), 2)
+  await page.keyboard.press('Escape')
+  await dismiss()
+
+  // 4. Isolated Stackwell -> Haultick copy-only migration check
+  await closeApp()
+  const migParent = path.join(work, 'mig')
+  const fakeLegacy = path.join(migParent, 'Stackwell')
+  const fakeHaultick = path.join(migParent, 'Haultick')
+  fs.mkdirSync(fakeLegacy, { recursive: true })
+  fs.mkdirSync(fakeHaultick, { recursive: true })
+  const legacyPayload = JSON.stringify({
+    schemaVersion: 3,
+    theme: 'light',
+    split: 0.5,
+    low: 2,
+    currency: 'ILS',
+    categories: ['Electronics'],
+    items: [
+      {
+        id: 'mig-1',
+        name: 'Migrated Legacy Speaker',
+        category: 'Electronics',
+        low: 2,
+        batches: [{ id: 'mb-1', qty: 4, cost: 5000, extra: 0, date: '2026-10-01', notes: '', deliveryStatus: 'in_stock' }],
+      },
+    ],
+    sales: [],
+  })
+  const legacyFile = path.join(fakeLegacy, 'inventory.json')
+  fs.writeFileSync(legacyFile, legacyPayload)
+  const legacyHashBefore = createHash('sha256').update(fs.readFileSync(legacyFile)).digest('hex')
+  await launch(fakeHaultick)
+  await button('Management').click()
+  await page.getByText('Migrated Legacy Speaker').waitFor()
+  const legacyHashAfter = createHash('sha256').update(fs.readFileSync(legacyFile)).digest('hex')
+  assert.equal(legacyHashAfter, legacyHashBefore)
+  assert.equal(fs.existsSync(path.join(fakeHaultick, '.migrated-from-stackwell')), true)
+  assert.equal(fs.existsSync(path.join(fakeLegacy, '.migrated-from-stackwell')), false)
+
+  // 5. Mixed Hebrew/English stress dataset with On the Way batches (Light, Narrow 1024x700, Dark, Settings)
+  await closeApp()
+  const stressProfile = path.join(work, 'stress')
+  fs.mkdirSync(stressProfile, { recursive: true })
+  const stressData = {
+    schemaVersion: 3,
+    theme: 'light',
+    split: 0.5,
+    low: 2,
+    currency: 'ILS',
+    categories: ['Electronics', 'ציוד לבית', 'Accessories', 'מתנות', 'Clothing'],
+    items: [
+      {
+        id: 'i1',
+        name: 'אוזניות אלחוטיות Pro 2026',
+        category: 'Electronics',
+        low: 2,
+        batches: [
+          { id: 'b1', qty: 10, cost: 6800, extra: 1500, date: '2026-01-12', notes: '', deliveryStatus: 'in_stock' },
+          { id: 'b2', qty: 5, cost: 6400, extra: 800, date: '2026-12-10', notes: 'משלוח אווירי', deliveryStatus: 'on_the_way', expectedDate: '2026-12-25', trackingNote: 'DHL #IL-88412' },
+        ],
+      },
+      {
+        id: 'i2',
+        name: 'מארז מתנה יוקרתי Winter Edition',
+        category: 'מתנות',
+        low: 3,
+        batches: [
+          { id: 'b3', qty: 12, cost: 4200, extra: 500, date: '2026-12-15', notes: '', deliveryStatus: 'on_the_way', expectedDate: '2026-12-29', trackingNote: 'FedEx #7721' },
+        ],
+      },
+      {
+        id: 'i3',
+        name: 'Canvas Tote Bag Ultra-Long Edition Name For Stress Checking 2026',
+        category: 'Accessories',
+        low: 4,
+        batches: [
+          { id: 'b4', qty: 15, cost: 1650, extra: 400, date: '2026-02-05', notes: '', deliveryStatus: 'in_stock' },
+        ],
+      },
+      {
+        id: 'i4',
+        name: 'מנורת שולחן LED חכמה',
+        category: 'ציוד לבית',
+        low: 2,
+        batches: [
+          { id: 'b5', qty: 8, cost: 9100, extra: 1200, date: '2026-03-10', notes: '', deliveryStatus: 'in_stock' },
+        ],
+      },
+    ],
+    sales: [
+      { id: 's1', itemId: 'i1', qty: 7, total: 98000, fees: 1500, date: '2026-05-14', channel: 'Online', notes: '' },
+      { id: 's2', itemId: 'i3', qty: 13, total: 58500, fees: 900, date: '2026-07-22', channel: 'מזומן', notes: '' },
+      { id: 's3', itemId: 'i4', qty: 6, total: 114000, fees: 2200, date: '2026-11-08', channel: 'Card', notes: 'הזמנה מיוחדת' },
+    ],
+  }
+  fs.writeFileSync(path.join(stressProfile, 'inventory.json'), JSON.stringify(stressData))
+
+  await launch(stressProfile)
+  await aligned()
+  await shot('03-stress-light-dashboard')
+  await button('Management').click()
+  await shot('04-stress-light-management')
+
+  // Narrow 1024x700 window check
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1024, 700))
+  await sleep(200)
+  await shot('05-narrow-1024x700-management')
+  await button('Dashboard').click()
+  await aligned()
+  await shot('06-narrow-1024x700-dashboard')
+
+  // Dark Mode check at full size + Settings -> About with new logo, currency dropdown & updater UI
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1320, 895))
+  await page.getByTitle('Switch to dark mode').click()
+  await page.locator('.app.dark').waitFor()
+  await dismiss()
+  await aligned()
+  await shot('07-stress-dark-dashboard')
+  await button('Management').click()
+  await shot('08-stress-dark-management')
+  await page.getByTitle(/^Settings/).click()
+  await page.locator('.modalBody').evaluate((el) => { el.scrollTop = 0 })
+  await shot('09-settings-dark-top')
+  await page.locator('.modalBody').evaluate((el) => { el.scrollTop = el.scrollHeight })
+  await shot('10-settings-dark-about')
+
+  assert.deepEqual(errors, [])
+  console.log('HAULTICK_V1_SMOKE_OK', { version: expectedVersion, screenshots: outDir })
+} finally {
+  await closeApp()
+  fs.rmSync(work, { recursive: true, force: true })
+}

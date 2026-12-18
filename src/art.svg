@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190" fill="none">
+  <defs>
+    <linearGradient id="ht-card" x1="40" y1="20" x2="290" y2="175" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4F46E5" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="ht-line" x1="76" y1="128" x2="262" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+    <linearGradient id="ht-area" x1="168" y1="62" x2="168" y2="146" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ht-badge" x1="254" y1="26" x2="310" y2="82" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+  </defs>
+  <!-- Ambient geometric frame -->
+  <rect x="34" y="24" width="252" height="142" rx="18" fill="url(#ht-card)" stroke="#6366F1" stroke-opacity="0.28" stroke-width="1.5"/>
+  <!-- Mini header bars -->
+  <rect x="56" y="46" width="68" height="8" rx="4" fill="#6366F1" fill-opacity="0.4"/>
+  <rect x="56" y="61" width="44" height="6" rx="3" fill="#6366F1" fill-opacity="0.22"/>
+  <!-- Subtle horizontal gridlines -->
+  <line x1="56" y1="90" x2="264" y2="90" stroke="#6366F1" stroke-opacity="0.14" stroke-dasharray="4 4"/>
+  <line x1="56" y1="118" x2="264" y2="118" stroke="#6366F1" stroke-opacity="0.14" stroke-dasharray="4 4"/>
+  <line x1="56" y1="146" x2="264" y2="146" stroke="#6366F1" stroke-opacity="0.2"/>
+  <!-- Upward profit trend area & line -->
+  <path d="M62 136 L108 122 L148 128 L196 92 L234 98 L262 66 L262 146 L62 146 Z" fill="url(#ht-area)"/>
+  <path d="M62 136 L108 122 L148 128 L196 92 L234 98 L262 66" stroke="url(#ht-line)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="196" cy="92" r="4.5" fill="#4F46E5"/>
+  <circle cx="262" cy="66" r="5.5" fill="#10B981"/>
+  <!-- Floating Haultick check pill -->
+  <rect x="254" y="24" width="56" height="56" rx="15" fill="url(#ht-badge)" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="1.5"/>
+  <rect x="265" y="36" width="7" height="31" rx="2.5" fill="#FFFFFF"/>
+  <rect x="292" y="55" width="7" height="12" rx="2.5" fill="#FFFFFF"/>
+  <path d="M278 52L284 58L298 39" stroke="#5EEAD4" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Floating parcel card -->
+  <rect x="218" y="118" width="108" height="48" rx="12" fill="#4F46E5" fill-opacity="0.12" stroke="#10B981" stroke-opacity="0.38" stroke-width="1.5"/>
+  <rect x="232" y="132" width="20" height="20" rx="6" fill="#10B981" fill-opacity="0.22"/>
+  <path d="M237.5 142.5L240.8 145.8L247 138.5" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="260" y="134" width="50" height="6" rx="3" fill="#6366F1" fill-opacity="0.45"/>
+  <rect x="260" y="145" width="32" height="5" rx="2.5" fill="#10B981" fill-opacity="0.5"/>
+</svg>

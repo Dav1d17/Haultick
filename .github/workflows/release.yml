@@ -1,0 +1,109 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Windows (NSIS + Portable)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Verify tag matches package.json version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $pkgVersion = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tagVersion = "${{ github.ref_name }}".TrimStart('v')
+          if ($pkgVersion -ne $tagVersion) {
+            Write-Error "Tag v$tagVersion does not match package.json version $pkgVersion"
+            exit 1
+          }
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Run unit tests
+        run: pnpm test
+
+      - name: Build renderer, desktop bundle, and icons
+        run: pnpm build
+
+      - name: Package Windows NSIS installer, Portable executable, blockmap, and latest.yml
+        run: pnpm dist:win
+        # Uncomment and configure repository secrets when Windows code signing is ready:
+        # env:
+        #   CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+        #   CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+
+      - name: Upload Windows release artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: haultick-windows
+          path: |
+            dist/Haultick-Setup-*.exe
+            dist/Haultick-Setup-*.exe.blockmap
+            dist/latest.yml
+            dist/Haultick-Portable-*.exe
+            dist/SHA256SUMS.txt
+
+      - name: Create Draft GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v3
+        with:
+          draft: true
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/Haultick-Setup-*.exe
+            dist/Haultick-Setup-*.exe.blockmap
+            dist/latest.yml
+            dist/Haultick-Portable-*.exe
+            dist/SHA256SUMS.txt
+
+  # Optional macOS build stub (uncomment when ready to ship signed/notarized macOS DMG builds):
+  # build-macos:
+  #   name: Build macOS (DMG)
+  #   runs-on: macos-latest
+  #   steps:
+  #     - uses: actions/checkout@v7
+  #     - uses: pnpm/action-setup@v4
+  #       with:
+  #         version: 11
+  #     - uses: actions/setup-node@v7
+  #       with:
+  #         node-version: 24
+  #         cache: pnpm
+  #     - run: pnpm install --frozen-lockfile
+  #     - run: pnpm typecheck
+  #     - run: pnpm test
+  #     - run: pnpm build
+  #     - run: npx electron-builder --mac dmg --publish never
+  #       env:
+  #         CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+  #         CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+  #         APPLE_ID: ${{ secrets.APPLE_ID }}
+  #         APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+  #         APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}

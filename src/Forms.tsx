@@ -1,0 +1,739 @@
+import { useRef, useState, useMemo, type FormEvent } from 'react'
+import { ChevronDown, Check, Truck, PackageCheck } from 'lucide-react'
+import type { Commit } from './session'
+import {
+  type Data,
+  type Row,
+  type Report,
+  type Sale,
+  type Batch,
+  type DeliveryStatus,
+  today,
+  norm,
+  id,
+  allocate,
+  safe,
+  parseMoney,
+  decimal,
+  money,
+  percent,
+  currencySymbol,
+  nextEntriesSinceBackup,
+} from './model'
+
+type Props = { r: Report; data: Data; commit: Commit; close: () => void }
+const qtyProps = { type: 'number', min: 1, max: 99999999, required: true }
+const validQty = (s: string) => Number.isInteger(+s) && +s > 0 && +s <= 99999999
+const amount = (s: string) => {
+  try {
+    return parseMoney(s || '0')
+  } catch {
+    return null
+  }
+}
+
+const DEFAULT_CHANNELS = ['Online', 'Cash', 'Card', 'Marketplace', 'PayPal', 'eBay']
+
+function Submit({ close, label, error }: { close: () => void; label: string; error: string }) {
+  return (
+    <>
+      {error && (
+        <p role="alert" className="negative mt-2">
+          {error}
+        </p>
+      )}
+      <footer>
+        <button type="button" onClick={close}>
+          Cancel
+        </button>
+        <button className="primary" type="submit">
+          <Check />
+          {label}
+        </button>
+      </footer>
+    </>
+  )
+}
+
+function Notes({ initial = '' }: { initial?: string }) {
+  return (
+    <label className="full">
+      Notes
+      <textarea
+        dir="auto"
+        name="notes"
+        rows={2}
+        defaultValue={initial}
+        maxLength={5000}
+        placeholder="Optional"
+      />
+    </label>
+  )
+}
+
+function DateField({ initial, label }: { initial?: string; label: string }) {
+  const [date, set] = useState(initial)
+  return (
+    <label>
+      {label}
+      <input
+        type="date"
+        name="date"
+        value={date ?? today()}
+        min="0001-01-01"
+        max="9999-12-31"
+        onChange={(e) => set(e.target.value)}
+      />
+    </label>
+  )
+}
+
+export function ItemForm({
+  data,
+  r,
+  commit,
+  close,
+  itemId,
+  batch,
+}: Props & { itemId?: string; batch?: Batch }) {
+  const sym = currencySymbol(data.currency)
+  const fmt = (n: number) => money(n, data.currency)
+  const amountProps = {
+    inputMode: 'decimal',
+    pattern: '([0-9]+([.][0-9]{0,2})?|[.][0-9]{1,2})',
+    placeholder: '0.00',
+    title: `Amount in ${data.currency} (${sym}), up to two decimal places`,
+    maxLength: 17,
+  } as const
+  const item = r.items.find((i) => i.id === itemId)
+  const [name, setName] = useState(item?.name ?? '')
+  const [qty, setQty] = useState(String(batch?.qty ?? 1))
+  const [cost, setCost] = useState(batch ? decimal(batch.cost) : '')
+  const [extra, setExtra] = useState(batch ? decimal(batch.extra) : '')
+  const [deliveryStatus, setDeliveryStatus] = useState<DeliveryStatus>(
+    batch?.deliveryStatus ?? 'in_stock',
+  )
+  const [expectedDate, setExpectedDate] = useState(batch?.expectedDate ?? '')
+  const [deliveredDateInput, setDeliveredDateInput] = useState(batch?.deliveredDate ?? '')
+  const [trackingNote, setTrackingNote] = useState(batch?.trackingNote ?? '')
+  const [error, setError] = useState('')
+  const match = r.items.find((i) => norm(i.name) === norm(name))
+  const existing = item || match
+  const restock = !!existing && !batch
+  const unit = amount(cost),
+    shipping = amount(extra)
+  const total = validQty(qty) && unit !== null && shipping !== null ? unit * +qty + shipping : NaN
+  const batchUnitLanded =
+    Number.isSafeInteger(total) && validQty(qty) ? allocate(total, 1, +qty) : null
+  const projectedAvg = useMemo(() => {
+    if (!restock || !existing || !Number.isSafeInteger(total) || !validQty(qty)) return null
+    if (deliveryStatus === 'on_the_way') return null
+    try {
+      const nextSpent = safe(existing.deliveredSpent + total)
+      const nextBought = safe(existing.bought + +qty)
+      return allocate(nextSpent, 1, nextBought)
+    } catch {
+      return null
+    }
+  }, [restock, existing, total, qty, deliveryStatus])
+
+  const showTrackingField = deliveryStatus === 'on_the_way' || Boolean(batch?.trackingNote || trackingNote)
+  const showDeliveredDateField = Boolean(batch && deliveryStatus === 'in_stock' && batch.deliveredDate)
+
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (!name.trim()) return setError('Enter an item name.')
+    if (batch && match && match.id !== itemId) return setError('This name is already in use.')
+    if (!Number.isSafeInteger(total)) return setError('Check the quantity and amounts.')
+    const form = new FormData(e.currentTarget)
+    const exp = expectedDate.trim()
+    const trk = trackingNote.trim()
+    const deliveredDate =
+      deliveryStatus === 'in_stock'
+        ? batch?.deliveryStatus === 'on_the_way'
+          ? today()
+          : deliveredDateInput.trim() || batch?.deliveredDate
+        : undefined
+    const b: Batch = {
+      id: batch?.id || id(),
+      qty: +qty,
+      cost: unit!,
+      extra: shipping!,
+      date: String(form.get('date') || today()),
+      notes: String(form.get('notes') || ''),
+      deliveryStatus,
+      ...(exp ? { expectedDate: exp } : {}),
+      ...(deliveredDate ? { deliveredDate } : {}),
+      ...(trk ? { trackingNote: trk } : {}),
+    }
+    const values = {
+      name: name.trim(),
+      category: String(form.get('category') || '').trim(),
+      low: Number(form.get('low') ?? data.low),
+    }
+    const items = existing
+      ? data.items.map((i) =>
+          i.id !== existing.id
+            ? i
+            : batch
+              ? { ...i, ...values, batches: i.batches.map((v) => (v.id === b.id ? b : v)) }
+              : { ...i, batches: [...i.batches, b] },
+        )
+      : [...data.items, { id: id(), ...values, batches: [b] }]
+    const entriesSinceBackup = batch ? data.entriesSinceBackup : nextEntriesSinceBackup(data)
+    void commit(
+      { ...data, items, ...(entriesSinceBackup !== undefined ? { entriesSinceBackup } : {}) },
+      batch
+        ? 'Item updated'
+        : deliveryStatus === 'on_the_way'
+          ? restock
+            ? 'Incoming stock added'
+            : 'Incoming item added'
+          : restock
+            ? 'Stock added'
+            : 'Item added',
+    )
+  }
+  return (
+    <form onSubmit={submit}>
+      <div className="formGrid">
+        <label className="full">
+          Item name
+          <input
+            dir="auto"
+            autoFocus={!itemId}
+            readOnly={!!itemId && !batch}
+            value={name}
+            maxLength={120}
+            required
+            placeholder="What did you buy?"
+            onChange={(e) => setName(e.target.value)}
+          />
+        </label>
+        {restock && (
+          <p className="full hint">
+            Adding a batch to <bdi>{existing.name}</bdi> · {existing.left} left
+            {existing.onTheWay > 0 ? ` · +${existing.onTheWay} on the way` : ''} at{' '}
+            <span className="num">{fmt(existing.unit)}</span> avg cost
+          </p>
+        )}
+        <label>
+          Qty bought
+          <input
+            autoFocus={!!itemId}
+            {...qtyProps}
+            onFocus={(e) => e.target.select()}
+            value={qty}
+            onChange={(e) => setQty(e.target.value)}
+          />
+        </label>
+        <label>
+          Cost each ({sym})
+          <input {...amountProps} required value={cost} onChange={(e) => setCost(e.target.value)} />
+        </label>
+        <label>
+          Shipping / Extra ({sym})
+          <input {...amountProps} value={extra} onChange={(e) => setExtra(e.target.value)} />
+        </label>
+        <DateField initial={batch?.date} label="Purchase date" />
+        <div className="full statusField">
+          <span className="fieldLabel">Delivery status</span>
+          <div className="toggle" role="group" aria-label="Delivery status">
+            <button
+              type="button"
+              aria-pressed={deliveryStatus === 'in_stock'}
+              className={deliveryStatus === 'in_stock' ? 'active' : ''}
+              onClick={() => setDeliveryStatus('in_stock')}
+            >
+              <PackageCheck />
+              In Stock
+            </button>
+            <button
+              type="button"
+              aria-pressed={deliveryStatus === 'on_the_way'}
+              className={deliveryStatus === 'on_the_way' ? 'active' : ''}
+              onClick={() => setDeliveryStatus('on_the_way')}
+            >
+              <Truck />
+              On the Way
+            </button>
+          </div>
+        </div>
+        {deliveryStatus === 'on_the_way' && (
+          <label>
+            Expected date
+            <input
+              type="date"
+              name="expectedDate"
+              value={expectedDate}
+              min="0001-01-01"
+              max="9999-12-31"
+              onChange={(e) => setExpectedDate(e.target.value)}
+            />
+          </label>
+        )}
+        {showDeliveredDateField && (
+          <label>
+            Delivered date
+            <input
+              type="date"
+              name="deliveredDate"
+              value={deliveredDateInput}
+              min="0001-01-01"
+              max="9999-12-31"
+              onChange={(e) => setDeliveredDateInput(e.target.value)}
+            />
+          </label>
+        )}
+        {showTrackingField && (
+          <label className={deliveryStatus === 'in_stock' && !showDeliveredDateField ? 'full' : ''}>
+            Tracking / Note
+            <input
+              dir="auto"
+              name="trackingNote"
+              value={trackingNote}
+              maxLength={200}
+              placeholder="Carrier, tracking #, or note"
+              onChange={(e) => setTrackingNote(e.target.value)}
+            />
+          </label>
+        )}
+        {!restock && (
+          <>
+            <label>
+              Category
+              <input
+                dir="auto"
+                list="categories"
+                name="category"
+                defaultValue={item?.category}
+                maxLength={120}
+                placeholder="Choose or type your own"
+              />
+            </label>
+            <datalist id="categories">
+              {data.categories.map((c) => (
+                <option dir="auto" key={c}>
+                  {c}
+                </option>
+              ))}
+            </datalist>
+            <label>
+              Low stock alert qty
+              <input {...qtyProps} min={0} name="low" defaultValue={item?.low ?? data.low} />
+            </label>
+          </>
+        )}
+        <Notes initial={batch?.notes} />
+      </div>
+      <div className="preview flex-wrap">
+        <span>
+          Total cost <strong className="num">{Number.isSafeInteger(total) ? fmt(total) : '—'}</strong>
+        </span>
+        {batchUnitLanded !== null && (
+          <small className="ml-auto">
+            Unit landed <b className="num">{fmt(batchUnitLanded)}</b>
+            {projectedAvg !== null && (
+              <>
+                {' '}
+                · New avg <b className="num">{fmt(projectedAvg)}</b>
+              </>
+            )}
+          </small>
+        )}
+        {deliveryStatus === 'on_the_way' && (
+          <small className="w-full">
+            Counted in Total Spent · Excluded from stock left until delivered
+          </small>
+        )}
+      </div>
+      <Submit
+        label={batch ? 'Save changes' : restock ? 'Add stock' : 'Add item'}
+        error={error}
+        close={close}
+      />
+    </form>
+  )
+}
+
+function ItemPicker({
+  items,
+  selected,
+  pick,
+}: {
+  items: Row[]
+  selected?: Row
+  pick: (id: string) => void
+}) {
+  const [expanded, expand] = useState(false),
+    [q, search] = useState(selected?.name || ''),
+    [index, highlight] = useState(0)
+  const input = useRef<HTMLInputElement>(null)
+  const results =
+    selected && q === selected.name
+      ? [selected, ...items.filter((i) => i.id !== selected.id)]
+      : items.filter((i) => norm(i.name).includes(norm(q)))
+  function choose(i: Row) {
+    pick(i.id)
+    search(i.name)
+    expand(false)
+    input.current?.form?.querySelector<HTMLInputElement>('[name=qty]')?.focus()
+  }
+  return (
+    <div className="picker full">
+      <label>
+        Item sold
+        <input
+          dir="auto"
+          ref={input}
+          autoFocus={!selected}
+          role="combobox"
+          aria-expanded={expanded}
+          aria-controls={expanded ? 'results' : undefined}
+          aria-activedescendant={expanded && results[index] ? 'option-' + index : undefined}
+          placeholder="Search inventory…"
+          value={q}
+          onChange={(e) => {
+            search(e.target.value)
+            pick(items.find((i) => norm(i.name) === norm(e.target.value))?.id || '')
+            expand(true)
+            highlight(0)
+          }}
+          onClick={(e) => {
+            e.currentTarget.select()
+            highlight(0)
+            expand(true)
+          }}
+          onBlur={() => {
+            expand(false)
+            if (!selected && results.length === 1) {
+              pick(results[0].id)
+              search(results[0].name)
+            }
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape' && expanded) {
+              e.preventDefault()
+              e.stopPropagation()
+              expand(false)
+            }
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+              e.preventDefault()
+              const n = Math.max(
+                0,
+                Math.min(results.length - 1, index + (expanded ? (e.key === 'ArrowUp' ? -1 : 1) : 0)),
+              )
+              expand(true)
+              highlight(n)
+              document.getElementById('option-' + n)?.scrollIntoView({ block: 'nearest' })
+            }
+            if (e.key === 'Enter' && expanded) {
+              e.preventDefault()
+              if (results[index]) choose(results[index])
+            }
+          }}
+        />
+      </label>
+      <ChevronDown size={16} />
+      {expanded && (
+        <div id="results" role="listbox" className="results scroll">
+          {!results.length && <p>No matching items</p>}
+          {results.map((i, k) => (
+            <button
+              type="button"
+              role="option"
+              aria-selected={k === index}
+              id={'option-' + k}
+              key={i.id}
+              className={k === index ? 'selected' : ''}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => choose(i)}
+            >
+              <bdi className="truncate">{i.name}</bdi>
+              <small>
+                {i.left} left{i.onTheWay > 0 ? ` · +${i.onTheWay} on the way` : ''}
+              </small>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function SaleForm({
+  r,
+  data,
+  commit,
+  close,
+  itemId,
+  sale,
+  copy,
+}: Props & { itemId?: string; sale?: Sale; copy?: Sale }) {
+  const sym = currencySymbol(data.currency)
+  const fmt = (n: number) => money(n, data.currency)
+  const amountProps = {
+    inputMode: 'decimal',
+    pattern: '([0-9]+([.][0-9]{0,2})?|[.][0-9]{1,2})',
+    placeholder: '0.00',
+    title: `Amount in ${data.currency} (${sym}), up to two decimal places`,
+    maxLength: 17,
+  } as const
+  const initial = sale ?? copy
+  const [item, setItem] = useState(
+    initial?.itemId || itemId || (r.items.length === 1 ? r.items[0].id : ''),
+  )
+  const i = r.items.find((i) => i.id === item)
+  const [qty, setQty] = useState(String(initial?.qty ?? 1)),
+    [price, setPrice] = useState(initial ? decimal(initial.total) : ''),
+    [fees, setFees] = useState(initial ? decimal(initial.fees) : '')
+  const [each, toggle] = useState(false),
+    [error, setError] = useState('')
+  const [locked, lock] = useState<number>()
+  const [key] = useState(() => initial?.id || id())
+  const history = useMemo(
+    () => data.sales.filter((v) => v.itemId === item && v.id !== key),
+    [data.sales, item, key],
+  )
+  const channelSuggestions = useMemo(() => {
+    const map = new Map<string, string>()
+    for (const s of data.sales) {
+      if (s.channel.trim()) map.set(norm(s.channel), s.channel.trim())
+    }
+    for (const c of DEFAULT_CHANNELS) {
+      if (!map.has(norm(c))) map.set(norm(c), c)
+    }
+    return [...map.values()]
+  }, [data.sales])
+  const past = useMemo(() => {
+    const deals = new Map<string, Sale>()
+    for (let k = history.length - 1; k >= 0 && deals.size < 4; k--) {
+      const v = history[k]
+      deals.set(v.qty + '-' + v.total, v)
+    }
+    return [...deals.values()]
+  }, [history])
+  const before = useMemo(() => {
+    if (!sale) return i?.sold ?? 0
+    let count = 0
+    for (const v of data.sales) {
+      if (v.id === key) break
+      if (v.itemId === item) count += v.qty
+    }
+    return count
+  }, [sale, i, data.sales, key, item])
+  function switchMode(next: boolean) {
+    if (next === each) return
+    const n = amount(price)
+    if (price && n !== null && validQty(qty)) {
+      if (next) {
+        const rounded = allocate(n, 1, +qty)
+        lock(rounded * +qty !== n ? n : undefined)
+        setPrice(decimal(rounded))
+      } else {
+        const full = locked ?? n * +qty
+        if (!Number.isSafeInteger(full)) {
+          setError('Amount too large.')
+          return
+        }
+        setPrice(decimal(full))
+        lock(undefined)
+      }
+    } else if (price) {
+      setError('Check price and quantity first.')
+      return
+    }
+    toggle(next)
+    setError('')
+  }
+  function draft() {
+    const n = amount(price),
+      f = amount(fees)
+    if (!i || !validQty(qty) || n === null || f === null) return
+    try {
+      const total = safe(locked ?? n * (each ? +qty : 1))
+      const costBase = i.bought > 0 ? i.deliveredSpent : i.spent
+      const qtyBase = i.bought > 0 ? i.bought : i.totalBought
+      const cogs = allocate(costBase, before + +qty, qtyBase) - allocate(costBase, before, qtyBase)
+      const profit = safe(total - f - cogs)
+      return {
+        total,
+        cogs,
+        profit,
+        fees: f,
+        qty: +qty,
+        margin: total ? profit / total : null,
+        left: i.left + (i.id === sale?.itemId ? sale.qty : 0) - +qty,
+      }
+    } catch {
+      return
+    }
+  }
+  const p = draft()
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (!i) return setError('Choose an item from inventory.')
+    if (!p) return setError('Check the quantity and amounts.')
+    const form = new FormData(e.currentTarget)
+    const row: Sale = {
+      itemId: item,
+      id: key,
+      qty: p.qty,
+      total: p.total,
+      fees: p.fees,
+      channel: String(form.get('channel') || '').trim(),
+      notes: String(form.get('notes') || ''),
+      date: String(form.get('date') || today()),
+    }
+    const entriesSinceBackup = sale ? data.entriesSinceBackup : nextEntriesSinceBackup(data)
+    void commit(
+      {
+        ...data,
+        sales: sale ? data.sales.map((v) => (v.id === key ? row : v)) : [...data.sales, row],
+        ...(entriesSinceBackup !== undefined ? { entriesSinceBackup } : {}),
+      },
+      sale ? 'Sale updated' : copy ? 'Sale duplicated' : 'Sale recorded',
+    )
+  }
+  return (
+    <form onSubmit={submit}>
+      <div className="formGrid">
+        <ItemPicker items={r.items} selected={i} pick={setItem} />
+        {i && (
+          <p className="full hint">
+            {i.left} left
+            {i.onTheWay > 0 ? ` · +${i.onTheWay} on the way` : ''} · Avg cost{' '}
+            <span className="num">{fmt(i.unit)}</span>
+            {i.sold ? (
+              <>
+                {' '}
+                · Past prices <span className="num">{fmt(i.min)}</span> –{' '}
+                <span className="num">{fmt(i.max)}</span> each
+              </>
+            ) : (
+              ''
+            )}
+          </p>
+        )}
+        {i && i.bought === 0 && i.onTheWay > 0 && (
+          <p className="full hint attention">
+            Still On the Way — recording a preorder sale will flag stock as negative until delivered.
+          </p>
+        )}
+        {!!past.length && (
+          <div className="full deals">
+            {past.map((v) => (
+              <button
+                type="button"
+                key={v.id}
+                onClick={() => {
+                  setQty(String(v.qty))
+                  setPrice(decimal(v.total))
+                  lock(undefined)
+                  toggle(false)
+                  setError('')
+                }}
+              >
+                {v.qty === 1 ? fmt(v.total) + ' each' : v.qty + ' for ' + fmt(v.total)}
+              </button>
+            ))}
+          </div>
+        )}
+        <label>
+          Qty sold
+          <input
+            {...qtyProps}
+            name="qty"
+            onFocus={(e) => e.target.select()}
+            value={qty}
+            onChange={(e) => {
+              setQty(e.target.value)
+              lock(undefined)
+            }}
+          />
+        </label>
+        <div className="priceGroup">
+          <div className="priceHead">
+            <label htmlFor="sale-price">Sold for ({each ? 'per unit' : 'total'} {sym})</label>
+            <div className="toggle compact" role="group" aria-label="Price mode">
+              {['Total', 'Per unit'].map((t, k) => (
+                <button
+                  type="button"
+                  key={t}
+                  aria-pressed={each === !!k}
+                  className={each === !!k ? 'active' : ''}
+                  onClick={() => switchMode(!!k)}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          </div>
+          <input
+            id="sale-price"
+            data-initial={i ? 'price' : undefined}
+            required
+            {...amountProps}
+            value={price}
+            onChange={(e) => {
+              setPrice(e.target.value)
+              lock(undefined)
+            }}
+          />
+        </div>
+        {locked !== undefined && (
+          <p className="full hint">
+            Rounded unit price. Keeping the exact <span className="num">{fmt(locked)}</span> total
+            until you change price or quantity.
+          </p>
+        )}
+        <label className="fees">
+          Sale fees ({sym})
+          <input {...amountProps} value={fees} onChange={(e) => setFees(e.target.value)} />
+        </label>
+        <DateField label="Sale date" initial={initial?.date} />
+        <label className="full">
+          Payment / Channel
+          <input
+            name="channel"
+            list="channels"
+            dir="auto"
+            defaultValue={initial?.channel}
+            placeholder="Cash, Card, eBay, PayPal…"
+            maxLength={120}
+          />
+        </label>
+        <datalist id="channels">
+          {channelSuggestions.map((c) => (
+            <option dir="auto" key={c}>
+              {c}
+            </option>
+          ))}
+        </datalist>
+        <Notes initial={initial?.notes} />
+      </div>
+      <div className="preview flex-wrap">
+        <span>
+          Profit{' '}
+          <strong className={'num ' + (p && p.profit < 0 ? 'negative' : 'positive')}>
+            {p && price ? fmt(p.profit) : '—'}
+          </strong>
+        </span>
+        <span>Margin {p && price ? percent(p.margin) : '—'}</span>
+        {p && (
+          <small className="w-full">
+            {price ? (
+              <>
+                Total <span className="num">{fmt(p.total)}</span> ·{' '}
+              </>
+            ) : null}
+            COGS <span className="num">{fmt(p.cogs)}</span> · Break-even{' '}
+            <span className="num">{fmt(p.cogs + p.fees)}</span>
+            {p.left < 0 && <b className="negative"> · Check Qty ({p.left} left)</b>}
+          </small>
+        )}
+      </div>
+      <Submit label={sale ? 'Save changes' : 'Record sale'} close={close} error={error} />
+    </form>
+  )
+}

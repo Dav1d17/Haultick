@@ -1,0 +1,23 @@
+import { contextBridge, ipcRenderer as ipc } from 'electron'
+import type { API, UpdateState } from '../src/api'
+
+const api: API = {
+  read: () => ipc.invoke('read'),
+  save: (data, wipe, revision) => ipc.invoke('save', data, wipe, revision),
+  restore: () => ipc.invoke('restore'),
+  download: (data, format) => ipc.invoke('download', data, format),
+  action: (a) => ipc.invoke('action', a),
+  appInfo: () => ipc.invoke('appInfo'),
+  openExternal: (url) => ipc.invoke('openExternal', url),
+  updaterState: () => ipc.invoke('updater:state'),
+  checkUpdates: () => ipc.invoke('updater:check'),
+  downloadUpdate: () => ipc.invoke('updater:download'),
+  installUpdate: () => ipc.invoke('updater:install'),
+  onUpdaterState: (cb) => {
+    const listener = (_event: Electron.IpcRendererEvent, state: UpdateState) => cb(state)
+    ipc.on('updater:state', listener)
+    return () => ipc.removeListener('updater:state', listener)
+  },
+}
+
+contextBridge.exposeInMainWorld('haultick', api)

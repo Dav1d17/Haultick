@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes to Haultick are documented in this file.
+
+## [1.0.0] - 2026-12-18
+
+### Added
+- **Initial Haultick v1.0.0 release:** Fresh **Haultick** brand identity, original geometric vector mark and multi-size Windows/macOS icons, and cohesive Light/Dark Indigo + Emerald design system.
+- **"On the Way" / In-Transit Stock:** Mark purchase and restock batches as `In Stock` or `On the Way` with optional `Expected Date` and copyable `Tracking / Note`.
+  - Exact integer minor-unit accounting: `Total Spent` and `Net Cash` (net of fees) include paid incoming batches, `Qty Left` counts delivered stock, and `Stock Value Left + In-Transit Value + COGS === Total Spent` reconciles to the exact minor unit.
+  - One-click **Delivered** action on single-shipment item rows and individual batch rows inside the Item Detail Drawer, with `Ctrl+Z` Undo support.
+  - `On the Way` filter chip and tracking-note search in `Management → Items & Costs` and `Ctrl+K` Quick Actions.
+  - `.csv` (UTF-8 BOM with formula-injection protection) and `.xlsx` exports include `Delivery Status`, `Expected Date`, `Delivered Date`, and `Tracking / Note`.
+- **Top 30 Global Currencies:** Searchable currency combobox in Settings (`Display currency (symbol only — no FX conversion)`) supporting the top 30 ISO 4217 currencies with fixed `×100` minor-unit precision across all currencies (including `JPY`, `KRW`, `CLP`) and `dir="ltr"` numeric isolation for mixed Hebrew/English UI.
+- **GitHub Releases Auto-Updater:** Built-in `electron-updater` integration in **Settings → About & updates** with manual **Check for Updates**, optional opt-in launch checks, download progress bar, safe user-triggered **Restart & Install** (with `before-quit` save flush), and clean portable-mode guard linking to GitHub Releases.
+- **Windows NSIS Installer + Portable builds:** Per-user `Haultick-Setup-1.0.0.exe` (`deleteAppDataOnUninstall: false`), `.blockmap`, `latest.yml`, `Haultick-Portable-1.0.0.exe`, and `SHA256SUMS.txt`.
+- **Security & reliability hardening:** Strict production CSP (`default-src 'none'`, `script-src 'self'`, `connect-src 'none'`), `sandbox: true`, `contextIsolation: true`, `nodeIntegration: false`, strict GitHub origin allowlist for external links, `setPermissionCheckHandler`, Windows `EPERM`/`EBUSY` atomic-write retry, resilient snapshot recovery, and safe one-time copy-only migration for upgrading local legacy `Stackwell` saves.

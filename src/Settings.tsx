@@ -1,0 +1,602 @@
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import {
+  Moon,
+  Sun,
+  Monitor,
+  FolderOpen,
+  Download,
+  Upload,
+  FileSpreadsheet,
+  FileText,
+  Plus,
+  X,
+  Trash2,
+  FlaskConical,
+  Check,
+  Copy,
+  ShieldCheck,
+  ExternalLink,
+  AlertCircle,
+  ChevronDown,
+  RefreshCw,
+  ArrowDownToLine,
+  RotateCcw,
+} from 'lucide-react'
+import {
+  CURRENCY_MAP,
+  formatCurrencyOption,
+  formatDebugInfo,
+  needsBackupNudge,
+  norm,
+  other,
+  searchCurrencies,
+  type Currency,
+  type Data,
+} from './model'
+import { api } from './storage'
+import type { Commit } from './session'
+import type { AppInfo, Format, UpdateState } from './api'
+import logo from './logo.svg'
+
+const CHANGELOG_URL = 'https://github.com/Dav1d17/Haultick/blob/main/CHANGELOG.md'
+const BUG_REPORT_URL = 'https://github.com/Dav1d17/Haultick/issues/new'
+const RELEASES_URL = 'https://github.com/Dav1d17/Haultick/releases'
+
+function CurrencyCombobox({
+  value,
+  onSelect,
+}: {
+  value: Currency
+  onSelect: (code: Currency) => void
+}) {
+  const current = CURRENCY_MAP[value]
+  const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const [index, setIndex] = useState(0)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const matches = useMemo(() => searchCurrencies(query), [query])
+
+  const displayText = open ? query : formatCurrencyOption(current)
+
+  const choose = (code: Currency) => {
+    setOpen(false)
+    setQuery('')
+    if (code !== value) onSelect(code)
+  }
+
+  return (
+    <div className="currencyCombo">
+      <div className="picker">
+        <input
+          id="currency"
+          ref={inputRef}
+          role="combobox"
+          aria-expanded={open}
+          aria-controls={open ? 'currency-options' : undefined}
+          aria-activedescendant={open && matches[index] ? 'currency-opt-' + matches[index].code : undefined}
+          aria-label="Display currency (symbol only — no FX conversion)"
+          placeholder="Search currency (USD, EUR, ILS, JPY…)"
+          value={displayText}
+          onFocus={() => {
+            setOpen(true)
+            setQuery('')
+            setIndex(Math.max(0, matches.findIndex((c) => c.code === value)))
+          }}
+          onBlur={() => {
+            setOpen(false)
+            setQuery('')
+          }}
+          onChange={(e) => {
+            setQuery(e.target.value)
+            setOpen(true)
+            setIndex(0)
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape' && open) {
+              e.preventDefault()
+              e.stopPropagation()
+              setOpen(false)
+              setQuery('')
+              return
+            }
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+              e.preventDefault()
+              if (!open) {
+                setOpen(true)
+                setIndex(0)
+                return
+              }
+              const next = Math.max(
+                0,
+                Math.min(matches.length - 1, index + (e.key === 'ArrowDown' ? 1 : -1)),
+              )
+              setIndex(next)
+              document
+                .getElementById('currency-opt-' + matches[next]?.code)
+                ?.scrollIntoView({ block: 'nearest' })
+            }
+            if (e.key === 'Enter' && open) {
+              e.preventDefault()
+              if (matches[index]) choose(matches[index].code)
+            }
+          }}
+        />
+        <ChevronDown size={15} aria-hidden="true" />
+      </div>
+      {open && (
+        <div id="currency-options" role="listbox" className="results scroll">
+          {!matches.length && <p className="px-2 py-1.5">No matching currencies</p>}
+          {matches.map((c, k) => (
+            <button
+              type="button"
+              role="option"
+              aria-selected={c.code === value}
+              id={'currency-opt-' + c.code}
+              key={c.code}
+              className={k === index ? 'selected' : ''}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => choose(c.code)}
+            >
+              <span className="truncate">
+                <b>{c.code}</b> — {c.name}
+              </span>
+              <small className="num">{c.symbol}</small>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function Settings({
+  data: d,
+  commit,
+  saved,
+  snapshots,
+  appInfo,
+  updateState,
+  onCheckUpdates,
+  onDownloadUpdate,
+  onInstallUpdate,
+  notify,
+}: {
+  data: Data
+  commit: Commit
+  saved: number
+  snapshots: number
+  appInfo: AppInfo | null
+  updateState: UpdateState | null
+  onCheckUpdates: () => void
+  onDownloadUpdate: () => void
+  onInstallUpdate: () => void
+  notify: (s: string, issue?: boolean) => void
+}) {
+  const [category, set] = useState(''),
+    [edit, rename] = useState('')
+  const [wiping, setWiping] = useState(false),
+    [word, type] = useState('')
+  const confirmation = useRef<HTMLFormElement>(null)
+  const categoryInput = useRef<HTMLInputElement>(null)
+
+  useLayoutEffect(() => {
+    const form = confirmation.current
+    if (!form) return
+    form.querySelector('input')?.focus({ preventScroll: true })
+    form.scrollIntoView({ block: 'nearest' })
+  }, [wiping])
+
+  const applyPref = (patch: Partial<Data>, msg = 'Settings updated') =>
+    commit({ ...d, ...patch }, msg, 'pref')
+  const applyData = (patch: Partial<Data>, msg = 'Settings updated') =>
+    commit({ ...d, ...patch }, msg, 'stay')
+
+  const add = async () => {
+    const name = category.trim()
+    if (
+      !name ||
+      norm(name) === norm(other) ||
+      d.categories.some((c) => norm(c) === norm(name) && c !== edit)
+    )
+      return notify('Enter a unique category name.', true)
+    if (
+      await applyData(
+        {
+          categories: edit ? d.categories.map((c) => (c === edit ? name : c)) : [...d.categories, name],
+          items: edit
+            ? d.items.map((i) => (norm(i.category) === norm(edit) ? { ...i, category: name } : i))
+            : d.items,
+        },
+        edit ? 'Category renamed' : 'Category added',
+      )
+    ) {
+      set('')
+      rename('')
+    }
+  }
+
+  const download = async (f: Format) => {
+    try {
+      if (await api!.download(d, f)) {
+        if (f === 'json') {
+          await commit(
+            { ...d, lastBackupAt: Date.now(), entriesSinceBackup: 0 },
+            'Export saved',
+            'meta',
+          )
+        }
+        notify('Export saved')
+      }
+    } catch {
+      notify('Choose a writable folder outside Haultick’s data folder.', true)
+    }
+  }
+
+  const copyDebug = async () => {
+    const info: AppInfo = appInfo ?? {
+      version: 'unknown',
+      platform: 'unknown',
+      arch: 'unknown',
+      osRelease: 'unknown',
+      electron: 'unknown',
+      isPortable: false,
+    }
+    try {
+      await navigator.clipboard.writeText(formatDebugInfo(d, info))
+      notify('Debug info copied (no private data)')
+    } catch {
+      notify('Could not copy debug info.', true)
+    }
+  }
+
+  const openLink = (url: string) => {
+    void api?.openExternal(url).catch(() => notify('Could not open external link.', true))
+  }
+
+  const nudge = needsBackupNudge(d)
+  const isPortable = updateState?.status === 'portable' || appInfo?.isPortable
+  const canCheck =
+    updateState &&
+    updateState.status !== 'portable' &&
+    updateState.status !== 'unavailable' &&
+    updateState.status !== 'checking' &&
+    updateState.status !== 'downloading'
+
+  return (
+    <div className="settings">
+      <h4>Preferences</h4>
+      <div className="settingRow">
+        Appearance
+        <div className="toggle">
+          {[Sun, Moon, Monitor].map((Icon, k) => (
+            <button
+              key={k}
+              className={d.theme === ['light', 'dark', 'system'][k] ? 'active' : ''}
+              onClick={() => applyPref({ theme: (['light', 'dark', 'system'] as const)[k] })}
+            >
+              <Icon />
+              {['Light', 'Dark', 'System'][k]}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="settingBlock">
+        <label htmlFor="currency">
+          Display currency (symbol only — no FX conversion)
+        </label>
+        <CurrencyCombobox
+          value={d.currency}
+          onSelect={(code) =>
+            void applyPref(
+              { currency: code },
+              `Display currency set to ${code} (${CURRENCY_MAP[code].symbol})`,
+            )
+          }
+        />
+      </div>
+      <div className="settingRow">
+        <label htmlFor="low">
+          Default low stock alert<small className="block">For new items</small>
+        </label>
+        <input
+          id="low"
+          type="number"
+          min={0}
+          max={99999999}
+          required
+          key={d.low}
+          defaultValue={d.low}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.currentTarget.blur()
+          }}
+          onBlur={(e) => {
+            const el = e.target
+            if (!el.validity.valid) {
+              el.value = String(d.low)
+              notify('Use a whole number from 0 to 99,999,999.', true)
+            } else if (+el.value !== d.low) void applyPref({ low: +el.value })
+          }}
+        />
+      </div>
+
+      <h4>Categories</h4>
+      <div className="chips">
+        {d.categories.map((c) => (
+          <div key={c}>
+            <button
+              title="Click to rename category"
+              aria-label={'Rename ' + c}
+              onClick={() => {
+                rename(c)
+                set(c)
+                requestAnimationFrame(() => {
+                  categoryInput.current?.focus()
+                  categoryInput.current?.select()
+                })
+              }}
+            >
+              <bdi dir="auto">{c}</bdi>
+            </button>
+            <button
+              title="Remove preset"
+              aria-label={'Remove ' + c}
+              onClick={() => {
+                if (edit === c) {
+                  rename('')
+                  set('')
+                }
+                void applyData({ categories: d.categories.filter((x) => x !== c) }, 'Category removed')
+              }}
+            >
+              <X />
+            </button>
+          </div>
+        ))}
+      </div>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          void add()
+        }}
+        className="flex gap-2 mt-2.5"
+      >
+        <input
+          ref={categoryInput}
+          dir="auto"
+          required
+          placeholder={edit ? 'Rename category' : 'New category'}
+          maxLength={120}
+          value={category}
+          onChange={(e) => set(e.target.value)}
+        />
+        {edit && (
+          <button
+            type="button"
+            onClick={() => {
+              rename('')
+              set('')
+            }}
+          >
+            Cancel
+          </button>
+        )}
+        <button>
+          {edit ? <Check /> : <Plus />}
+          {edit ? 'Save' : 'Add'}
+        </button>
+      </form>
+
+      <h4>Backup &amp; export</h4>
+      {nudge.needed && (
+        <div className="backupNudge" role="status">
+          <AlertCircle size={15} className="shrink-0 attention" aria-hidden="true" />
+          <span>
+            {nudge.reason === 'age'
+              ? `It has been ${nudge.daysSince} days since your last manual JSON backup.`
+              : `${nudge.entriesSince} new entries since your last manual JSON backup.`}{' '}
+            Consider exporting a copy.
+          </span>
+        </div>
+      )}
+      <div className="grid grid-cols-2 gap-2">
+        <button onClick={() => download('json')}>
+          <Download />
+          Export JSON
+        </button>
+        <button onClick={() => commit(d, 'Backup restored', 'restore')}>
+          <Upload />
+          Restore JSON
+        </button>
+        <button onClick={() => download('xlsx')}>
+          <FileSpreadsheet />
+          Excel (.xlsx)
+        </button>
+        <button onClick={() => download('csv')}>
+          <FileText />
+          CSV
+        </button>
+      </div>
+      <p>Restoring replaces records and settings and clears Undo. Export a backup first.</p>
+      <button
+        className="w-full mt-2.5"
+        onClick={() => api!.action('folder').catch(() => notify('Cannot open data folder.', true))}
+      >
+        <FolderOpen />
+        Open data folder
+      </button>
+      <p>
+        Last saved {saved ? new Date(saved).toLocaleString() : '· No changes yet'}
+        <br />
+        {snapshots} of 20 local backup snapshots (auto-rotated)
+      </p>
+
+      <hr />
+      {!d.items.length && (
+        <button className="w-full mb-2.5" onClick={() => commit(d, 'Demo data loaded', 'demo')}>
+          <FlaskConical />
+          Load demo data
+        </button>
+      )}
+      {!wiping ? (
+        <button className="danger w-full" onClick={() => setWiping(true)}>
+          <Trash2 />
+          Wipe all data
+        </button>
+      ) : (
+        <form
+          ref={confirmation}
+          className="space-y-2.5"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (word === 'WIPE') void commit(d, 'All data wiped', 'wipe')
+          }}
+        >
+          <b className="negative">Delete all items, sales, settings and local snapshots?</b>
+          <input
+            placeholder="Type WIPE to confirm"
+            aria-label="Type WIPE to confirm"
+            autoComplete="off"
+            spellCheck={false}
+            value={word}
+            onChange={(e) => type(e.target.value)}
+          />
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setWiping(false)
+                type('')
+              }}
+            >
+              Cancel
+            </button>
+            <button className="danger" type="submit" disabled={word !== 'WIPE'}>
+              Permanently wipe data
+            </button>
+          </div>
+        </form>
+      )}
+
+      <h4>About &amp; updates</h4>
+      <div className="aboutBox">
+        <div className="flex items-center gap-2.5">
+          <img src={logo} alt="" className="aboutLogo" />
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <b data-testid="app-version">
+                Haultick {appInfo ? 'v' + appInfo.version : ''}
+              </b>
+              {isPortable && <span className="badge sold">Portable</span>}
+            </div>
+            <span className="aboutPrivacy">
+              <ShieldCheck size={13} aria-hidden="true" />
+              100% local — no cloud, no tracking
+            </span>
+          </div>
+        </div>
+
+        <div className="updateBox" data-testid="update-panel">
+          {isPortable ? (
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <small>Portable build — check GitHub Releases for newer versions.</small>
+              <button
+                type="button"
+                className="link"
+                onClick={() => openLink(updateState?.releasesUrl || RELEASES_URL)}
+              >
+                Releases
+                <ExternalLink size={12} />
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <small
+                  className={
+                    updateState?.status === 'error'
+                      ? 'negative'
+                      : updateState?.status === 'available' || updateState?.status === 'downloaded'
+                        ? 'positive'
+                        : ''
+                  }
+                  data-testid="update-status"
+                >
+                  {updateState?.message || 'Ready to check for updates'}
+                </small>
+                <div className="flex items-center gap-1.5">
+                  {updateState?.status === 'available' && (
+                    <button type="button" className="primary smallBtn" onClick={onDownloadUpdate}>
+                      <ArrowDownToLine size={13} />
+                      Download v{updateState.version}
+                    </button>
+                  )}
+                  {updateState?.status === 'downloaded' && (
+                    <button type="button" className="primary smallBtn" onClick={onInstallUpdate}>
+                      <RotateCcw size={13} />
+                      Restart &amp; Install
+                    </button>
+                  )}
+                  {updateState?.status !== 'available' && updateState?.status !== 'downloaded' && (
+                    <button
+                      type="button"
+                      className="smallBtn"
+                      disabled={!canCheck}
+                      onClick={onCheckUpdates}
+                    >
+                      <RefreshCw size={13} />
+                      {updateState?.status === 'checking' ? 'Checking…' : 'Check for Updates'}
+                    </button>
+                  )}
+                </div>
+              </div>
+              {updateState?.status === 'downloading' && (
+                <div
+                  className="progressTrack"
+                  role="progressbar"
+                  aria-valuenow={updateState.percent ?? 0}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <div
+                    className="progressBar"
+                    style={{ width: `${updateState.percent ?? 0}%` }}
+                  />
+                </div>
+              )}
+              <label className="autoCheckToggle">
+                <input
+                  type="checkbox"
+                  checked={Boolean(d.autoCheckUpdates)}
+                  onChange={(e) =>
+                    void applyPref(
+                      { autoCheckUpdates: e.target.checked },
+                      e.target.checked
+                        ? 'Automatic update checks enabled'
+                        : 'Automatic update checks disabled',
+                    )
+                  }
+                />
+                <span>Check for updates on launch (read-only GitHub check)</span>
+              </label>
+            </>
+          )}
+        </div>
+
+        <div className="aboutActions">
+          <button type="button" onClick={copyDebug}>
+            <Copy />
+            Copy Debug Info
+          </button>
+          <button type="button" className="link" onClick={() => openLink(CHANGELOG_URL)}>
+            Changelog
+            <ExternalLink size={12} />
+          </button>
+          <button type="button" className="link" onClick={() => openLink(BUG_REPORT_URL)}>
+            Report a Bug
+            <ExternalLink size={12} />
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

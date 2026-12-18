@@ -1,0 +1,105 @@
+{
+  "name": "haultick",
+  "productName": "Haultick",
+  "version": "1.0.0",
+  "description": "100% local inventory, purchase, and profit tracker",
+  "author": "Haultick Contributors",
+  "repository": "https://github.com/Dav1d17/Haultick",
+  "private": true,
+  "main": "out/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "test": "tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build && node scripts/bundle.mjs",
+    "dist:win": "electron-builder --win nsis portable --x64 --publish never && node scripts/distribute.mjs",
+    "portable": "electron-builder --win portable --x64 --publish never && node scripts/distribute.mjs",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "build": {
+    "appId": "com.haultick.desktop",
+    "productName": "Haultick",
+    "executableName": "Haultick",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Dav1d17",
+        "repo": "Haultick",
+        "releaseType": "release"
+      }
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "out/ui/**/*",
+      "out/main.cjs",
+      "out/preload.cjs",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "verifyUpdateCodeSignature": false
+    },
+    "nsis": {
+      "artifactName": "Haultick-Setup-${version}.${ext}",
+      "perMachine": false,
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": false,
+      "deleteAppDataOnUninstall": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Haultick",
+      "runAfterFinish": true
+    },
+    "portable": {
+      "artifactName": "Haultick-Portable-${version}.${ext}"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.business"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "@tailwindcss/vite": "^4.1.0",
+    "tailwindcss": "^4.1.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "lucide-react": "^0.545.0",
+    "electron": "^43.0.0",
+    "electron-builder": "26.18.0",
+    "esbuild": "^0.27.0",
+    "vite": "^7.1.0",
+    "typescript": "^5.9.0",
+    "tsx": "^4.20.0",
+    "exceljs": "^4.4.0",
+    "zod": "^4.1.0",
+    "playwright": "^1.56.0",
+    "sharp": "^0.34.0",
+    "@fontsource-variable/inter": "^5.2.0"
+  }
+}
