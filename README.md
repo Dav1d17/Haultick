@@ -112,4 +112,4 @@ pnpm portable
 
 ## License
 
-Released under the [MIT License](LICENSE).
+All rights reserved. Free to download and use official releases from this repository, but copying, modifying, or redistributing the source code or builds is not permitted without permission. See [LICENSE](LICENSE).
