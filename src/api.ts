@@ -29,6 +29,7 @@ export type UpdateState = {
   status: UpdateStatus
   currentVersion: string
   version?: string
+  highlights?: string[]
   percent?: number
   message?: string
   releasesUrl: string

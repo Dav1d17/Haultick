@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import type { UpdateState } from '../src/api'
+import { releaseHighlights, type ReleaseInfo } from '../src/releaseNotes'
 
 export const RELEASES_URL = 'https://github.com/Dav1d17/Haultick/releases'
 
@@ -10,10 +11,10 @@ export interface AutoUpdaterLike {
   autoRunAppAfterInstall: boolean
   allowPrerelease: boolean
   on(event: 'checking-for-update', listener: () => void): unknown
-  on(event: 'update-available', listener: (info: { version: string }) => void): unknown
+  on(event: 'update-available', listener: (info: ReleaseInfo) => void): unknown
   on(event: 'update-not-available', listener: (info: { version: string }) => void): unknown
   on(event: 'download-progress', listener: (info: { percent: number }) => void): unknown
-  on(event: 'update-downloaded', listener: (info: { version: string }) => void): unknown
+  on(event: 'update-downloaded', listener: (info: ReleaseInfo) => void): unknown
   on(event: 'error', listener: (error: Error) => void): unknown
   checkForUpdates(): Promise<unknown>
   downloadUpdate(): Promise<unknown>
@@ -136,6 +137,7 @@ export class UpdateController {
         status: 'available',
         currentVersion: this.state.currentVersion,
         version: info.version,
+        highlights: releaseHighlights(info),
         message: `Update v${info.version} available`,
         releasesUrl: RELEASES_URL,
       })
@@ -157,6 +159,7 @@ export class UpdateController {
         status: 'downloading',
         currentVersion: this.state.currentVersion,
         version: this.state.version,
+        highlights: this.state.highlights,
         percent: pct,
         message: `Downloading update… ${pct}%`,
         releasesUrl: RELEASES_URL,
@@ -169,6 +172,9 @@ export class UpdateController {
         status: 'downloaded',
         currentVersion: this.state.currentVersion,
         version: info.version,
+        highlights: info.version === this.state.version && this.state.highlights?.length
+          ? this.state.highlights
+          : releaseHighlights(info),
         percent: 100,
         message: `Update v${info.version} ready to install`,
         releasesUrl: RELEASES_URL,
@@ -234,6 +240,7 @@ export class UpdateController {
       status: 'downloading',
       currentVersion: this.state.currentVersion,
       version: this.state.version,
+      highlights: this.state.highlights,
       percent: 0,
       message: 'Downloading update… 0%',
       releasesUrl: RELEASES_URL,

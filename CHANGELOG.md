@@ -2,6 +2,18 @@
 
 All notable changes to Haultick are documented in this file.
 
+## [1.0.2] - 2026-12-18
+
+- Preview changes before downloading.
+- Read highlights offline after installing.
+- Open full release notes from Settings.
+
+## [1.0.1] - 2026-12-18
+
+- Detect seven carriers offline for orders marked On the Way.
+- Change the carrier or copy the tracking number.
+- Open the tracking page in your browser, with 17TRACK as a fallback.
+
 ## [1.0.0] - 2026-12-18
 
 ### Added

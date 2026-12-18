@@ -308,27 +308,40 @@ test('Updater controller: portable guard, HTTPS config check, state transitions,
     await ctrl.installUpdate()
     assert.equal(mock.installCalls.length, 0)
 
+    const highlights = ['Add tracking links', 'Improve search']
     mock.onCheck = () => {
       mock.emit('checking-for-update')
-      mock.emit('update-available', { version: '1.1.0' })
+      assert.equal(ctrl.getState().highlights, undefined)
+      mock.emit('update-available', {
+        version: '1.1.0',
+        releaseNotes: '<ul><li>Add tracking links</li><li>Improve search</li></ul>',
+      })
     }
     const avail = await ctrl.checkForUpdates()
     assert.equal(avail.status, 'available')
     assert.equal(avail.version, '1.1.0')
+    assert.deepEqual(avail.highlights, highlights)
     assert.equal(mock.installCalls.length, 0) // Never auto-restarts!
 
     mock.onDownload = () => {
+      assert.deepEqual(ctrl.getState().highlights, highlights)
       mock.emit('download-progress', { percent: 42.4 })
+      assert.deepEqual(ctrl.getState().highlights, highlights)
       mock.emit('update-downloaded', { version: '1.1.0' })
     }
     const dl = await ctrl.downloadUpdate()
     assert.equal(dl.status, 'downloaded')
     assert.equal(dl.percent, 100)
+    assert.deepEqual(dl.highlights, highlights)
     assert.equal(mock.installCalls.length, 0) // Still waiting for user click!
 
     await ctrl.installUpdate()
     assert.equal(flushedBeforeInstall, true)
     assert.deepEqual(mock.installCalls, [[false, true]])
+    mock.emit('update-available', { version: '1.2.0' })
+    assert.deepEqual(ctrl.getState().highlights, [])
+    mock.emit('update-not-available', { version: '1.0.0' })
+    assert.equal(ctrl.getState().highlights, undefined)
     assert(seen.includes('checking') && seen.includes('available') && seen.includes('downloading') && seen.includes('downloaded'))
 
     // Graceful offline / rate-limit error messages

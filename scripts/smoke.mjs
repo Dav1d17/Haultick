@@ -367,6 +367,40 @@ try {
   await page.locator('.modalBody').evaluate((el) => { el.scrollTop = el.scrollHeight })
   await shot('10-settings-dark-about')
 
+  // Exercise the actual preload subscription and UI without a live update or download.
+  const panel = page.getByTestId('update-panel')
+  const notes = panel.getByRole('region', { name: 'Release notes' })
+  await notes.getByText('What’s new in v' + expectedVersion).waitFor()
+  await page.locator('.aboutBox').screenshot({ path: path.join(outDir, 'installed-notes.png') })
+  const sendUpdate = async (state) => {
+    await app.evaluate(({ BrowserWindow }, data) => {
+      BrowserWindow.getAllWindows()[0].webContents.send('updater:state', data)
+    }, { currentVersion: expectedVersion, version: '9.9.9', ...state })
+  }
+  const highlights = ['Faster inventory search.', 'Copy tracking numbers.', 'Improved keyboard shortcuts.']
+  await sendUpdate({ status: 'available', message: 'Update v9.9.9 available', highlights })
+  await panel.getByText('Download v9.9.9').waitFor()
+  assert.deepEqual(await notes.locator('li').allTextContents(), highlights)
+  assert.equal(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth), true)
+  await page.locator('.aboutBox').screenshot({ path: path.join(outDir, 'available-notes.png') })
+  await app.evaluate(({ shell }) => {
+    shell.openExternal = async (url) => { globalThis.releaseLink = url }
+  })
+  await notes.getByText('Full notes').click()
+  assert.equal(await app.evaluate(() => globalThis.releaseLink),
+    'https://github.com/Dav1d17/Haultick/releases/tag/v9.9.9')
+  await sendUpdate({ status: 'downloading', percent: 50, highlights })
+  await panel.getByRole('progressbar').waitFor()
+  assert.deepEqual(await notes.locator('li').allTextContents(), highlights)
+  await sendUpdate({ status: 'downloaded', highlights })
+  await panel.getByText('Restart & Install').waitFor()
+  assert.deepEqual(await notes.locator('li').allTextContents(), highlights)
+  await sendUpdate({ status: 'available', highlights: [] })
+  await notes.getByText('No summary provided for this update.').waitFor()
+  assert.equal(await notes.locator('li').count(), 0)
+  await sendUpdate({ status: 'up-to-date' })
+  await notes.getByText('What’s new in v' + expectedVersion).waitFor()
+
   assert.deepEqual(errors, [])
   console.log('HAULTICK_V1_SMOKE_OK', { version: expectedVersion, screenshots: outDir })
 } finally {

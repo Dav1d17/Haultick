@@ -37,10 +37,41 @@ import { api } from './storage'
 import type { Commit } from './session'
 import type { AppInfo, Format, UpdateState } from './api'
 import logo from './logo.svg'
+import changelog from '../CHANGELOG.md?raw'
+import { installedHighlights } from './releaseNotes'
 
 const CHANGELOG_URL = 'https://github.com/Dav1d17/Haultick/blob/main/CHANGELOG.md'
 const BUG_REPORT_URL = 'https://github.com/Dav1d17/Haultick/issues/new'
 const RELEASES_URL = 'https://github.com/Dav1d17/Haultick/releases'
+
+function UpdateBulletin({ state, openLink }: {
+  state: UpdateState
+  openLink: (url: string) => void
+}) {
+  const pending = ['available', 'downloading', 'downloaded'].includes(state.status)
+  const version = pending ? state.version : state.currentVersion
+  if (!version || !/^\d+\.\d+\.\d+$/.test(version)) return null
+  const items = pending ? state.highlights : installedHighlights(changelog, version)
+  if (!pending && !items?.length) return null
+
+  return (
+    <div className="updateBulletin" role="region" aria-label="Release notes">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <strong>What’s new in v{version}</strong>
+        <button type="button" className="link" onClick={() => openLink(RELEASES_URL + '/tag/v' + version)}>
+          Full notes <ExternalLink aria-hidden="true" />
+        </button>
+      </div>
+      {items?.length ? (
+        <ul className="selectable">
+          {items.map((item) => <li key={item} dir="auto">{item}</li>)}
+        </ul>
+      ) : (
+        <small>No summary provided for this update.</small>
+      )}
+    </div>
+  )
+}
 
 function CurrencyCombobox({
   value,
@@ -563,22 +594,25 @@ export function Settings({
                   />
                 </div>
               )}
-              <label className="autoCheckToggle">
-                <input
-                  type="checkbox"
-                  checked={Boolean(d.autoCheckUpdates)}
-                  onChange={(e) =>
-                    void applyPref(
-                      { autoCheckUpdates: e.target.checked },
-                      e.target.checked
-                        ? 'Automatic update checks enabled'
-                        : 'Automatic update checks disabled',
-                    )
-                  }
-                />
-                <span>Check for updates on launch (read-only GitHub check)</span>
-              </label>
             </>
+          )}
+          {updateState && <UpdateBulletin state={updateState} openLink={openLink} />}
+          {!isPortable && (
+            <label className="autoCheckToggle">
+              <input
+                type="checkbox"
+                checked={Boolean(d.autoCheckUpdates)}
+                onChange={(e) =>
+                  void applyPref(
+                    { autoCheckUpdates: e.target.checked },
+                    e.target.checked
+                      ? 'Automatic update checks enabled'
+                      : 'Automatic update checks disabled',
+                  )
+                }
+              />
+              <span>Check for updates on launch (read-only GitHub check)</span>
+            </label>
           )}
         </div>
 

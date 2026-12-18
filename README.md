@@ -84,6 +84,8 @@ Both versions use the same save folder (`%AppData%\Haultick` on Windows, `~/Libr
 
 ### Updates
 
+**What’s new** shows up to three highlights for an available update. Choose **Full notes** to read that version’s GitHub release. After installation, the current version’s highlights are available offline in **Settings > About & updates**.
+
 - **Installed build (`Haultick-Setup-*.exe`):** Open **Settings > About & updates** and click **Check for Updates** (or turn on automatic checks on launch). When a new version is out on [GitHub Releases](https://github.com/Dav1d17/Haultick/releases), you can download it inside the app and click **Restart & Install** whenever you're ready. It won't force-restart on its own, and pending saves are flushed before it closes.
 - **Portable build (`Haultick-Portable-*.exe`):** In-app updates are turned off in portable mode. Grab the latest `Haultick-Portable-x.y.z.exe` from [GitHub Releases](https://github.com/Dav1d17/Haultick/releases).
 
