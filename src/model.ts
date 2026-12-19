@@ -1,8 +1,11 @@
 import { z } from 'zod'
 import type { AppInfo } from './api'
+import { allocate, batchCost, safe } from './cost'
+export { allocate, batchCost, safe } from './cost'
+import { ledger, nextSequence, outstanding, type Entry } from './ledger'
 z.config({ jitless: true })
 
-export const SCHEMA_VERSION = 3 as const
+export const SCHEMA_VERSION = 4 as const
 export type DeliveryStatus = 'in_stock' | 'on_the_way'
 
 // Exact Top 30 global currencies (BIS April 2025 FX turnover ranking; ILS is #25).
@@ -118,6 +121,8 @@ const legacyProduct = z.strictObject({
   batches: z.array(legacyPurchase).min(1),
 })
 
+const sequence = z.int().positive().optional()
+const event = z.strictObject({ date: z.iso.date(), qty, sequence })
 const purchase = z.strictObject({
   ...fields,
   cost: cash,
@@ -125,6 +130,8 @@ const purchase = z.strictObject({
   deliveryStatus: z.enum(['in_stock', 'on_the_way']),
   expectedDate: z.iso.date().optional(),
   deliveredDate: z.iso.date().optional(),
+  sequence,
+  partial: z.array(event).min(1).optional(),
   trackingNote: z.string().trim().max(200).optional(),
 })
 const product = z.strictObject({
@@ -140,6 +147,14 @@ const transaction = z.strictObject({
   total: cash,
   fees: cash,
   channel: z.string().max(120),
+  sequence,
+  order: z.strictObject({
+    holds: z.array(z.strictObject({ batchId: key, qty })).min(1),
+    paidDate: z.iso.date().nullable(),
+    settledAfterCancel: z.literal(true).optional(),
+    shipments: z.array(event),
+    cancel: z.strictObject({ date: z.iso.date(), sequence }).optional(),
+  }).optional(),
 })
 const legacyCommon = {
   items: z.array(legacyProduct),
@@ -162,7 +177,7 @@ const legacyV2 = z.strictObject({
 })
 const schema = z.strictObject({
   ...common,
-  schemaVersion: z.literal(SCHEMA_VERSION),
+  schemaVersion: z.union([z.literal(3), z.literal(SCHEMA_VERSION)]),
   theme: z.enum(['light', 'dark', 'system']),
   split: z.number().min(0.25).max(0.75),
   currency: z.enum(CURRENCY_CODES),
@@ -196,7 +211,7 @@ function migrate(input: unknown) {
       'schemaVersion' in input ? input.schemaVersion : 'version' in input ? input.version : undefined
     if (
       ('version' in input && input.version !== 1) ||
-      (v !== undefined && v !== 1 && v !== 2 && v !== SCHEMA_VERSION)
+      (v !== undefined && v !== 1 && v !== 2 && v !== 3 && v !== SCHEMA_VERSION)
     )
       throw new UnsupportedVersion(
         'Unsupported data version. Update Haultick before changing this profile.',
@@ -207,7 +222,7 @@ function migrate(input: unknown) {
       return schema.parse({
         ...data,
         items: defaultBatchStatus(items),
-        schemaVersion: SCHEMA_VERSION,
+        schemaVersion: 3,
         theme: dark ? 'dark' : 'light',
         split: 0.5,
         currency: 'ILS',
@@ -218,7 +233,7 @@ function migrate(input: unknown) {
       return schema.parse({
         ...data,
         items: defaultBatchStatus(items),
-        schemaVersion: SCHEMA_VERSION,
+        schemaVersion: 3,
         currency: 'ILS',
       })
     }
@@ -317,22 +332,17 @@ export const margin = (profit: number, total: number) => (total ? profit / total
 export const percent = (value: number | null) =>
   value === null ? '—' : ratios.format(value * 100) + '%'
 
-export function safe(n: number) {
-  if (!Number.isSafeInteger(n)) throw Error('Amount or quantity exceeds the supported range.')
-  return n
-}
-
-// Round the cumulative cost at each sale, so the final unit absorbs any remainder.
-export function allocate(cost: number, units: number, bought: number) {
-  return safe(Number((BigInt(cost) * BigInt(units) + BigInt(Math.floor(bought / 2))) / BigInt(bought)))
-}
-
-export const batchCost = (b: Batch) => safe(b.cost * b.qty + b.extra)
 export const other = 'Uncategorized / Custom'
 
 export type ItemStatus = 'Check Qty' | 'On the Way' | 'Sold Out' | 'Low Stock' | 'In Stock'
 
 const totals = () => ({
+  reserved: 0,
+  ready: 0,
+  advance: 0,
+  due: 0,
+  collected: 0,
+  paidFees: 0,
   spent: 0,
   deliveredSpent: 0,
   inTransitValue: 0,
@@ -356,6 +366,7 @@ export function calculate(data: Data) {
   const groups = new Map<string, Totals>(),
     months = new Map<string, Totals>()
   const all = totals()
+  const current = data.schemaVersion === 4 ? ledger(data) : null
   const presets = new Map(data.categories.map((c) => [norm(c), c]))
   let inTransitBatches = 0
 
@@ -373,25 +384,24 @@ export function calculate(data: Data) {
       const amount = batchCost(b)
       spent = safe(spent + amount)
       const isTransit = b.deliveryStatus === 'on_the_way'
+      const pending = outstanding(b)
+      const delivered = b.qty - pending
+      const receivedCost = allocate(amount, delivered, b.qty)
       if (isTransit) {
-        onTheWay = safe(onTheWay + b.qty)
-        inTransitValue = safe(inTransitValue + amount)
         incomingBatches++
         inTransitBatches++
-      } else {
-        bought = safe(bought + b.qty)
-        deliveredSpent = safe(deliveredSpent + amount)
       }
+      bought = safe(bought + delivered)
+      deliveredSpent = safe(deliveredSpent + receivedCost)
+      onTheWay = safe(onTheWay + pending)
+      inTransitValue = safe(inTransitValue + amount - receivedCost)
       for (const t of [all, group, bucket(months, b.date.slice(0, 7))]) {
         t.spent = safe(t.spent + amount)
         t.totalBought = safe(t.totalBought + b.qty)
-        if (isTransit) {
-          t.onTheWay = safe(t.onTheWay + b.qty)
-          t.inTransitValue = safe(t.inTransitValue + amount)
-        } else {
-          t.bought = safe(t.bought + b.qty)
-          t.deliveredSpent = safe(t.deliveredSpent + amount)
-        }
+        t.onTheWay = safe(t.onTheWay + pending)
+        t.inTransitValue = safe(t.inTransitValue + amount - receivedCost)
+        t.bought = safe(t.bought + delivered)
+        t.deliveredSpent = safe(t.deliveredSpent + receivedCost)
       }
     }
     const totalBought = safe(bought + onTheWay)
@@ -417,6 +427,8 @@ export function calculate(data: Data) {
       min: 0,
       max: 0,
       avg: 0,
+      physical: bought,
+      unmatched: 0,
       left: bought,
       stock: deliveredSpent,
       status: 'In Stock' as ItemStatus,
@@ -428,32 +440,57 @@ export function calculate(data: Data) {
   const sales = data.sales.map((s) => {
     const i = byId.get(s.itemId)
     if (!i) throw Error('Sale has no matching item.')
-    const costBase = i.bought > 0 ? i.deliveredSpent : i.spent
-    const qtyBase = i.bought > 0 ? i.bought : i.totalBought
-    const cogs = allocate(costBase, safe(i.sold + s.qty), qtyBase) - i.cogs
-    const profit = safe(s.total - s.fees - cogs)
+    const legacy = (): Entry => {
+      const cost = allocate(i.bought ? i.deliveredSpent : i.spent,
+        safe(i.sold + s.qty), i.bought || i.totalBought) - i.cogs
+      return { cost, earned: s.total, earnedFees: s.fees, fulfilled: s.qty,
+        movements: [{ date: s.date, qty: s.qty, revenue: s.total, fees: s.fees, cogs: cost }],
+        advance: 0, due: 0, collected: s.total, paidFees: s.fees,
+        ready: 0, reserved: 0, cancelled: 0, refund: 0 }
+    }
+    const row = current?.entries.get(s.id) ?? legacy()
+    const cogs = row.cost
+    const profit = safe(row.earned - row.earnedFees - cogs)
     const unit = allocate(s.total, 1, s.qty)
-    i.min = i.sold ? Math.min(i.min, unit) : unit
-    i.max = Math.max(i.max, unit)
-    for (const t of [all, i.group, i, bucket(months, s.date.slice(0, 7))]) {
-      t.revenue = safe(t.revenue + s.total)
-      t.fees = safe(t.fees + s.fees)
-      t.sold = safe(t.sold + s.qty)
-      t.cogs = safe(t.cogs + cogs)
-      t.profit = safe(t.profit + profit)
+    if (row.fulfilled) {
+      i.min = i.sold ? Math.min(i.min, unit) : unit
+      i.max = Math.max(i.max, unit)
+    }
+    for (const t of [all, i.group, i]) {
+      for (const k of ['reserved', 'ready', 'advance', 'due', 'collected', 'paidFees'] as const)
+        t[k] = safe(t[k] + row[k])
+    }
+    for (const m of row.movements) {
+      for (const t of [all, i.group, i, bucket(months, m.date.slice(0, 7))]) {
+        t.revenue = safe(t.revenue + m.revenue)
+        t.fees = safe(t.fees + m.fees)
+        t.sold = safe(t.sold + m.qty)
+        t.cogs = safe(t.cogs + m.cogs)
+        t.profit = safe(t.profit + safe(m.revenue - m.fees - m.cogs))
+      }
     }
     safe(all.fees + all.cogs)
-    return { ...s, name: i.name, unit, cogs, profit, margin: margin(profit, s.total) }
+    return { ...s, ...row, name: i.name, unit, cogs, profit, margin: margin(profit, row.earned),
+      review: !current && i.sold > i.bought }
   })
 
   let stock = 0
   let inTransitValueTotal = 0
   for (const i of items) {
-    i.left = safe(i.bought - i.sold)
+    i.physical = safe(i.bought - i.sold)
+    i.unmatched = Math.max(0, -i.physical)
+    i.left = safe(i.physical - i.ready)
     i.stock = i.bought > 0 ? Math.max(0, i.deliveredSpent - i.cogs) : 0
     // Prevent double-counting in-transit cost if units are pre-sold before delivery.
     if (i.bought === 0 && i.onTheWay > 0 && i.sold > 0) {
       i.inTransitValue = Math.max(0, i.inTransitValue - i.cogs)
+    }
+    if (current) {
+      const balance = current.balances.get(i.id)!
+      if (balance.value !== i.stock || balance.physical !== i.physical || balance.held !== i.ready ||
+        i.left < 0 || i.stock + i.cogs + i.inTransitValue !== i.spent)
+        throw Error('Inventory does not reconcile.')
+      i.unit = i.physical ? allocate(i.stock, 1, i.physical) : 0
     }
     stock = safe(stock + i.stock)
     inTransitValueTotal = safe(inTransitValueTotal + i.inTransitValue)
@@ -487,8 +524,11 @@ export function calculate(data: Data) {
     alerts,
     inTransitItems,
     inTransitBatches,
-    left: safe(all.bought - all.sold),
-    net: safe(all.revenue - all.fees - all.spent),
+    legacy: !current,
+    waiting: current?.waiting ?? new Map<string, number>(),
+    physical: safe(all.bought - all.sold),
+    left: safe(all.bought - all.sold - all.ready),
+    net: safe(all.collected - all.paidFees - all.spent),
     margin: margin(all.profit, all.revenue),
   }
 }
@@ -506,6 +546,10 @@ export function validate(input: unknown) {
     if (keys.length !== new Set(keys).size) throw Error('Duplicate names or IDs.')
   }
   if (d.categories.some((c) => norm(c) === norm(other))) throw Error('This category is reserved.')
+  if (d.schemaVersion === 3 && (
+    d.sales.some(s => s.order || s.sequence) ||
+    d.items.some(i => i.batches.some(b => b.partial || b.sequence))
+  )) throw Error('This record requires schema 4.')
   calculate(d)
   return d
 }
@@ -515,7 +559,14 @@ export function markBatchDelivered(
   itemId: string,
   batchId: string,
   deliveredDate = today(),
+  quantity?: number,
 ): Data {
+  const batch = data.items.find(i => i.id === itemId)?.batches.find(b => b.id === batchId)
+  if (!batch || !outstanding(batch) || !Number.isInteger(quantity ?? 1) ||
+    (quantity !== undefined && (quantity < 1 || quantity > outstanding(batch))))
+    throw Error('Check incoming quantity.')
+  const sequence = data.schemaVersion === 4 ? nextSequence(data) : undefined
+  if (quantity && !sequence) throw Error('Review costing before partial receipt.')
   return {
     ...data,
     items: data.items.map((item) =>
@@ -526,8 +577,11 @@ export function markBatchDelivered(
             batches: item.batches.map((b) =>
               b.id !== batchId
                 ? b
+                : quantity && quantity < outstanding(b)
+                  ? { ...b, partial: [...(b.partial ?? []), { date: deliveredDate, qty: quantity, sequence }] }
                 : {
                     ...b,
+                    ...(sequence ? { sequence } : {}),
                     deliveryStatus: 'in_stock' as const,
                     deliveredDate,
                   },
@@ -606,10 +660,10 @@ export function estimate(r: Report) {
 }
 
 export function recovery(i: Row) {
-  const net = i.revenue - i.fees
+  const net = i.collected - i.paidFees
   const gap = BigInt(i.spent) - BigInt(net)
   if (gap <= 0n) return { paid: true as const, surplus: net - i.spent }
-  if (net <= 0 || !i.sold) return { paid: false as const, units: null }
+  if (net <= 0 || !i.sold || i.advance || i.due) return { paid: false as const, units: null }
   const units = (gap * BigInt(i.sold) + BigInt(net) - 1n) / BigInt(net)
   return { paid: false as const, units, price: allocate(net, 1, i.sold) }
 }

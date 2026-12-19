@@ -18,8 +18,12 @@ import {
   FolderOpen,
 } from 'lucide-react'
 import { blank, calculate, markBatchDelivered, needsBackupNudge, norm, today } from './model'
+import { conversion } from './ledger'
+import { trackingMatches } from './tracking'
+import { changes, count, Review, Impact, backupError, type Question, type Ask } from './Review'
 import { Dashboard } from './Dashboard'
 import { Management, Details, type Panel, type Remove, type Scope } from './Management'
+import { OrderForm } from './OrderForm'
 import { ItemForm, SaleForm } from './Forms'
 import { InventorySession, replacesInventory, type Commit, type State } from './session'
 import { Settings } from './Settings'
@@ -36,11 +40,13 @@ function Modal({
   title,
   close,
   drawer,
+  recording,
   children,
 }: {
   title: string
   close: () => void
   drawer: boolean
+  recording: boolean
   children: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -61,6 +67,7 @@ function Modal({
       aria-label={title}
       className={drawer ? 'drawer' + (title === 'Settings' ? '' : ' details') : ''}
       ref={ref}
+      data-recording={recording || undefined}
       onCancel={(e) => {
         e.preventDefault()
         close()
@@ -86,15 +93,25 @@ function Modal({
 }
 
 const media = window.matchMedia('(prefers-color-scheme: dark)')
-type Choice = { label: string; search?: string; run: () => void; hint?: string; tag?: string }
+function draftState() {
+  const form = document.querySelector('dialog[data-recording] form')
+  if (!form) return ''
+  return JSON.stringify([form.getAttribute('data-state'), ...Array.from(
+    form.querySelectorAll<HTMLInputElement>('input,textarea,select,button[aria-pressed]'),
+    el => [el.value, el.checked, el.getAttribute('aria-pressed')],
+  )])
+}
+
+type Choice = { batches?: { trackingNote?: string }[]; label: string; search?: string; run: () => void; hint?: string; tag?: string }
 
 function Commands({ actions, items }: { actions: Choice[]; items: Choice[] }) {
   const [query, search] = useState(''),
     [index, pick] = useState(0)
   const q = norm(query)
   const matches = [...actions, ...items]
-    .filter((a) => norm(a.label + ' ' + (a.search || '')).includes(q))
-    .slice(0, 50)
+    .filter((a) => norm(a.label + ' ' + (a.search || '')).includes(q) ||
+      a.batches?.some(b => trackingMatches(b.trackingNote, q)))
+    .slice(0, q ? undefined : 50)
   return (
     <div className="commands">
       <div className="commandsSearch">
@@ -158,7 +175,58 @@ function App() {
     [system, updateSystem] = useState(media.matches)
   const dark = d.theme === 'system' ? system : d.theme === 'dark'
   const r = useMemo(() => calculate(d), [d])
+  const [question, setQuestion] = useState<Question>()
+  const pending = useRef<((yes: boolean) => void) | null>(null)
+  const ask: Ask = prompt => new Promise(resolve => {
+    if (pending.current) return resolve(false)
+    pending.current = resolve
+    setQuestion(prompt)
+  })
+  const answer = (yes: boolean) => {
+    const resolve = pending.current
+    pending.current = null
+    setQuestion(undefined)
+    resolve?.(yes)
+  }
+  const recording = panel?.kind === 'item' || panel?.kind === 'sale'
+  const initial = useRef('')
+  const writing = useRef(0)
+  const origin = useRef<HTMLElement | null>(null)
+  const lastField = useRef<HTMLElement | null>(null)
   const close = () => open(null)
+  const dismiss = async (exit = false) => {
+    if (writing.current) return
+    const dirty = recording && initial.current !== draftState()
+    if (dirty && !await ask({
+      title: 'Discard changes?', cancel: 'Keep editing', accept: 'Discard changes',
+      content: 'Your unsaved entries will be lost. Undo only works after saving.',
+    })) {
+      requestAnimationFrame(() => lastField.current?.focus({ preventScroll: true }))
+      return
+    }
+    initial.current = ''
+    close()
+    if (exit) requestAnimationFrame(() => void api?.action('close'))
+  }
+  useEffect(() => {
+    if (recording) initial.current = draftState()
+    else lastField.current = null
+    if (!panel) {
+      origin.current?.focus({ preventScroll: true })
+      origin.current = null
+    }
+  }, [panel])
+  useEffect(() => {
+    const guard = (e: BeforeUnloadEvent) => {
+      if (writing.current || pending.current || (recording && initial.current !== draftState())) {
+        e.preventDefault()
+        e.returnValue = false
+        if (!pending.current && !writing.current) void dismiss(true)
+      }
+    }
+    window.addEventListener('beforeunload', guard)
+    return () => window.removeEventListener('beforeunload', guard)
+  })
   const notify = (text: string, issue = false) => message({ text, issue })
   const add = () => open({ kind: 'item' })
   const sell = () => open({ kind: 'sale' })
@@ -232,6 +300,23 @@ function App() {
       notify('Local data is protected. Check the recovery message.', true)
       return false
     }
+    if ((mode === 'edit' || mode === 'stay') && d.sales.length) {
+      try {
+        const proposed = calculate(next)
+        if (r.legacy && proposed.items.some(i => i.unmatched >
+          (r.items.find(old => old.id === i.id)?.unmatched ?? 0))) {
+          notify('This would add unmatched units. Review stock and purchase dates first.', true)
+          return false
+        }
+        if (changes(r, proposed).affected.length &&
+            !await ask({ title: 'Review correction', accept: 'Apply correction',
+              content: <Impact before={r} after={proposed} /> })) return false
+      } catch (e) {
+        notify((e as Error).message, true)
+        return false
+      }
+    }
+    writing.current++
     try {
       const result = await session.current.save(generation, next, mode)
       if (!result) return false
@@ -264,14 +349,44 @@ function App() {
         notify('Check names, dates, quantities and amounts.', true)
       else notify('Save failed. Check free space and permissions.', true)
       return false
+    } finally {
+      writing.current--
+    }
+  }
+
+  const upgrade = async () => {
+    if (!window.haultick) return notify('Use the desktop app to save a verified checkpoint.', true)
+    try {
+      const next = conversion(d)
+      const proposed = calculate(next)
+      const undated = d.items.flatMap(i => i.batches).filter(b => b.deliveryStatus === 'in_stock' && !b.deliveredDate)
+      if (await ask({
+        title: 'Review moving average', accept: 'Apply moving average',
+        content: <>
+          <p>Costs follow receipt and fulfillment dates. IDs, entered amounts, dates, notes and settings stay unchanged.</p>
+          <p>Same-day receipts come first, then sales by ID.</p>
+          {!!undated.length && <details>
+            <summary>Confirm purchase date as receipt date for {count(undated.length, 'batch', 'batches')}</summary>
+            {d.items.map(i => i.batches.filter(b => b.deliveryStatus === 'in_stock' && !b.deliveredDate)
+              .map(b => <p key={b.id}><bdi>{i.name}</bdi> · {b.date} · {count(b.qty, 'unit')}</p>))}
+          </details>}
+          {!!proposed.reserved && <p className="warning">Needs review · {count(proposed.reserved, 'unit')} sold before receipt will be reserved.
+            Confirm these orders were paid in full and still await fulfillment.</p>}
+          <Impact before={r} after={proposed} />
+          <p>A verified local checkpoint will be saved first. Older apps cannot open this format.
+            Use Undo or restore the checkpoint to roll back.</p>
+        </>,
+      })) await commit(next, 'Moving average enabled', 'upgrade')
+    } catch (e) {
+      notify('Needs review · ' + (e as Error).message, true)
     }
   }
 
   const undo = () => {
     if (session.current?.canUndo) void commit(d, 'Change undone', 'undo')
   }
-  const deliver = (itemId: string, batchId: string) => {
-    const next = markBatchDelivered(d, itemId, batchId, date)
+  const deliver = (itemId: string, batchId: string, qty?: number) => {
+    const next = markBatchDelivered(d, itemId, batchId, date, qty)
     void commit(next, 'Batch marked delivered', panel?.kind === 'detail' ? 'stay' : 'edit')
   }
   const changeTheme = () =>
@@ -280,11 +395,12 @@ function App() {
     close()
     try {
       if (await api!.download(d, 'json')) {
-        await commit({ ...d, lastBackupAt: Date.now(), entriesSinceBackup: 0 }, 'Export saved', 'meta')
-        notify('Export saved')
+        if (await commit({ ...d, lastBackupAt: Date.now(), entriesSinceBackup: 0 }, 'Export saved', 'meta'))
+          notify('Backup verified and saved')
+        else notify('Backup verified. The reminder could not be reset.', true)
       }
-    } catch {
-      notify('Could not export the backup.', true)
+    } catch (e) {
+      notify(backupError(e), true)
     }
   }
   const handleCheckUpdates = () => {
@@ -305,7 +421,7 @@ function App() {
 
   useEffect(() => {
     const handle = (e: KeyboardEvent) => {
-      if (!ready || blocked || e.defaultPrevented || e.isComposing) return
+      if (pending.current || !ready || blocked || e.defaultPrevented || e.isComposing) return
       const typing =
         e.target instanceof HTMLElement && !!e.target.closest('input,textarea,select,[contenteditable]')
       const ctrl = e.ctrlKey || e.metaKey
@@ -386,7 +502,7 @@ function App() {
           : 'Add item'
       : panel?.kind === 'sale'
         ? panel.sale
-          ? 'Edit sale'
+          ? panel.sale.order ? 'Manage order' : 'Edit sale'
           : panel.copy
             ? 'Duplicate sale'
             : 'Record sale'
@@ -395,7 +511,7 @@ function App() {
           : panel?.kind === 'settings'
             ? 'Settings'
             : 'Quick actions'
-  const props = { data: d, r, commit, close }
+  const props = { data: d, r, commit, close: () => void dismiss() }
   const empty = !d.items.length
   const backupNeeded = useMemo(() => needsBackupNudge(d).needed, [d])
   const updateReady =
@@ -426,7 +542,12 @@ function App() {
     </div>
   )
   return (
-    <div className={'app' + (dark ? ' dark' : '')}>
+    <div className={'app' + (dark ? ' dark' : '')} onFocusCapture={e => {
+      if (recording && e.target.matches('input,textarea,select')) lastField.current = e.target
+    }} onClickCapture={e => {
+      if (!panel && e.target instanceof Element) origin.current = e.target.closest('button')
+    }}>
+      {question && <Review question={question} answer={answer} />}
       <header>
         <div className="brand">
           <img src={logo} alt="" />
@@ -504,6 +625,10 @@ function App() {
           )}
           {ready && !blocked && (
             <>
+              {r.legacy && <div className="policy">
+                <span>Legacy lifetime average{r.sales.some(s => s.review) && ' · Needs review · Pending cost'}</span>
+                <button onClick={upgrade}>Review moving average</button>
+              </div>}
               <div className="heading">
                 <div>
                   <h1>{page ? 'Management' : 'Dashboard'}</h1>
@@ -555,11 +680,13 @@ function App() {
           title={title}
           key={panel.kind}
           drawer={panel.kind === 'settings' || panel.kind === 'detail'}
-          close={close}
+          close={() => void dismiss()}
+          recording={recording}
         >
           {panel.kind === 'item' && <ItemForm {...props} itemId={panel.id} batch={panel.batch} />}
           {panel.kind === 'sale' && (
-            <SaleForm {...props} itemId={panel.id} sale={panel.sale} copy={panel.copy} />
+            panel.sale?.order ? <OrderForm {...props} id={panel.sale.id} /> :
+              <SaleForm {...props} itemId={panel.id} sale={panel.sale} copy={panel.copy} />
           )}
           {panel.kind === 'detail' && (
             <Details
@@ -573,6 +700,7 @@ function App() {
           )}
           {panel.kind === 'settings' && (
             <Settings
+              ask={ask}
               data={d}
               saved={saved}
               snapshots={snapshots}
@@ -590,7 +718,8 @@ function App() {
               actions={actions}
               items={d.items.map((i) => ({
                 label: i.name,
-                search: i.category + ' ' + i.batches.map((b) => b.trackingNote || '').join(' '),
+                search: i.category,
+                batches: i.batches,
                 tag: 'Item',
                 run: () => open({ kind: 'detail', id: i.id }),
               }))}

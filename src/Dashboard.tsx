@@ -257,15 +257,15 @@ export function Dashboard({
     [current, r.months],
   )
   const [choice, set] = useState('')
-  const soldYears = useMemo(() => new Set(r.sales.map((s) => s.date.slice(0, 4))), [r.sales])
+  const soldYears = useMemo(() => new Set([...r.months].filter(([, m]) => m.sold).map(([k]) => k.slice(0, 4))), [r.months])
   const year = years.includes(choice)
     ? choice
     : soldYears.has(current)
       ? current
       : years.find((y) => soldYears.has(y)) || current
   const hasMonthlySales = useMemo(
-    () => r.sales.some((s) => s.date.startsWith(year + '-')),
-    [r.sales, year],
+    () => soldYears.has(year),
+    [soldYears, year],
   )
   const remaining = useMemo(() => estimate(r), [r])
   const top = useMemo(
@@ -290,7 +290,7 @@ export function Dashboard({
       '',
       undefined,
     ],
-    ['Total Sold For', fmt(r.revenue), Coins, 'purple', 'Gross sales before fees', '', undefined],
+    [r.legacy ? 'Total Sold For' : 'Earned Revenue', fmt(r.revenue), Coins, 'purple', 'Revenue earned on fulfilled units before fees', '', undefined],
     [
       'Profit So Far',
       fmt(r.profit),
@@ -305,7 +305,7 @@ export function Dashboard({
       fmt(r.net),
       Wallet,
       'slate',
-      'Revenue minus selling fees and total spent',
+      'Cash collected after refunds, less paid selling fees and total spent',
       '',
       undefined,
     ],
@@ -322,7 +322,7 @@ export function Dashboard({
       r.inTransitValue > 0 ? () => manage({ onTheWay: true }) : undefined,
     ],
     [
-      'Units Sold | Left',
+      'Sold | Available',
       counts(r.sold),
       PackageCheck,
       'blue',
@@ -347,6 +347,9 @@ export function Dashboard({
 
   return (
     <div className="stack">
+      {(r.reserved > 0 || r.due > 0) && <p className="policy">
+        {r.physical} on hand · {r.ready} held here · {r.reserved - r.ready} reserved incoming · {fmt(r.advance)} advances · {fmt(r.due)} due
+      </p>}
       {!r.items.length && (
         <section className="welcome">
           <div>

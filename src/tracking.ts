@@ -35,3 +35,10 @@ export function trackingInfo(input: unknown) {
   if (new URL(url).protocol !== 'https:') return null
   return { number, override, carrier: carrier?.[0] ?? fallback, url }
 }
+
+export function trackingMatches(note: string | undefined, query: string) {
+  if (!note) return false
+  const q = query.trim().toLowerCase()
+  return note.toLowerCase().includes(q) ||
+    !!trackingInfo(note)?.number.includes(trackingInfo(q)?.number ?? q.toUpperCase())
+}

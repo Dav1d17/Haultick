@@ -3,6 +3,7 @@ import { blank, demo, validate, type Data } from './model'
 
 export type Mode =
   | 'edit'
+  | 'upgrade'
   | 'stay'
   | 'pref'
   | 'layout'
@@ -35,6 +36,7 @@ export class InventorySession {
 
   async save(generation: number, next: Data, mode: Mode): Promise<State | undefined> {
     if (generation !== this.current.generation || destructive(this.active)) return
+    if (this.pending && mode === 'restore') throw Error('Still saving')
     if (this.pending && !destructive(mode)) {
       if (mode === 'undo' && !this.canUndo) return
       if (mode === 'demo' && this.active === 'demo') return
@@ -73,15 +75,6 @@ export class InventorySession {
       if (data.items.length || data.sales.length) throw Error('Inventory is not empty')
       next = demo(data)
     }
-    if (mode === 'restore') {
-      try {
-        const backup = await this.api.restore()
-        if (!backup) return
-        next = backup
-      } catch (cause) {
-        throw Error('Invalid backup', { cause })
-      }
-    }
     let clean: Data
     try {
       clean = mode === 'wipe' ? blank() : validate(next)
@@ -105,7 +98,7 @@ export class InventorySession {
         entriesSinceBackup: clean.entriesSinceBackup,
       }
     if (destructive(mode) || mode === 'undo') undo = undefined
-    const receipt = await this.api.save(clean, mode === 'wipe', revision)
+    const receipt = await this.api.save(clean, mode === 'wipe', revision, mode === 'restore')
     this.current = {
       ...receipt,
       data: clean,

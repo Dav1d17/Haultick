@@ -2,6 +2,12 @@
 
 All notable changes to Haultick are documented in this file.
 
+## [Unreleased]
+
+- Reserve incoming units and record payment separately from fulfillment.
+- Review moving-average costs and verify backups before restoring.
+- Keep unsaved drafts and find shipments by copied tracking number.
+
 ## [1.0.2] - 2026-12-18
 
 - Preview changes before downloading.

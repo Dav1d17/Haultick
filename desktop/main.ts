@@ -13,6 +13,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import fs from 'node:fs'
+import { readBackup, writeBackup } from './backup'
 import { Store, atomic } from './store'
 import { migrateLegacyStackwellData } from './migration'
 import { loadWindow, saveWindow, clampWindow } from './window'
@@ -35,7 +36,6 @@ if (!app.commandLine.hasSwitch('user-data-dir')) {
   app.setPath('userData', path.join(app.getPath('appData'), 'Haultick'))
 }
 
-const MAX_RESTORE_BYTES = 25 * 1024 * 1024
 const flusher = new QuitFlusher()
 let win: BrowserWindow | undefined
 let flushingQuit = false
@@ -230,7 +230,8 @@ function create() {
     const snapshot = store.read()
     return { ...snapshot, revision: generation + ':' + snapshot.revision }
   })
-  ipcMain.handle('save', (event, input: unknown, wipe: unknown, revision: unknown) => {
+  ipcMain.handle('save', (event, input: unknown, wipe: unknown, revision: unknown, restore: unknown = false) => {
+    if (typeof restore !== 'boolean' || (restore && wipe)) throw Error('Invalid operation')
     check(event)
     validateSavePayload(input, wipe, revision)
     const rev = revision as string
@@ -238,7 +239,7 @@ function create() {
     const prefix = generation + ':'
     if (!rev.startsWith(prefix)) throw Error('Inventory changed since this save was prepared.')
     const validated = isWipe ? null : validate(input)
-    const receipt = store.save(validated ?? input, isWipe, rev.slice(prefix.length))
+    const receipt = store.save(validated ?? input, isWipe, rev.slice(prefix.length), restore)
     generation++
     nativeTheme.themeSource = isWipe ? 'system' : validated!.theme
     return { ...receipt, revision: generation + ':' + receipt.revision }
@@ -271,19 +272,13 @@ function create() {
   ipcMain.handle('restore', async (e) => {
     check(e)
     const result = await dialog.showOpenDialog(w, {
-      title: 'Restore a Haultick backup',
+      title: 'Choose a Haultick backup to review',
       properties: ['openFile'],
       filters: [{ name: 'Haultick JSON', extensions: ['json'] }],
     })
     const file = result.canceled ? undefined : result.filePaths[0]
     if (!file) return null
-    try {
-      const stat = fs.statSync(file)
-      if (stat.size > MAX_RESTORE_BYTES) throw Error('Backup file is too large.')
-      return validate(JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '')))
-    } catch {
-      throw Error('Invalid backup. Nothing was changed.')
-    }
+    return { ...readBackup(file), name: path.basename(file) }
   })
   ipcMain.handle('download', async (e, input: unknown, rawFormat: unknown) => {
     check(e)
@@ -299,14 +294,8 @@ function create() {
     const relative = path.relative(fs.realpathSync(root), destination)
     if (!relative.startsWith('..' + path.sep) && !path.isAbsolute(relative))
       throw Error('Export outside the app data directory.')
-    atomic(
-      target,
-      format === 'xlsx'
-        ? await xlsx(data)
-        : format === 'csv'
-          ? csv(data)
-          : JSON.stringify(data, null, 2),
-    )
+    if (format === 'json') writeBackup(target, data)
+    else atomic(target, format === 'xlsx' ? await xlsx(data) : csv(data))
     return true
   })
   w.loadURL(url)

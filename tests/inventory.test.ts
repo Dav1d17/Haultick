@@ -73,6 +73,7 @@ test('Blank data is empty and isolated', () => {
 })
 test('Weighted average includes all batches and extra charges', () => {
   const d = fixture([sale(3)], 1000, 2)
+  d.schemaVersion = 3 // Preserve the historical lifetime-average behavior.
   d.items[0].batches.push({ id: 'two', qty: 8, cost: 2000, extra: 500, date: '2027-01-01', notes: '', deliveryStatus: 'in_stock' })
   const r = calculate(d)
   assert.equal(r.spent, 18500)
@@ -106,6 +107,7 @@ test('Giveaway loses fees and cost with no margin', () => {
 })
 test('Stock transitions, oversell flags and stock after edits or deletion', () => {
   const d = fixture([sale(8)])
+  d.schemaVersion = 3 // Preserve the historical lifetime-average behavior.
   assert.equal(calculate(d).items[0].status, 'Low Stock')
   d.sales[0].qty = 10
   assert.equal(calculate(d).items[0].status, 'Sold Out')
@@ -130,6 +132,7 @@ test('Agorot parsing, allocation, overflow and precision', () => {
   for (const s of ['-1', '1.111', 'NaN', 'Infinity', '1e3', '9007199254740992'])
     assert.throws(() => parseMoney(s))
   const d = fixture([sale(), sale(1, 4000, 0, 'b'), sale(1, 4000, 0, 'c')], 0, 3)
+  d.schemaVersion = 3 // Legacy ordering and backdating.
   d.items[0].batches[0].extra = 100
   const r = calculate(d)
   assert.deepEqual(
@@ -178,6 +181,7 @@ test('Category, monthly and sales summaries reconcile with custom and missing ca
 test('Restart, local midnight, year boundary and backdating never filter stored entries', () =>
   temp((root) => {
     const d = fixture([sale(), sale(1, 7000, 0, 'new', '2027-01-01')])
+    d.schemaVersion = 3 // Legacy ordering and backdating.
     assert.equal(today(new Date(2026, 11, 31, 23, 59)), '2026-12-31')
     assert.equal(today(new Date(2027, 0, 1, 0, 0)), '2027-01-01')
     const first = new Store(root)
@@ -252,7 +256,7 @@ test('CSV round trip preserves Hebrew, quotes, commas, line breaks and signed am
   assert(out.startsWith('\uFEFF'))
   const sheet = await new Excel.Workbook().csv.read(Readable.from([out]), { map: (v: string) => v })
   assert.equal(sheet.rowCount, 3)
-  assert.equal(sheet.columnCount, 21)
+  assert.equal(sheet.columnCount, 36)
   assert.equal(sheet.getCell('B3').value, d.items[0].name)
   assert.equal(sheet.getCell('L3').value, '-10.55')
   assert.equal(sheet.getCell('N3').value, "'=SUM(1)")
@@ -417,6 +421,7 @@ test('Large data remains exact across date changes and fractional cost reallocat
     sale(1, 4500 + i, i % 100, 's' + i, i % 2 ? '2026-12-31' : '2027-01-01'),
   )
   const d = fixture(rows, 1200, 400)
+  d.schemaVersion = 3 // Preserve the historical lifetime-average behavior.
   d.items[0].batches.push({ ...d.items[0].batches[0], id: 'restock', qty: 200, cost: 1412, extra: 7 })
   const before = calculate(validate(d))
   d.sales[0].date = '2020-01-01'

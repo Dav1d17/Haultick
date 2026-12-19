@@ -51,11 +51,31 @@ Haultick stores money as whole numbers in hundredths of a currency unit. It uses
 
 - **Total spent** = stock value left + in-transit value + cost of goods sold (COGS)
 - **Profit so far** = sales revenue − selling fees − COGS
-- **Net cash** = sales revenue − selling fees − total spent
+- **Net cash** = payments collected after repayments − fees paid after credits − total spent
 
-A paid shipment reduces net cash immediately. Its units become available when you mark it delivered.
+A paid shipment reduces net cash immediately. The released v1.0.2 uses a lifetime average. The changes below are available for local review only.
+
+#### Moving average and reservations · unreleased
+
+New inventories use format 4. An in-stock purchase enters the cost pool on its receipt date, or the purchase date for an immediate receipt. The moving average includes shipping and the remaining cost of stock on hand. Fulfillment assigns cost from that pool. Later receipts leave earlier profit alone. Backdated corrections that change an existing sale show their impact before saving. Reports use the fulfillment month. Sales Log date filters select orders by order date.
+
+On the same day, new events follow their saved sequence. Imported events without a sequence come first, with receipts before orders and ties by record ID. Review dates before conversion. For each reservation, Haultick proposes incoming batches by earliest expected date, then purchase date and ID. Receipts fill reservations in order. Use **Receive part** in item details for a partial shipment.
+
+A two-unit order for $50 with one $10 unit delivered and one $30 unit incoming earns $25 on the first unit. If paid in full, the other $25 is an advance. Profit is $15 and cash is $10. Receiving the second unit holds it for the order. Open the order in **Sales Log** to record fulfillment. Final profit and cash are both $10.
+
+- Choose paid or unpaid for split orders and preorders. Record full collection once. Fees move with payment. Revenue and selling fees count toward profit as units are fulfilled.
+- If delivery fails, leave the order open or cancel the unfulfilled balance. Paid cancellation records the corresponding repayment and assumes those fees were credited. Use it only after both happen. Haultick never transfers money. Previously fulfilled units stay sold.
+- **Copy** and both searches support formatted tracking IDs. Closing a changed form offers **Keep editing**. Use **Ctrl+Z** for the last saved change.
 
 </details>
+
+### Backups and changing cost policy · unreleased
+
+Existing inventories keep their original figures. **Review moving average** compares the two methods before enabling new sales. Check undated receipts, historical advance payments and orders that still need fulfillment. If a transaction has no matching purchase, correct the missing purchase or date first. Cancel to keep the current policy. Applying the change preserves the original records and creates a verified pre-migration file in **Settings → Open data folder → snapshots**. Older versions cannot read format 4.
+
+Use **Export JSON** for a complete copy and **Verify backup** to check a file without replacing anything. Exports try compact JSON when needed. The limit is 25 MiB (26,214,400 UTF-8 bytes). For an older oversized file, keep the original and remove only JSON formatting whitespace from a copy with a trusted offline tool. Limit that attempt to 32 MiB, then verify the copy. If compact JSON still exceeds 25 MiB, keep the original and copy the whole data folder with Haultick closed. CSV and Excel cannot restore a profile.
+
+To roll back, use immediate Undo or **Restore JSON** in this build and select the matching `pre-migration-v*` file before reopening an older build. Check the preview first. Restore replaces settings and records, clears Undo and saves the previous profile as `pre-restore-*`. Named checkpoints are separate from the 20 rotating snapshots and are removed by **Wipe all data**. Save a verified external copy before replacing records.
 
 ### Keyboard shortcuts
 

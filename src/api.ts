@@ -37,8 +37,8 @@ export type UpdateState = {
 
 export interface API {
   read: () => Promise<Snapshot>
-  save: (data: Data, wipe: boolean, revision: string) => Promise<Receipt>
-  restore: () => Promise<Data | null>
+  save: (data: Data, wipe: boolean, revision: string, restore?: boolean) => Promise<Receipt>
+  restore: () => Promise<{ data: Data; modified: number; name: string } | null>
   download: (data: Data, format: Format) => Promise<boolean>
   action: (a: Action) => Promise<void>
   appInfo: () => Promise<AppInfo>

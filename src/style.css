@@ -989,6 +989,68 @@ dialog.drawer {
 .modalHeader h2 {
   font-size: 19px;
 }
+.review footer {
+  padding: 14px 22px;
+  margin-top: 0;
+  border-top: 1px solid var(--line);
+}
+.review table {
+  width: 100%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  margin: 12px 0;
+}
+.review :is(td, th):first-child {
+  text-align: left;
+}
+.reviewBlock, .policy {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 12px;
+  margin-block: 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.policy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: var(--tint);
+}
+.reviewBlock p, .review p {
+  margin-block: 6px;
+  line-height: 1.5;
+}
+dialog[data-recording] .modalBody {
+  padding-bottom: 0;
+  scroll-padding-bottom: 88px;
+}
+dialog[data-recording] footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  background: var(--surface);
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+dialog[data-recording] .toast {
+  bottom: 78px;
+}
+dialog[data-recording] select {
+  display: block;
+  width: 100%;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--muted);
+  padding: 8px;
+  border-radius: 8px;
+  margin-top: 5px;
+}
+summary { cursor: pointer; }
 .modalBody {
   padding: 21px 24px 23px;
 }

@@ -1,6 +1,8 @@
 import { useRef, useState, useMemo, type FormEvent } from 'react'
 import { ChevronDown, Check, Truck, PackageCheck } from 'lucide-react'
 import type { Commit } from './session'
+import { nextSequence, planSale } from './ledger'
+import { calculate } from './model'
 import { TrackingActions } from './TrackingActions'
 import {
   type Data,
@@ -35,7 +37,7 @@ const amount = (s: string) => {
 
 const DEFAULT_CHANNELS = ['Online', 'Cash', 'Card', 'Marketplace', 'PayPal', 'eBay']
 
-function Submit({ close, label, error }: { close: () => void; label: string; error: string }) {
+function Submit({ close, label, error, disabled }: { disabled?: boolean; close: () => void; label: string; error: string }) {
   return (
     <>
       {error && (
@@ -47,7 +49,7 @@ function Submit({ close, label, error }: { close: () => void; label: string; err
         <button type="button" onClick={close}>
           Cancel
         </button>
-        <button className="primary" type="submit">
+        <button className="primary" type="submit" disabled={disabled}>
           <Check />
           {label}
         </button>
@@ -72,7 +74,7 @@ function Notes({ initial = '' }: { initial?: string }) {
   )
 }
 
-function DateField({ initial, label }: { initial?: string; label: string }) {
+function DateField({ initial, label, change }: { initial?: string; label: string; change?: (value: string) => void }) {
   const [date, set] = useState(initial)
   return (
     <label>
@@ -83,7 +85,7 @@ function DateField({ initial, label }: { initial?: string; label: string }) {
         value={date ?? today()}
         min="0001-01-01"
         max="9999-12-31"
-        onChange={(e) => set(e.target.value)}
+        onChange={(e) => { set(e.target.value); change?.(e.target.value) }}
       />
     </label>
   )
@@ -130,16 +132,16 @@ export function ItemForm({
     if (!restock || !existing || !Number.isSafeInteger(total) || !validQty(qty)) return null
     if (deliveryStatus === 'on_the_way') return null
     try {
-      const nextSpent = safe(existing.deliveredSpent + total)
-      const nextBought = safe(existing.bought + +qty)
+      const nextSpent = safe((r.legacy ? existing.deliveredSpent : existing.stock) + total)
+      const nextBought = safe((r.legacy ? existing.bought : existing.physical) + +qty)
       return allocate(nextSpent, 1, nextBought)
     } catch {
       return null
     }
-  }, [restock, existing, total, qty, deliveryStatus])
+  }, [restock, existing, total, qty, deliveryStatus, r.legacy])
 
   const showTrackingField = deliveryStatus === 'on_the_way' || Boolean(batch?.trackingNote || trackingNote)
-  const showDeliveredDateField = Boolean(batch && deliveryStatus === 'in_stock' && batch.deliveredDate)
+  const showDeliveredDateField = deliveryStatus === 'in_stock' && !!batch
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -152,11 +154,14 @@ export function ItemForm({
     const deliveredDate =
       deliveryStatus === 'in_stock'
         ? batch?.deliveryStatus === 'on_the_way'
-          ? today()
+          ? deliveredDateInput || today()
           : deliveredDateInput.trim() || batch?.deliveredDate
         : undefined
     const b: Batch = {
       id: batch?.id || id(),
+      ...(batch?.partial ? { partial: batch.partial } : {}),
+      ...(!r.legacy ? { sequence: !batch || batch.deliveryStatus !== deliveryStatus
+        ? nextSequence(data) : batch.sequence } : {}),
       qty: +qty,
       cost: unit!,
       extra: shipping!,
@@ -196,7 +201,7 @@ export function ItemForm({
     )
   }
   return (
-    <form onSubmit={submit}>
+    <form onSubmit={submit} data-state={JSON.stringify([expectedDate, deliveredDateInput, trackingNote])}>
       <div className="formGrid">
         <label className="full">
           Item name
@@ -517,15 +522,9 @@ export function SaleForm({
     }
     return [...deals.values()]
   }, [history])
-  const before = useMemo(() => {
-    if (!sale) return i?.sold ?? 0
-    let count = 0
-    for (const v of data.sales) {
-      if (v.id === key) break
-      if (v.itemId === item) count += v.qty
-    }
-    return count
-  }, [sale, i, data.sales, key, item])
+  const [saleDate, setDate] = useState(initial?.date ?? today())
+  const [payment, setPayment] = useState('')
+  const sequence = useMemo(() => sale ? sale.sequence : nextSequence(data), [sale, data])
   function switchMode(next: boolean) {
     if (next === each) return
     const n = amount(price)
@@ -550,57 +549,59 @@ export function SaleForm({
     toggle(next)
     setError('')
   }
-  function draft() {
-    const n = amount(price),
-      f = amount(fees)
-    if (!i || !validQty(qty) || n === null || f === null) return
+  const preview = useMemo(() => {
+    const n = amount(price), f = amount(fees)
+    if (!i || !validQty(qty) || n === null || f === null || !saleDate) return
     try {
       const total = safe(locked ?? n * (each ? +qty : 1))
-      const costBase = i.bought > 0 ? i.deliveredSpent : i.spent
-      const qtyBase = i.bought > 0 ? i.bought : i.totalBought
-      const cogs = allocate(costBase, before + +qty, qtyBase) - allocate(costBase, before, qtyBase)
-      const profit = safe(total - f - cogs)
-      return {
-        total,
-        cogs,
-        profit,
-        fees: f,
-        qty: +qty,
-        margin: total ? profit / total : null,
-        left: i.left + (i.id === sale?.itemId ? sale.qty : 0) - +qty,
+      const row: Sale = { id: key, itemId: item, qty: +qty, total, fees: f,
+        date: saleDate, channel: '', notes: '', ...(sequence ? { sequence } : {}) }
+      if (r.legacy) {
+        if (!sale) return
+        const result = calculate({ ...data, sales: data.sales.map(s => s.id === key ? row : s) })
+        const saved = result.sales.find(s => s.id === key)!
+        return { plan: {}, sale: row, row: saved, left: result.items.find(v => v.id === i.id)!.left }
       }
+      return planSale(data, row)
     } catch {
       return
     }
+  }, [price, fees, i, qty, saleDate, each, locked, sequence, key, item, data, r.legacy, sale])
+  const p = preview?.sale
+  const entry = preview?.row
+  const plan = preview?.plan
+  const available = plan?.available ?? 0
+  const reserved = entry?.reserved ?? 0
+  const profit = entry ? entry.earned - entry.earnedFees - entry.cost : 0
+  const shrink = (units: number) => {
+    setQty(String(units))
+    if (!each || locked !== undefined) setPrice('')
+    lock(undefined)
+    setPayment('')
+    setError('')
   }
-  const p = draft()
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (!i) return setError('Choose an item from inventory.')
-    if (!p) return setError('Check the quantity and amounts.')
+    if (!p || (reserved && !payment)) return setError('Check quantity, amounts and payment.')
     const form = new FormData(e.currentTarget)
     const row: Sale = {
-      itemId: item,
-      id: key,
-      qty: p.qty,
-      total: p.total,
-      fees: p.fees,
+      ...p,
+      ...(p.order ? { order: { ...p.order, paidDate: payment === 'paid' ? p.date : null } } : {}),
       channel: String(form.get('channel') || '').trim(),
       notes: String(form.get('notes') || ''),
-      date: String(form.get('date') || today()),
     }
     const entriesSinceBackup = sale ? data.entriesSinceBackup : nextEntriesSinceBackup(data)
-    void commit(
-      {
-        ...data,
-        sales: sale ? data.sales.map((v) => (v.id === key ? row : v)) : [...data.sales, row],
-        ...(entriesSinceBackup !== undefined ? { entriesSinceBackup } : {}),
-      },
-      sale ? 'Sale updated' : copy ? 'Sale duplicated' : 'Sale recorded',
-    )
+    void commit({
+      ...data,
+      sales: sale ? data.sales.map(v => v.id === key ? row : v) : [...data.sales, row],
+      ...(entriesSinceBackup !== undefined ? { entriesSinceBackup } : {}),
+    }, sale ? 'Sale updated' : copy ? 'Sale duplicated' : 'Sale recorded')
   }
+  if (r.legacy && !sale) return <p>Choose <b>Review moving average</b> above the page heading before recording new sales.
+    Existing records remain available for correction.</p>
   return (
-    <form onSubmit={submit}>
+    <form onSubmit={submit} data-state={JSON.stringify([item, locked, payment])}>
       <div className="formGrid">
         <ItemPicker items={r.items} selected={i} pick={setItem} />
         {i && (
@@ -617,11 +618,6 @@ export function SaleForm({
             ) : (
               ''
             )}
-          </p>
-        )}
-        {i && i.bought === 0 && i.onTheWay > 0 && (
-          <p className="full hint attention">
-            Still On the Way — recording a preorder sale will flag stock as negative until delivered.
           </p>
         )}
         {!!past.length && (
@@ -695,7 +691,36 @@ export function SaleForm({
           Sale fees ({sym})
           <input {...amountProps} value={fees} onChange={(e) => setFees(e.target.value)} />
         </label>
-        <DateField label="Sale date" initial={initial?.date} />
+        <DateField label="Sale date" initial={saleDate} change={setDate} />
+        {i && plan && (reserved > 0 || !!preview?.error) && (
+          <section className="full reviewBlock" aria-live="polite">
+            <b>{available} available · {plan.incoming ?? 0} incoming · {qty} requested</b>
+            {preview?.error && <p className="negative">{preview.error}</p>}
+            {reserved > 0 && <>
+              <p>{entry?.fulfilled} to fulfill now · {reserved} waiting for delivery</p>
+              {plan.holds?.map(h => {
+                const b = i.batches.find(v => v.id === h.batchId)!
+                return <p key={b.id}>{h.qty} reserved · Batch {b.id.slice(0, 8)} · {b.date}
+                  {' '}<bdi>{b.trackingNote}</bdi></p>
+              })}
+              <label>Payment
+                <select required value={payment} onChange={e => setPayment(e.target.value)}>
+                  <option value="">Choose payment status</option>
+                  <option value="paid">Paid in full</option>
+                  <option value="unpaid">Unpaid</option>
+                </select>
+              </label>
+              {payment && p && <p>Collected {fmt(payment === 'paid' ? p.total : 0)} · Due {fmt(payment === 'paid' ? 0 : p.total)}
+                {' · '}Advance {fmt(payment === 'paid' ? entry!.advance : 0)} · Fees at payment {fmt(p.fees)}</p>}
+            </>}
+            <div className="flex flex-wrap gap-2 mt-2">
+              {available > 0 && available < +qty && <button type="button" onClick={() => shrink(available)}>Sell {available} now</button>}
+              {!!plan.missing && !!plan.incoming && <button type="button" onClick={() => shrink(available + plan.incoming!)}>
+                Use {available + plan.incoming} purchased</button>}
+              <button type="button" onClick={e => e.currentTarget.form?.querySelector<HTMLInputElement>('[name=qty]')?.focus()}>Correct quantity</button>
+            </div>
+          </section>
+        )}
         <label className="full">
           Payment / Channel
           <input
@@ -719,25 +744,28 @@ export function SaleForm({
       <div className="preview flex-wrap">
         <span>
           Profit{' '}
-          <strong className={'num ' + (p && p.profit < 0 ? 'negative' : 'positive')}>
-            {p && price ? fmt(p.profit) : '—'}
+          <strong className={'num ' + (entry && profit < 0 ? 'negative' : 'positive')}>
+            {entry && price ? fmt(profit) : '—'}
           </strong>
         </span>
-        <span>Margin {p && price ? percent(p.margin) : '—'}</span>
-        {p && (
+        <span>Margin {entry && price ? percent(entry.earned ? profit / entry.earned : null) : '—'}</span>
+        {p && entry && (
           <small className="w-full">
             {price ? (
               <>
                 Total <span className="num">{fmt(p.total)}</span> ·{' '}
               </>
             ) : null}
-            COGS <span className="num">{fmt(p.cogs)}</span> · Break-even{' '}
-            <span className="num">{fmt(p.cogs + p.fees)}</span>
-            {p.left < 0 && <b className="negative"> · Check Qty ({p.left} left)</b>}
+            {!!reserved && <>Earned {fmt(entry.earned)} · Fees {fmt(entry.earnedFees)} · </>}
+            COGS <span className="num">{fmt(entry.cost)}</span> · Break-even{' '}
+            <span className="num">{fmt(entry.cost + entry.earnedFees)}</span>
+            {preview.left < 0 && <b className="negative"> · Needs review ({preview.left} left)</b>}
           </small>
         )}
       </div>
-      <Submit label={sale ? 'Save changes' : 'Record sale'} close={close} error={error} />
+      <Submit disabled={!!preview?.error || (!!reserved && !payment)}
+        label={reserved ? available ? 'Sell ' + available + ' and reserve ' + reserved : 'Record preorder'
+          : sale ? 'Save changes' : 'Record sale'} close={close} error={error} />
     </form>
   )
 }

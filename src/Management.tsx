@@ -27,6 +27,8 @@ import {
   recovery,
   today,
 } from './model'
+import { trackingInfo, trackingMatches } from './tracking'
+import { outstanding } from './ledger'
 import { Badge } from './Dashboard'
 import { TrackingActions } from './TrackingActions'
 
@@ -37,7 +39,7 @@ export type Panel =
   | { kind: 'detail'; id: string }
 export type Open = (panel: Panel | null) => void
 export type Remove = (kind: 'sale' | 'item' | 'batch', id: string) => void
-export type Deliver = (itemId: string, batchId: string) => void
+export type Deliver = (itemId: string, batchId: string, qty?: number) => void
 export type Scope = { item?: string; category?: string; alerts?: boolean; onTheWay?: boolean }
 
 const dates = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
@@ -202,6 +204,17 @@ type Props = {
   date: string
 }
 
+function OrderStatus({ sale: s, r }: { sale: Report['sales'][number]; r: Report }) {
+  if (s.review) return <small className="negative">Needs review · Pending cost</small>
+  if (!s.order) return null
+  return <small className="block">
+    {s.fulfilled} fulfilled · {s.ready} ready · {s.reserved - s.ready} waiting
+    {!!s.cancelled && ' · ' + s.cancelled + ' cancelled'} · {money(s.earned, r.currency)} earned
+    {' · '}{s.order.paidDate ? money(s.advance, r.currency) + ' advance' : money(s.due, r.currency) + ' due'}
+    {' · '}Manage order
+  </small>
+}
+
 export function Management({ r, open, remove, deliver, initial, split, setSplit, date }: Props) {
   const fmt = (n: number) => money(n, r.currency)
   const [scope, filter] = useState(initial)
@@ -239,13 +252,8 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
         if (a.onTheWayOnly && i.onTheWay <= 0) return false
         if (a.status && a.status !== i.status) return false
         if (!q) return true
-        const hay =
-          i.name +
-          ' ' +
-          i.category +
-          ' ' +
-          i.batches.map((bt) => bt.trackingNote || '').join(' ')
-        return norm(hay).includes(q)
+        return norm(i.name + ' ' + i.category).includes(q) ||
+          i.batches.some(bt => trackingMatches(bt.trackingNote, q))
       })
       .reverse()
     if (a.sort === 'Name') rows.sort((x, y) => x.name.localeCompare(y.name))
@@ -290,9 +298,9 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
       profit = 0,
       qty = 0
     for (const s of sales) {
-      total += s.total
+      total += s.earned
       profit += s.profit
-      qty += s.qty
+      qty += s.fulfilled
     }
     return { total, profit, qty }
   }, [sales])
@@ -476,7 +484,9 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
                     <bdi title={i.category}>{i.category || 'Uncategorized'}</bdi>
                     <span>
                       {i.bought} {i.onTheWay > 0 ? 'delivered' : 'bought'} · {i.sold} sold ·{' '}
-                      <b>{i.left} left</b>
+                      <b>{i.left} available</b>
+                      {!!i.reserved && ` · ${i.reserved} reserved`}
+                      {!!i.unmatched && ' · Needs review'}
                       {i.onTheWay > 0 && ` · +${i.onTheWay} on the way`}
                     </span>
                   </small>
@@ -632,7 +642,7 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
           {r.sales.length > 0 && (
             <div className="summary" title="Totals for visible sales" aria-label="Visible sales totals">
               <span>
-                Sold for <b className="num">{fmt(saleSummary.total)}</b>
+                Earned <b className="num">{fmt(saleSummary.total)}</b>
               </span>
               <span>
                 Profit <b className="num">{fmt(saleSummary.profit)}</b>
@@ -678,6 +688,7 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
                     )}
                     <span className="num">{fmt(s.unit)} each</span>
                   </small>
+                  <OrderStatus sale={s} r={r} />
                 </button>
                 <div className="entryFoot">
                   <div className="fine">
@@ -685,7 +696,7 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
                       COGS <b className="num">{fmt(s.cogs)}</b>
                     </span>
                     <span>
-                      Fees <b className="num">{fmt(s.fees)}</b>
+                      Fees <b className="num">{fmt(s.earnedFees)}</b>
                     </span>
                     <strong className={'num ' + (s.profit < 0 ? 'negative' : 'positive')}>
                       {fmt(s.profit)} profit · {percent(s.margin)}
@@ -768,6 +779,8 @@ export function Details({
           Edit item
         </button>
       </div>
+      <p>{r.legacy ? 'Legacy lifetime average' : 'Moving average at fulfillment'} · {i.physical} on hand · {i.ready} held here · {i.reserved - i.ready} reserved incoming
+        {!!i.unmatched && ' · Needs review · ' + i.unmatched + ' pending cost'}</p>
       <div className="facts selectable">
         <div>
           {i.onTheWay > 0 ? 'Delivered' : 'Bought'}
@@ -781,7 +794,7 @@ export function Details({
           <b>{i.sold}</b>
         </div>
         <div>
-          Left
+          Available
           <b>{i.left}</b>
         </div>
         <div>
@@ -829,7 +842,7 @@ export function Details({
             </>
           ) : (
             <>
-              Net sales <span className="num">{fmt(i.revenue - i.fees)}</span> · Cost{' '}
+              Net receipts <span className="num">{fmt(i.collected - i.paidFees)}</span> · Cost{' '}
               <span className="num">{fmt(i.spent)}</span>
             </>
           )}
@@ -843,7 +856,7 @@ export function Details({
         </button>
       </div>
       <small>
-        {i.bought > 0 ? (
+        {r.legacy ? i.bought > 0 ? (
           <>
             <span className="num">{fmt(i.deliveredSpent)}</span> ÷ {i.bought} delivered units ={' '}
             <span className="num">{fmt(i.unit)}</span> avg cost
@@ -859,7 +872,7 @@ export function Details({
             <span className="num">{fmt(i.inTransitValue)}</span> ÷ {i.onTheWay} incoming units ={' '}
             <span className="num">{fmt(i.unit)}</span> est. avg cost
           </>
-        )}
+        ) : <>{fmt(i.stock)} on hand · {fmt(i.inTransitValue)} incoming · {fmt(i.cogs)} assigned to sales</>}
       </small>
       {i.batches
         .slice()
@@ -884,6 +897,20 @@ export function Details({
                   ? ` · Delivered ${showDate(b.deliveredDate)}`
                   : ''}
               </small>
+              {b.partial?.map((p,k) => <small className="block" key={k}>{p.qty} received · {showDate(p.date)}</small>)}
+              {b.deliveryStatus === 'on_the_way' && !r.legacy && <>
+                <small className="block">Batch {b.id.slice(0, 8)} · {outstanding(b)} incoming · {r.waiting.get(b.id)} reserved</small>
+                {outstanding(b) > 1 && <details>
+                  <summary>Receive part</summary>
+                  <form className="flex gap-2 mt-2" onSubmit={e => {
+                    e.preventDefault()
+                    deliver(id, b.id, Number(new FormData(e.currentTarget).get('units')))
+                  }}>
+                    <input type="number" name="units" aria-label="Units received" required min={1} max={outstanding(b) - 1} defaultValue={1} />
+                    <button type="submit">Receive</button>
+                  </form>
+                </details>}
+              </>}
               {b.trackingNote && b.deliveryStatus !== 'on_the_way' && (
                 <div className="trackingNote selectable">
                   <Truck size={12} aria-hidden="true" />
@@ -893,7 +920,7 @@ export function Details({
                     className="copyMini"
                     title="Copy tracking note"
                     aria-label="Copy tracking note"
-                    onClick={() => copyTracking(b.trackingNote!)}
+                    onClick={() => copyTracking(trackingInfo(b.trackingNote)?.number ?? b.trackingNote!)}
                   >
                     <Copy size={11} />
                   </button>
@@ -952,7 +979,7 @@ export function Details({
               <span className="num">{fmt(s.profit)}</span> profit
             </b>
             <small className="block">
-              {showDate(s.date)} · Fees <span className="num">{fmt(s.fees)}</span>
+              {showDate(s.date)} · Fees <span className="num">{fmt(s.earnedFees)}</span>
               {s.channel && (
                 <>
                   {' '}
@@ -960,6 +987,7 @@ export function Details({
                 </>
               )}
             </small>
+            <OrderStatus sale={s} r={r} />
             {s.notes && (
               <p dir="auto" className="selectable">
                 {s.notes}

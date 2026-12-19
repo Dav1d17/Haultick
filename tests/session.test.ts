@@ -5,8 +5,9 @@ import path from 'node:path'
 import os from 'node:os'
 import { setTimeout as delay } from 'node:timers/promises'
 import { Store, atomic } from '../desktop/store'
+import { readBackup } from '../desktop/backup'
 import { InventorySession } from '../src/session'
-import { blank, calculate, demo, id, validate, type Data } from '../src/model'
+import { blank, calculate, demo, id, type Data } from '../src/model'
 
 function real(): Data {
   const itemId = id()
@@ -28,13 +29,11 @@ function setup(t: TestContext, beforeSave = async () => {}) {
   const store = new Store(path.join(root, 'profile'))
   const backup = path.join(root, 'export.json')
   const session = new InventorySession(store.read(), {
-    async save(data, wipe, revision) {
+    async save(data, wipe, revision, restore) {
       await beforeSave()
-      return store.save(data, wipe, revision)
+      return store.save(data, wipe, revision, restore)
     },
-    async restore() {
-      return validate(JSON.parse(fs.readFileSync(backup, 'utf8')))
-    },
+    restore: async () => null,
   })
   const disk = () => JSON.parse(fs.readFileSync(store.file, 'utf8'))
   return { store, disk, backup, session }
@@ -70,7 +69,15 @@ for (const mode of ['wipe', 'restore'] as const) {
     atomic(backup, JSON.stringify(expected))
     const old = demo(blank())
     const inFlight = session.save(0, old, 'edit')
-    const replace = session.save(0, blank(), mode)
+    // A preview from before an outstanding edit cannot authorize replacement.
+    if (mode === 'restore') {
+      await assert.rejects(session.save(0, expected, mode), /Still saving/)
+      release()
+      await inFlight
+      assert.equal(await session.save(0, expected, mode), undefined)
+      assert.deepEqual(disk(), old)
+    }
+    const replace = session.save(mode === 'restore' ? 1 : 0, expected, mode)
     assert.equal(await session.save(0, old, mode), undefined)
     assert.equal(await session.save(0, old, 'edit'), undefined)
     release()
@@ -93,12 +100,12 @@ test('Export, wipe and restore replace all records and clear Undo without a rest
   atomic(backup, JSON.stringify(session.current.data, null, 2))
   await session.save(1, blank(), 'wipe')
   assert.deepEqual(disk(), blank())
-  await session.save(2, blank(), 'restore')
+  await session.save(2, readBackup(backup).data, 'restore')
   assert.deepEqual(session.current.data, source)
   assert.equal(session.canUndo, false)
   assert.deepEqual(disk(), source)
   atomic(backup, '{')
-  await assert.rejects(session.save(3, blank(), 'restore'), /Invalid backup/)
+  assert.throws(() => readBackup(backup), /Invalid backup/)
   assert.deepEqual(disk(), source)
 })
 

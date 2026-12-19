@@ -35,7 +35,7 @@ export function validateSavePayload(input: unknown, wipe: unknown, revision: unk
     revision.length > 200 ||
     !input ||
     typeof input !== 'object' ||
-    (input as Record<string, unknown>).schemaVersion !== SCHEMA_VERSION
+    ![3, SCHEMA_VERSION].includes((input as Record<string, unknown>).schemaVersion as number)
   ) {
     throw Error('Invalid request')
   }

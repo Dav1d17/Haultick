@@ -21,6 +21,11 @@ function excelMoneyFormat(currency: Currency) {
   return `"${sym}${spacer}"#,##0.00`
 }
 
+function basis(r: Report, review: boolean) {
+  return review ? 'Legacy · Needs review · Pending cost' :
+    r.legacy ? 'Legacy lifetime average' : 'Moving average at fulfillment'
+}
+
 function tables(r: Report): Table[] {
   const code = r.currency
   return [
@@ -46,7 +51,7 @@ function tables(r: Report): Table[] {
           'COGS',
           'Profit',
           'Status',
-          'Alert qty',
+          'Alert qty', 'On hand', 'Reserved', 'Ready', 'Advances', 'Due', 'Cost policy', 'Pending cost units',
         ],
         ...r.items.map((i) => [
           i.name,
@@ -67,10 +72,10 @@ function tables(r: Report): Table[] {
           i.cogs,
           i.profit,
           i.status,
-          i.low,
+          i.low, i.physical, i.reserved, i.ready, i.advance, i.due, basis(r, !!i.unmatched), i.unmatched,
         ]),
       ],
-      money: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
+      money: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 22, 23],
     },
     {
       name: 'Purchases',
@@ -85,7 +90,7 @@ function tables(r: Report): Table[] {
           'Delivery Status',
           'Expected Date',
           'Delivered Date',
-          'Tracking / Note',
+          'Tracking / Note', 'Batch ID', 'Reserved incoming', 'Partial receipts',
           'Notes',
         ],
         ...r.items.flatMap((i) =>
@@ -100,7 +105,7 @@ function tables(r: Report): Table[] {
             b.expectedDate ?? '',
             b.deliveredDate ?? '',
             b.trackingNote ?? '',
-            b.notes,
+            b.notes, b.id, r.waiting.get(b.id) ?? 0, b.partial?.map(p => p.date + ' × ' + p.qty).join(', ') ?? '',
           ]),
         ),
       ],
@@ -119,24 +124,35 @@ function tables(r: Report): Table[] {
           'Profit',
           'Margin',
           'Payment / Channel',
-          'Notes',
+          'Notes', 'Fulfilled', 'Reserved', 'Ready', 'Original price', 'Original fees', 'Collected',
+          'Advance', 'Due', 'Cost policy', 'Paid', 'Cancelled units', 'Repaid', 'Order ID',
         ],
         ...r.sales.map((s) => [
           s.name,
           s.date,
           s.qty,
-          s.total,
-          s.fees,
+          s.earned,
+          s.earnedFees,
           s.cogs,
           s.profit,
           s.margin,
           s.channel,
-          s.notes,
+          s.notes, s.fulfilled, s.reserved, s.ready, s.total, s.fees, s.collected, s.advance, s.due,
+          basis(r, s.review), s.order ? s.order.paidDate ?? '' : s.date, s.cancelled, s.refund, s.id,
         ]),
       ],
-      money: [3, 4, 5, 6],
+      money: [3, 4, 5, 6, 13, 14, 15, 16, 17, 21],
       percent: 7,
     },
+    ...(r.sales.some(s => s.order) ? [{
+      name: 'Fulfillments',
+      rows: [
+        ['Order ID', 'Date', 'Units', 'Revenue', 'Fees', 'COGS', 'Profit'],
+        ...r.sales.flatMap(s => s.movements.map(m => [s.id, m.date, m.qty, m.revenue,
+          m.fees, m.cogs, m.revenue - m.fees - m.cogs])),
+      ],
+      money: [3, 4, 5, 6],
+    }] : []),
   ]
 }
 
@@ -200,7 +216,8 @@ export function csv(d: Data) {
       'Delivery Status',
       'Expected Date',
       'Delivered Date',
-      'Tracking / Note',
+      'Tracking / Note', 'Cost policy', 'Fulfilled', 'Reserved', 'Ready', 'Original price', 'Original fees',
+      'Collected', 'Advance', 'Due', 'Paid', 'Cancelled units', 'Repaid', 'Record ID', 'On hand', 'Pending cost units',
     ],
   ]
   for (const i of r.items) {
@@ -226,7 +243,7 @@ export function csv(d: Data) {
         deliveryLabel(b.deliveryStatus),
         b.expectedDate ?? '',
         b.deliveredDate ?? '',
-        b.trackingNote ?? '',
+        b.trackingNote ?? '', basis(r, !!i.unmatched), '', r.waiting.get(b.id) ?? 0, '', '', '', '', '', '', '', '', '', b.id, i.physical, i.unmatched,
       ])
   }
   const lookup = new Map(r.items.map((i) => [i.id, i]))
@@ -241,8 +258,8 @@ export function csv(d: Data) {
       '',
       '',
       '',
-      decimal(s.total),
-      decimal(s.fees),
+      decimal(s.earned),
+      decimal(s.earnedFees),
       decimal(s.cogs),
       decimal(s.profit),
       s.margin === null ? '' : (s.margin * 100).toFixed(2) + '%',
@@ -253,7 +270,9 @@ export function csv(d: Data) {
       '',
       '',
       '',
-      '',
+      '', basis(r, s.review), s.fulfilled, s.reserved, s.ready, decimal(s.total), decimal(s.fees),
+      decimal(s.collected), decimal(s.advance), decimal(s.due), s.order ? s.order.paidDate ?? '' : s.date,
+      s.cancelled, decimal(s.refund), s.id, i.physical, i.unmatched,
     ])
   }
   return (
@@ -262,7 +281,7 @@ export function csv(d: Data) {
       .map((row) =>
         row
           .map((v, k) => {
-            const guard = [1, 2, 13, 14, 20].includes(k) && /^\s*[=+@-]/.test(String(v)) ? "'" : ''
+            const guard = [1, 2, 13, 14, 20, 33].includes(k) && /^\s*[=+@-]/.test(String(v)) ? "'" : ''
             return '"' + guard + String(v).replaceAll('"', '""') + '"'
           })
           .join(','),

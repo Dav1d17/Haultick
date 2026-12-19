@@ -1,3 +1,4 @@
+import { BackupSummary, backupError, type Ask } from './Review'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   Moon,
@@ -181,6 +182,7 @@ function CurrencyCombobox({
 }
 
 export function Settings({
+  ask,
   data: d,
   commit,
   saved,
@@ -192,6 +194,7 @@ export function Settings({
   onInstallUpdate,
   notify,
 }: {
+  ask: Ask
   data: Data
   commit: Commit
   saved: number
@@ -246,20 +249,45 @@ export function Settings({
     }
   }
 
+  const inspect = async (replace: boolean) => {
+    try {
+      const preview = await api!.restore()
+      if (!preview) return
+      const approved = await ask({
+        title: replace ? 'Review restore' : 'Backup verified',
+        accept: replace ? 'Replace inventory' : 'Done',
+        cancel: replace ? 'Cancel' : 'Close',
+        content: <>
+          <bdi>{preview.name}</bdi>
+          <p>File modified {new Date(preview.modified).toLocaleString()}</p>
+          <BackupSummary data={preview.data} label="Selected" />
+          <BackupSummary data={d} label="Current" />
+          {replace ? <p>This replaces all records and settings, including layout and backup reminders.
+            Undo will be cleared. We’ll save a local checkpoint first if a profile exists.</p>
+            : <p>Read-only check passed. Your inventory and backup reminder are unchanged.</p>}
+        </>,
+      })
+      if (replace && approved && !(await commit(preview.data, 'Backup restored', 'restore')))
+        notify('Restore stopped. Check free space and reopen the preview against the latest inventory.', true)
+    } catch (e) {
+      notify(backupError(e), true)
+    }
+  }
+
   const download = async (f: Format) => {
     try {
       if (await api!.download(d, f)) {
         if (f === 'json') {
-          await commit(
+          if (!await commit(
             { ...d, lastBackupAt: Date.now(), entriesSinceBackup: 0 },
             'Export saved',
             'meta',
-          )
+          )) return notify('Backup verified. The reminder could not be reset.', true)
         }
-        notify('Export saved')
+        notify(f === 'json' ? 'Backup verified and saved' : 'Export saved')
       }
-    } catch {
-      notify('Choose a writable folder outside Haultick’s data folder.', true)
+    } catch (e) {
+      notify(backupError(e), true)
     }
   }
 
@@ -434,7 +462,7 @@ export function Settings({
           <Download />
           Export JSON
         </button>
-        <button onClick={() => commit(d, 'Backup restored', 'restore')}>
+        <button onClick={() => inspect(true)}>
           <Upload />
           Restore JSON
         </button>
@@ -447,6 +475,7 @@ export function Settings({
           CSV
         </button>
       </div>
+      <button className="w-full mt-2.5" onClick={() => inspect(false)}><ShieldCheck />Verify backup</button>
       <p>Restoring replaces records and settings and clears Undo. Export a backup first.</p>
       <button
         className="w-full mt-2.5"

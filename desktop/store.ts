@@ -29,10 +29,11 @@ function renameWithRetry(src: string, dest: string) {
   }
 }
 
-export function atomic(file: string, bytes: string | Uint8Array) {
+export function atomic(file: string, bytes: string | Uint8Array, verify?: (tmp: string) => void) {
   const tmp = file + '.' + randomUUID() + '.tmp'
   try {
     fs.writeFileSync(tmp, bytes, { flag: 'wx', flush: true })
+    verify?.(tmp)
     renameWithRetry(tmp, file)
   } finally {
     try {
@@ -86,9 +87,19 @@ export class Store {
     const hash8 = revision(bytes).slice(0, 12)
     const name = `pre-migration-v${rawVersion}-${hash8}.json`
     const target = path.join(this.folder, name)
-    if (!fs.existsSync(target)) {
-      atomic(target, bytes)
+    this.checkpoint(target, bytes)
+  }
+
+  private checkpoint(target: string, bytes: Buffer) {
+    const verify = (file: string) => {
+      if (!fs.readFileSync(file).equals(bytes)) throw Error('Checkpoint verification failed.')
     }
+    if (fs.existsSync(target)) verify(target)
+    else atomic(target, bytes, verify)
+  }
+
+  private restorePoints() {
+    return fs.readdirSync(this.folder).filter(name => /^pre-restore-[0-9a-f-]+\.json$/.test(name))
   }
 
   private current() {
@@ -106,7 +117,7 @@ export class Store {
     const state = { revision: revision(bytes), snapshots: files.length }
     const primary = bytes && parseRaw(bytes)
     if (primary) {
-      this.ensurePreMigrationBackup(bytes, primary.rawVersion)
+      if ((primary.rawVersion ?? 3) < 3) this.ensurePreMigrationBackup(bytes, primary.rawVersion)
       return {
         ...state,
         data: primary.data,
@@ -138,7 +149,7 @@ export class Store {
     }
   }
 
-  save(input: unknown, wipe = false, expected?: string): Receipt {
+  save(input: unknown, wipe = false, expected?: string, restore = false): Receipt {
     const bytes = this.current()
     if (expected !== undefined && expected !== revision(bytes))
       throw Error('The local inventory changed. Reopen Haultick before saving.')
@@ -146,8 +157,10 @@ export class Store {
     const data = wipe ? blank() : validate(input)
     const files = this.list()
     if (bytes && !wipe) {
+      if (restore) this.checkpoint(path.join(this.folder,
+        'pre-restore-' + Date.now() + '-' + randomUUID() + '.json'), bytes)
       if (valid) {
-        this.ensurePreMigrationBackup(bytes, valid.rawVersion)
+        if (valid.rawVersion !== data.schemaVersion) this.ensurePreMigrationBackup(bytes, valid.rawVersion)
         const seq = Math.max(Date.now(), Number(files[0]?.split('-')[1] || 0) + 1)
         const name = 'inventory-' + seq + '-' + randomUUID() + '.json'
         atomic(path.join(this.folder, name), bytes)
@@ -164,7 +177,7 @@ export class Store {
         snapshots--
       }
       if (wipe) {
-        for (const file of this.preMigrationBackups()) {
+        for (const file of [...this.preMigrationBackups(), ...this.restorePoints()]) {
           fs.unlinkSync(path.join(this.folder, file))
         }
         const root = path.dirname(this.file)

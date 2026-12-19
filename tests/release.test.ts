@@ -430,6 +430,7 @@ test('On the Way batch accounting, Mark Delivered, Undo, and preorder reconcilia
     // Preorder sale on pure On the Way item does NOT double-count in-transit value!
     const preorder: Data = {
       ...blank(),
+      schemaVersion: 3, // Historical preorders remain readable.
       items: [
         {
           id: 'i1',
