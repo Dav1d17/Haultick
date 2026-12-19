@@ -53,9 +53,9 @@ Haultick stores money as whole numbers in hundredths of a currency unit. It uses
 - **Profit so far** = sales revenue − selling fees − COGS
 - **Net cash** = payments collected after repayments − fees paid after credits − total spent
 
-A paid shipment reduces net cash immediately. The released v1.0.2 uses a lifetime average. The changes below are available for local review only.
+A paid shipment reduces net cash immediately. Starting with v1.0.3, new inventories use moving-average costs. Existing inventories keep their lifetime average until you confirm the change.
 
-#### Moving average and reservations · unreleased
+#### Moving average and reservations
 
 New inventories use format 4. An in-stock purchase enters the cost pool on its receipt date, or the purchase date for an immediate receipt. The moving average includes shipping and the remaining cost of stock on hand. Fulfillment assigns cost from that pool. Later receipts leave earlier profit alone. Backdated corrections that change an existing sale show their impact before saving. Reports use the fulfillment month. Sales Log date filters select orders by order date.
 
@@ -69,7 +69,7 @@ A two-unit order for $50 with one $10 unit delivered and one $30 unit incoming e
 
 </details>
 
-### Backups and changing cost policy · unreleased
+### Backups and changing cost policy
 
 Existing inventories keep their original figures. **Review moving average** compares the two methods before enabling new sales. Check undated receipts, historical advance payments and orders that still need fulfillment. If a transaction has no matching purchase, correct the missing purchase or date first. Cancel to keep the current policy. Applying the change preserves the original records and creates a verified pre-migration file in **Settings → Open data folder → snapshots**. Older versions cannot read format 4.
 

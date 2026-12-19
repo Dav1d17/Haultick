@@ -2,7 +2,7 @@
 
 All notable changes to Haultick are documented in this file.
 
-## [Unreleased]
+## [1.0.3] - 2026-12-19
 
 - Reserve incoming units and record payment separately from fulfillment.
 - Review moving-average costs and verify backups before restoring.
