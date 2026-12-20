@@ -13,6 +13,8 @@ import {
   type DeliveryStatus,
   today,
   norm,
+  categoryName,
+  categoryKey,
   id,
   allocate,
   safe,
@@ -98,7 +100,8 @@ export function ItemForm({
   close,
   itemId,
   batch,
-}: Props & { itemId?: string; batch?: Batch }) {
+  metadata,
+}: Props & { itemId?: string; batch?: Batch; metadata?: boolean }) {
   const sym = currencySymbol(data.currency)
   const fmt = (n: number) => money(n, data.currency)
   const amountProps = {
@@ -121,8 +124,16 @@ export function ItemForm({
   const [trackingNote, setTrackingNote] = useState(batch?.trackingNote ?? '')
   const [error, setError] = useState('')
   const match = r.items.find((i) => norm(i.name) === norm(name))
-  const existing = item || match
-  const restock = !!existing && !batch
+  const [restockId, choose] = useState('')
+  const [category, setCategory] = useState(item?.category ?? '')
+  const [low, setLow] = useState(String(item?.low ?? data.low))
+  const [suggest, setSuggest] = useState(false)
+  const nameField = useRef<HTMLInputElement>(null)
+  const existing = item || (match?.id === restockId ? match : undefined)
+  const restock = !!existing && !batch && !metadata
+  const conflict = !item && match && !restock
+  const canSuggest = !!category.trim() && !data.categories.some(c => categoryKey(c) === categoryKey(category))
+  const categories = suggest && canSuggest && !restock ? [...data.categories, categoryName(category)] : data.categories
   const unit = amount(cost),
     shipping = amount(extra)
   const total = validQty(qty) && unit !== null && shipping !== null ? unit * +qty + shipping : NaN
@@ -146,7 +157,16 @@ export function ItemForm({
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (!name.trim()) return setError('Enter an item name.')
-    if (batch && match && match.id !== itemId) return setError('This name is already in use.')
+    if (itemId && (!item || (batch && !item.batches.some(b => b.id === batch.id))))
+      return setError('This purchase changed. Reopen the item.')
+    if (conflict) return setError('Choose restock or use another name.')
+    if (metadata && match && match.id !== itemId) return setError('This name is already in use.')
+    const values = { name: name.trim(), category: categoryName(category), low: Number(low) }
+    if (metadata) {
+      const items = data.items.map(i => i.id === itemId ? { ...i, ...values } : i)
+      void commit({ ...data, items, categories }, 'Item updated')
+      return
+    }
     if (!Number.isSafeInteger(total)) return setError('Check the quantity and amounts.')
     const form = new FormData(e.currentTarget)
     const exp = expectedDate.trim()
@@ -172,25 +192,20 @@ export function ItemForm({
       ...(deliveredDate ? { deliveredDate } : {}),
       ...(trk ? { trackingNote: trk } : {}),
     }
-    const values = {
-      name: name.trim(),
-      category: String(form.get('category') || '').trim(),
-      low: Number(form.get('low') ?? data.low),
-    }
     const items = existing
       ? data.items.map((i) =>
           i.id !== existing.id
             ? i
             : batch
-              ? { ...i, ...values, batches: i.batches.map((v) => (v.id === b.id ? b : v)) }
+              ? { ...i, batches: i.batches.map((v) => (v.id === b.id ? b : v)) }
               : { ...i, batches: [...i.batches, b] },
         )
       : [...data.items, { id: id(), ...values, batches: [b] }]
     const entriesSinceBackup = batch ? data.entriesSinceBackup : nextEntriesSinceBackup(data)
     void commit(
-      { ...data, items, ...(entriesSinceBackup !== undefined ? { entriesSinceBackup } : {}) },
+      { ...data, items, categories, ...(entriesSinceBackup !== undefined ? { entriesSinceBackup } : {}) },
       batch
-        ? 'Item updated'
+        ? 'Purchase updated'
         : deliveryStatus === 'on_the_way'
           ? restock
             ? 'Incoming stock added'
@@ -201,113 +216,128 @@ export function ItemForm({
     )
   }
   return (
-    <form onSubmit={submit} data-state={JSON.stringify([expectedDate, deliveredDateInput, trackingNote])}>
+    <form onSubmit={submit} data-state={JSON.stringify([expectedDate, deliveredDateInput, trackingNote, category, low, suggest, restockId])}>
       <div className="formGrid">
         <label className="full">
           Item name
           <input
             dir="auto"
-            autoFocus={!itemId}
-            readOnly={!!itemId && !batch}
+            ref={nameField}
+            autoFocus={!itemId || metadata}
+            readOnly={!!itemId && !metadata}
             value={name}
             maxLength={120}
             required
             placeholder="What did you buy?"
-            onChange={(e) => setName(e.target.value)}
+            onChange={e => { setName(e.target.value); choose(''); setError('') }}
           />
         </label>
+        {!item && match && <div className="full reviewBlock">
+          <bdi>{match.name}</bdi> already exists · {match.left} available · {fmt(match.unit)} average cost
+          <p>{restock ? 'Only purchase details will be added. Your draft category and alert are saved until you leave this form.' : 'Keep this purchase and choose how to continue.'}</p>
+          <div className="flex flex-wrap gap-2">
+            {!restock && <button type="button" onClick={() => choose(match.id)}>Restock existing item</button>}
+            <button type="button" onClick={() => {
+              choose('')
+              nameField.current?.focus()
+              nameField.current?.select()
+            }}>Use a different name</button>
+          </div>
+        </div>}
         {restock && (
           <p className="full hint">
-            Adding a batch to <bdi>{existing.name}</bdi> · {existing.left} left
+            Adding a batch to <bdi>{existing.name}</bdi> · {existing.left} available
             {existing.onTheWay > 0 ? ` · +${existing.onTheWay} on the way` : ''} at{' '}
             <span className="num">{fmt(existing.unit)}</span> avg cost
           </p>
         )}
-        <label>
-          Qty bought
-          <input
-            autoFocus={!!itemId}
-            {...qtyProps}
-            onFocus={(e) => e.target.select()}
-            value={qty}
-            onChange={(e) => setQty(e.target.value)}
-          />
-        </label>
-        <label>
-          Cost each ({sym})
-          <input {...amountProps} required value={cost} onChange={(e) => setCost(e.target.value)} />
-        </label>
-        <label>
-          Shipping / Extra ({sym})
-          <input {...amountProps} value={extra} onChange={(e) => setExtra(e.target.value)} />
-        </label>
-        <DateField initial={batch?.date} label="Purchase date" />
-        <div className="full statusField">
-          <span className="fieldLabel">Delivery status</span>
-          <div className="toggle" role="group" aria-label="Delivery status">
-            <button
-              type="button"
-              aria-pressed={deliveryStatus === 'in_stock'}
-              className={deliveryStatus === 'in_stock' ? 'active' : ''}
-              onClick={() => setDeliveryStatus('in_stock')}
-            >
-              <PackageCheck />
-              In Stock
-            </button>
-            <button
-              type="button"
-              aria-pressed={deliveryStatus === 'on_the_way'}
-              className={deliveryStatus === 'on_the_way' ? 'active' : ''}
-              onClick={() => setDeliveryStatus('on_the_way')}
-            >
-              <Truck />
-              On the Way
-            </button>
+        {!metadata && <>
+          <label>
+            Qty bought
+            <input
+              autoFocus={!!itemId}
+              {...qtyProps}
+              onFocus={(e) => e.target.select()}
+              value={qty}
+              onChange={(e) => setQty(e.target.value)}
+            />
+          </label>
+          <label>
+            Cost each ({sym})
+            <input {...amountProps} required value={cost} onChange={(e) => setCost(e.target.value)} />
+          </label>
+          <label>
+            Shipping / Extra ({sym})
+            <input {...amountProps} value={extra} onChange={(e) => setExtra(e.target.value)} />
+          </label>
+          <DateField initial={batch?.date} label="Purchase date" />
+          <div className="full statusField">
+            <span className="fieldLabel">Delivery status</span>
+            <div className="toggle" role="group" aria-label="Delivery status">
+              <button
+                type="button"
+                aria-pressed={deliveryStatus === 'in_stock'}
+                className={deliveryStatus === 'in_stock' ? 'active' : ''}
+                onClick={() => setDeliveryStatus('in_stock')}
+              >
+                <PackageCheck />
+                In Stock
+              </button>
+              <button
+                type="button"
+                aria-pressed={deliveryStatus === 'on_the_way'}
+                className={deliveryStatus === 'on_the_way' ? 'active' : ''}
+                onClick={() => setDeliveryStatus('on_the_way')}
+              >
+                <Truck />
+                On the Way
+              </button>
+            </div>
           </div>
-        </div>
-        {deliveryStatus === 'on_the_way' && (
-          <label>
-            Expected date
-            <input
-              type="date"
-              name="expectedDate"
-              value={expectedDate}
-              min="0001-01-01"
-              max="9999-12-31"
-              onChange={(e) => setExpectedDate(e.target.value)}
-            />
-          </label>
-        )}
-        {showDeliveredDateField && (
-          <label>
-            Delivered date
-            <input
-              type="date"
-              name="deliveredDate"
-              value={deliveredDateInput}
-              min="0001-01-01"
-              max="9999-12-31"
-              onChange={(e) => setDeliveredDateInput(e.target.value)}
-            />
-          </label>
-        )}
-        {showTrackingField && (
-          <label className={deliveryStatus === 'in_stock' && !showDeliveredDateField ? 'full' : ''}>
-            Tracking / Note
-            <input
-              dir="auto"
-              name="trackingNote"
-              value={trackingNote}
-              maxLength={200}
-              placeholder="Carrier, tracking #, or note"
-              onChange={(e) => setTrackingNote(e.target.value)}
-            />
-          </label>
-        )}
-        {deliveryStatus === 'on_the_way' && (
-          <TrackingActions value={trackingNote} onChange={setTrackingNote} />
-        )}
-        {!restock && (
+          {deliveryStatus === 'on_the_way' && (
+            <label>
+              Expected date
+              <input
+                type="date"
+                name="expectedDate"
+                value={expectedDate}
+                min="0001-01-01"
+                max="9999-12-31"
+                onChange={(e) => setExpectedDate(e.target.value)}
+              />
+            </label>
+          )}
+          {showDeliveredDateField && (
+            <label>
+              Delivered date
+              <input
+                type="date"
+                name="deliveredDate"
+                value={deliveredDateInput}
+                min="0001-01-01"
+                max="9999-12-31"
+                onChange={(e) => setDeliveredDateInput(e.target.value)}
+              />
+            </label>
+          )}
+          {showTrackingField && (
+            <label className={deliveryStatus === 'in_stock' && !showDeliveredDateField ? 'full' : ''}>
+              Tracking / Note
+              <input
+                dir="auto"
+                name="trackingNote"
+                value={trackingNote}
+                maxLength={200}
+                placeholder="Carrier, tracking #, or note"
+                onChange={(e) => setTrackingNote(e.target.value)}
+              />
+            </label>
+          )}
+          {deliveryStatus === 'on_the_way' && (
+            <TrackingActions value={trackingNote} onChange={setTrackingNote} />
+          )}
+        </>}
+        {!restock && !batch && (
           <>
             <label>
               Category
@@ -315,7 +345,8 @@ export function ItemForm({
                 dir="auto"
                 list="categories"
                 name="category"
-                defaultValue={item?.category}
+                value={category}
+                onChange={e => setCategory(e.target.value)}
                 maxLength={120}
                 placeholder="Choose or type your own"
               />
@@ -329,13 +360,19 @@ export function ItemForm({
             </datalist>
             <label>
               Low stock alert qty
-              <input {...qtyProps} min={0} name="low" defaultValue={item?.low ?? data.low} />
+              <input {...qtyProps} min={0} name="low" value={low} onChange={e => setLow(e.target.value)} />
             </label>
+            {canSuggest && <label className="full autoCheckToggle">
+              <input type="checkbox" checked={suggest} onChange={e => setSuggest(e.target.checked)} />
+              Save as suggestion
+            </label>}
+            {metadata && item && categoryKey(category) !== categoryKey(item.category) &&
+              <p className="full">Past purchases and sales for this product will move to the new category in reports. Amounts stay the same.</p>}
           </>
         )}
-        <Notes initial={batch?.notes} />
+        {!metadata && <Notes initial={batch?.notes} />}
       </div>
-      <div className="preview flex-wrap">
+      {!metadata && <div className="preview flex-wrap">
         <span>
           Total cost <strong className="num">{Number.isSafeInteger(total) ? fmt(total) : '—'}</strong>
         </span>
@@ -355,9 +392,9 @@ export function ItemForm({
             Counted in Total Spent · Excluded from stock left until delivered
           </small>
         )}
-      </div>
-      <Submit
-        label={batch ? 'Save changes' : restock ? 'Add stock' : 'Add item'}
+      </div>}
+      <Submit disabled={!!conflict}
+        label={metadata || batch ? 'Save changes' : restock ? 'Add stock' : 'Add item'}
         error={error}
         close={close}
       />
@@ -366,10 +403,12 @@ export function ItemForm({
 }
 
 function ItemPicker({
+  currency,
   items,
   selected,
   pick,
 }: {
+  currency: Data['currency']
   items: Row[]
   selected?: Row
   pick: (id: string) => void
@@ -458,9 +497,9 @@ function ItemPicker({
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => choose(i)}
             >
-              <bdi className="truncate">{i.name}</bdi>
+              <bdi className="pickName">{i.name}</bdi>
               <small>
-                {i.left} left{i.onTheWay > 0 ? ` · +${i.onTheWay} on the way` : ''}
+                {i.left} available · {i.onTheWay} incoming · {money(i.unit, currency)} avg cost
               </small>
             </button>
           ))}
@@ -603,11 +642,11 @@ export function SaleForm({
   return (
     <form onSubmit={submit} data-state={JSON.stringify([item, locked, payment])}>
       <div className="formGrid">
-        <ItemPicker items={r.items} selected={i} pick={setItem} />
+        <ItemPicker currency={data.currency} items={r.items} selected={i} pick={setItem} />
         {i && (
           <p className="full hint">
-            {i.left} left
-            {i.onTheWay > 0 ? ` · +${i.onTheWay} on the way` : ''} · Avg cost{' '}
+            {i.left} available · {i.onTheWay} incoming
+            {!!i.reserved && ` · ${i.reserved} reserved`} · Avg cost{' '}
             <span className="num">{fmt(i.unit)}</span>
             {i.sold ? (
               <>
@@ -764,7 +803,7 @@ export function SaleForm({
         )}
       </div>
       <Submit disabled={!!preview?.error || (!!reserved && !payment)}
-        label={reserved ? available ? 'Sell ' + available + ' and reserve ' + reserved : 'Record preorder'
+        label={preview?.error ? 'Correct quantity or date' : reserved ? available ? 'Sell ' + available + ' and reserve ' + reserved : 'Record preorder'
           : sale ? 'Save changes' : 'Record sale'} close={close} error={error} />
     </form>
   )

@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
 import { randomUUID, createHash } from 'node:crypto'
 import type { Receipt, Snapshot } from '../src/api'
 import {
@@ -95,7 +96,13 @@ export class Store {
       if (!fs.readFileSync(file).equals(bytes)) throw Error('Checkpoint verification failed.')
     }
     if (fs.existsSync(target)) verify(target)
-    else atomic(target, bytes, verify)
+    else {
+      // Never evict a named checkpoint to make room for another one.
+      const named = path.basename(target).startsWith('pre-restore-')
+        ? this.restorePoints() : this.preMigrationBackups()
+      if (named.length >= 50) throw Error('Checkpoint limit reached. Archive older checkpoints first.')
+      atomic(target, bytes, verify)
+    }
   }
 
   private restorePoints() {
@@ -149,7 +156,7 @@ export class Store {
     }
   }
 
-  save(input: unknown, wipe = false, expected?: string, restore = false): Receipt {
+  save(input: unknown, wipe = false, expected?: string, restore = false): Receipt & { theme: Snapshot['data']['theme'] } {
     const bytes = this.current()
     if (expected !== undefined && expected !== revision(bytes))
       throw Error('The local inventory changed. Reopen Haultick before saving.')
@@ -161,10 +168,16 @@ export class Store {
         'pre-restore-' + Date.now() + '-' + randomUUID() + '.json'), bytes)
       if (valid) {
         if (valid.rawVersion !== data.schemaVersion) this.ensurePreMigrationBackup(bytes, valid.rawVersion)
-        const seq = Math.max(Date.now(), Number(files[0]?.split('-')[1] || 0) + 1)
-        const name = 'inventory-' + seq + '-' + randomUUID() + '.json'
-        atomic(path.join(this.folder, name), bytes)
-        files.unshift(name)
+        // Compare validated records. A preference label from the renderer is never trusted.
+        const business = ({ schemaVersion, categories, items, sales }: typeof data) =>
+          [schemaVersion, categories, items, sales]
+        if (restore || valid.rawVersion !== data.schemaVersion ||
+            !isDeepStrictEqual(business(valid.data), business(data))) {
+          const seq = Math.max(Date.now(), Number(files[0]?.split('-')[1] || 0) + 1)
+          const name = 'inventory-' + seq + '-' + randomUUID() + '.json'
+          atomic(path.join(this.folder, name), bytes)
+          files.unshift(name)
+        }
       } else atomic(this.file + '.damaged-' + randomUUID(), bytes)
     }
     const next = Buffer.from(JSON.stringify(data))
@@ -188,6 +201,6 @@ export class Store {
     } catch {
       warning = 'Inventory saved. Some old backups could not be removed. Check the data folder.'
     }
-    return { saved: Date.now(), snapshots, revision: revision(next), warning }
+    return { saved: Date.now(), snapshots, revision: revision(next), warning, theme: data.theme }
   }
 }

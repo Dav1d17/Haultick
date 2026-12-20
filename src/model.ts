@@ -332,7 +332,12 @@ export const margin = (profit: number, total: number) => (total ? profit / total
 export const percent = (value: number | null) =>
   value === null ? '—' : ratios.format(value * 100) + '%'
 
-export const other = 'Uncategorized / Custom'
+// An empty key cannot collide with a nonempty, user-supplied category.
+export const other = ''
+export const categoryName = (s: string) => s.trim().replace(/\s+/gu, ' ')
+export const categoryKey = (s: string) => categoryName(s).toLowerCase()
+export const categoryLabel = (s: string) => !s ? 'Uncategorized'
+  : categoryKey(s).startsWith('uncategorized') ? categoryName(s) + ' (custom)' : categoryName(s)
 
 export type ItemStatus = 'Check Qty' | 'On the Way' | 'Sold Out' | 'Low Stock' | 'In Stock'
 
@@ -367,11 +372,13 @@ export function calculate(data: Data) {
     months = new Map<string, Totals>()
   const all = totals()
   const current = data.schemaVersion === 4 ? ledger(data) : null
-  const presets = new Map(data.categories.map((c) => [norm(c), c]))
+  const names = new Map(data.categories.map(c => [categoryKey(c), categoryName(c)]))
   let inTransitBatches = 0
 
   const items = data.items.map((item) => {
-    const groupName = presets.get(norm(item.category)) ?? other
+    const key = categoryKey(item.category)
+    if (!names.has(key)) names.set(key, categoryName(item.category))
+    const groupName = names.get(key)!
     const group = bucket(groups, groupName)
     let bought = 0,
       onTheWay = 0,
@@ -545,7 +552,6 @@ export function validate(input: unknown) {
   ]) {
     if (keys.length !== new Set(keys).size) throw Error('Duplicate names or IDs.')
   }
-  if (d.categories.some((c) => norm(c) === norm(other))) throw Error('This category is reserved.')
   if (d.schemaVersion === 3 && (
     d.sales.some(s => s.order || s.sequence) ||
     d.items.some(i => i.batches.some(b => b.partial || b.sequence))

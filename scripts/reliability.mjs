@@ -29,7 +29,9 @@ const read = () => JSON.parse(fs.readFileSync(file))
 let app, page
 const errors = []
 const button = name => page.getByRole('button', { name, exact: true }).first()
-const press = name => button(name).click()
+const press = name => ['Sell','Restock','Edit sale','Mark delivered'].includes(name)
+  ? page.getByRole('button', { name: new RegExp('^' + name + ' ·') }).first().click()
+  : button(name).click()
 const esc = () => page.keyboard.press('Escape')
 const shot = async name => {
   await sleep(300)
@@ -148,13 +150,13 @@ try {
     for (const [k, value] of [[0,40],[1,25],[2,15],[3,10]]) assert(metrics[k].includes('$' + value + '.00'))
     await shot('reserved')
     await press('Management')
-    await press('Delivered')
+    await press('Mark delivered')
     await page.getByText('Batch marked delivered').waitFor()
     assert.equal(read().sales[0].order.shipments.length, 0)
     await page.keyboard.press('Control+z')
     await page.getByText('Change undone').waitFor()
     assert.equal(read().items[0].batches[1].deliveryStatus, 'on_the_way')
-    await press('Delivered')
+    await press('Mark delivered')
     await page.getByText('Batch marked delivered').waitFor()
     await stop()
     await launch()
@@ -170,7 +172,7 @@ try {
     assert(done[2].includes('$10.00') && done[3].includes('$10.00'))
     await press('Management')
     await page.locator('.entryMain').first().click()
-    await page.getByTitle('Edit item and batch').first().click()
+    await page.getByTitle('Edit purchase').first().click()
     await page.getByLabel('Cost each ($)').fill('32')
     await press('Save changes')
     await button('Apply correction').waitFor()
@@ -179,6 +181,9 @@ try {
     assert.equal(read().items[0].batches[1].cost, 3000)
     await press('Save changes')
     await press('Apply correction')
+    await page.locator('dialog[data-recording]').waitFor({state:'detached'})
+    assert(await page.getByTitle('Edit purchase').first().evaluate(el => document.activeElement === el))
+    await esc()
     await closed()
     assert.deepEqual(read().items[0].batches.map(b => b.cost), [1000, 3200])
     await page.keyboard.press('Control+z')
@@ -233,7 +238,21 @@ try {
     assert.equal(await page.getByLabel('Cost each ($)').inputValue(), '13.42')
     await discard()
   }
+  if (!baseline) {
+    const text = JSON.stringify({ ...data, categories: ['תיקים 🎒'] })
+    const prior = fs.readFileSync(file)
+    for (const n of [26214399, 26214400, 26214401]) {
+      fs.writeFileSync(backup, text + ' '.repeat(n - Buffer.byteLength(text)))
+      assert.equal(fs.statSync(backup).size, n)
+      const readBack = page.evaluate(async () => (await window.haultick.restore()).data.categories)
+      if (n > 26214400) await assert.rejects(readBack, /26214401 bytes/)
+      else assert.deepEqual(await readBack, ['תיקים 🎒'])
+      assert.deepEqual(fs.readFileSync(file), prior)
+    }
+  }
   for (const length of [10, 4860, 4900, 5000]) {
+    const original = fs.readFileSync(file)
+    const previous = fs.existsSync(backup) && fs.readFileSync(backup)
     const output = await page.evaluate(async len => {
       const date = '2026-01-01'
       const data = { schemaVersion: 3, theme: 'light', split: 0.5, currency: 'USD', low: 0,
@@ -250,6 +269,8 @@ try {
         return { saved, rows: rows.length, chars: rows.at(-1).notes.length, exportMs: Math.round(mid-start), previewMs: Math.round(performance.now()-mid) }
       } catch (e) { return { saved, error: e.message } }
     }, length)
+    assert.deepEqual(fs.readFileSync(file), original)
+    if (length === 5000 && !baseline) assert.deepEqual(fs.readFileSync(backup), previous)
     console.log({ length, ...output, bytes: fs.statSync(backup).size })
     if (length < 5000 && (!baseline || length !== 4900)) {
       assert.equal(output.rows, 5200)
@@ -258,6 +279,41 @@ try {
       assert.equal(output.saved, false)
       assert.match(output.error, /26214400 bytes/)
       assert.equal(JSON.parse(fs.readFileSync(backup)).sales[0].notes.length, 4900)
+    }
+  }
+  if (!baseline) {
+    const inventory = fs.readFileSync(file)
+    for (const target of [26214399, 26214400, 26214401]) {
+      const previous = fs.readFileSync(backup)
+      const result = await page.evaluate(async target => {
+        const api = window.haultick
+        const { data } = await api.restore()
+        data.categories = ['תיקים 🎒']
+        // Fill note capacity to an exact UTF-8 size, keeping the full ledger valid.
+        for (const s of data.sales) s.notes = 'a'.repeat(4900)
+        let left = target - new TextEncoder().encode(JSON.stringify(data)).length
+        for (const s of data.sales) {
+          const n = Math.min(100, left)
+          s.notes += 'b'.repeat(n)
+          left -= n
+          if (!left) break
+        }
+        if (left) throw Error('Fixture size mismatch')
+        try {
+          await api.download(data, 'json')
+          const copy = await api.restore()
+          return JSON.stringify(copy.data) === JSON.stringify(data)
+        } catch (e) { return e.message }
+      }, target)
+      if (target <= 26214400) {
+        assert.equal(result, true)
+        assert.equal(fs.statSync(backup).size, target)
+      } else {
+        assert.match(result, /26214401 bytes/)
+        assert.deepEqual(fs.readFileSync(backup), previous)
+      }
+      assert.deepEqual(fs.readFileSync(file), inventory)
+      console.log('UTF-8 boundary', target, fs.statSync(backup).size)
     }
   }
   assert.deepEqual(errors, [])

@@ -51,6 +51,7 @@ function browserStore(): API {
       })
     },
     action: desktop,
+    history: desktop,
     restore: desktop,
     download: desktop,
     appInfo: async () => ({

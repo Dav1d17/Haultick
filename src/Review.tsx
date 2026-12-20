@@ -5,7 +5,7 @@ export function count(n: number, word: string, plural = word + 's') {
   return n + ' ' + (n === 1 ? word : plural)
 }
 
-export type Question = { title: string; content: ReactNode; accept: string; cancel?: string }
+export type Question = { title: string; content: ReactNode; accept: string; cancel?: string; informational?: boolean }
 export type Ask = (question: Question) => Promise<boolean>
 
 export function Review({ question, answer }: { question: Question; answer: (yes: boolean) => void }) {
@@ -25,7 +25,7 @@ export function Review({ question, answer }: { question: Question; answer: (yes:
     <h2 className="modalHeader">{question.title}</h2>
     <div className="modalBody scroll">{question.content}</div>
     <footer>
-      <button onClick={() => answer(false)}>{question.cancel ?? 'Cancel'}</button>
+      {!question.informational && <button onClick={() => answer(false)}>{question.cancel ?? 'Cancel'}</button>}
       <button className="primary" onClick={() => answer(true)}>{question.accept}</button>
     </footer>
   </dialog>

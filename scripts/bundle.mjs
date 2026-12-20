@@ -3,7 +3,7 @@ import sharp from 'sharp'
 import fs from 'node:fs'
 
 await build({
-  entryPoints: ['desktop/main.ts', 'desktop/preload.ts'],
+  entryPoints: ['desktop/main.ts', 'desktop/historyWorker.ts', 'desktop/preload.ts'],
   bundle: true,
   platform: 'node',
   target: 'node22',

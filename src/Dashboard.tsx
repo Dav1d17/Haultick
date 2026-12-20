@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import {
   estimate,
+  categoryLabel,
   money,
   moneyCompact,
   percent,
@@ -25,6 +26,7 @@ import {
   type Report,
   type Row,
 } from './model'
+import { count, type Ask } from './Review'
 import type { Scope } from './Management'
 import art from './art.svg'
 
@@ -51,7 +53,7 @@ function Legend({ monthly = false }) {
 function Categories({ r, jump }: { r: Report; jump: (s: Scope) => void }) {
   const [focus, choose] = useState<string>()
   const fmt = (n: number) => money(n, r.currency)
-  const t = focus ? r.groups.get(focus) : undefined
+  const t = focus !== undefined ? r.groups.get(focus) : undefined
   const { groups, neg, width } = useMemo(() => {
     const sorted = [...r.groups]
       .filter(([, g]) => g.spent > 0 || g.revenue > 0 || g.profit !== 0)
@@ -69,7 +71,7 @@ function Categories({ r, jump }: { r: Report; jump: (s: Scope) => void }) {
             key={name}
             className="category"
             aria-label={
-              name +
+              categoryLabel(name) +
               ' · spent ' +
               fmt(item.spent) +
               ' · revenue ' +
@@ -83,7 +85,7 @@ function Categories({ r, jump }: { r: Report; jump: (s: Scope) => void }) {
             onBlur={() => choose(undefined)}
             onClick={() => jump({ category: name })}
           >
-            <bdi className="truncate">{name}</bdi>
+            <bdi className="truncate">{categoryLabel(name)}</bdi>
             <span className="bars">
               <i style={{ left: neg * width + '%' }} />
               {[item.spent, item.revenue, item.profit].map((v, j) => (
@@ -102,7 +104,7 @@ function Categories({ r, jump }: { r: Report; jump: (s: Scope) => void }) {
       </div>
       {t && (
         <div className="tip">
-          <bdi>{focus}</bdi>
+          <bdi>{categoryLabel(focus!)}</bdi>
           <br />
           Spent <span className="num">{fmt(t.spent)}</span> · Revenue{' '}
           <span className="num">{fmt(t.revenue)}</span> · Profit{' '}
@@ -114,7 +116,10 @@ function Categories({ r, jump }: { r: Report; jump: (s: Scope) => void }) {
 }
 
 function Monthly({ r, year, currentYear, currentMonth }: { r: Report; year: string; currentYear: string; currentMonth: number }) {
-  const [hover, set] = useState<number | null>(null)
+  const [pointer, set] = useState<number | null>(null)
+  const [active, activate] = useState(0)
+  const [focused, focus] = useState(false)
+  const hover = focused ? active : pointer
   const fmt = (n: number) => money(n, r.currency)
   const months = useMemo(
     () => labels.map((_, j) => r.months.get(year + '-' + String(j + 1).padStart(2, '0'))),
@@ -135,7 +140,18 @@ function Monthly({ r, year, currentYear, currentMonth }: { r: Report; year: stri
   const x = (k: number) => (k * 100) / 11
 
   return (
-    <div className="plot" onMouseLeave={() => set(null)}>
+    <div className="plot" onMouseLeave={() => set(null)}
+      role="slider" tabIndex={0} aria-label={'Monthly performance ' + year}
+      aria-valuemin={1} aria-valuemax={12} aria-valuenow={active + 1}
+      aria-valuetext={labels[active] + ' ' + year + ' · Revenue ' + fmt(series[0][active]) + ' · Profit ' + fmt(series[1][active])}
+      onFocus={() => focus(true)} onBlur={() => focus(false)}
+      onKeyDown={e => {
+        const next = new Map([['ArrowRight', active + 1], ['ArrowUp', active + 1],
+          ['ArrowLeft', active - 1], ['ArrowDown', active - 1], ['Home', 0], ['End', 11]]).get(e.key)
+        if (next === undefined) return
+        e.preventDefault()
+        activate(Math.max(0, Math.min(11, next)))
+      }}>
       {ticks.map((n) => (
         <div className={n === 0 ? 'gridline zero' : 'gridline'} style={{ top: y(n) + '%' }} key={n}>
           <span className="num">{moneyCompact(n, r.currency)}</span>
@@ -163,6 +179,7 @@ function Monthly({ r, year, currentYear, currentMonth }: { r: Report; year: stri
                 d={d}
                 fill="none"
                 stroke={color}
+                strokeDasharray={j ? '6 4' : undefined}
                 strokeWidth="2.5"
                 vectorEffect="non-scaling-stroke"
                 strokeLinejoin="round"
@@ -178,11 +195,8 @@ function Monthly({ r, year, currentYear, currentMonth }: { r: Report; year: stri
         return (
           <div
             className="month"
-            tabIndex={0}
-            role="img"
-            aria-label={m + ' revenue ' + fmt(series[0][j]) + ' profit ' + fmt(series[1][j])}
-            onFocus={() => set(j)}
-            onBlur={() => set(null)}
+            aria-hidden="true"
+            onClick={() => activate(j)}
             key={m}
             style={{ left: x(j) + '%' }}
             onMouseEnter={() => set(j)}
@@ -241,11 +255,17 @@ export function Dashboard({
   r,
   add,
   manage,
+  ask, sample, restore, choice, set,
   select,
 }: {
   r: Report
   add: () => void
   manage: (s: Scope) => void
+  ask: Ask
+  sample?: () => void
+  restore?: () => void
+  choice: string
+  set: (year: string) => void
   select: (id: string) => void
 }) {
   const fmt = (n: number) => money(n, r.currency)
@@ -256,7 +276,6 @@ export function Dashboard({
     () => [...new Set([current, ...[...r.months.keys()].map((k) => k.slice(0, 4))])].sort().reverse(),
     [current, r.months],
   )
-  const [choice, set] = useState('')
   const soldYears = useMemo(() => new Set([...r.months].filter(([, m]) => m.sold).map(([k]) => k.slice(0, 4))), [r.months])
   const year = years.includes(choice)
     ? choice
@@ -280,6 +299,45 @@ export function Dashboard({
     Math.abs(n) > 999999
       ? n.toLocaleString('en', { notation: 'compact', maximumFractionDigits: 1 })
       : n.toLocaleString('en')
+  const breakdown = (title: string) => {
+    const repaid = r.sales.reduce((sum, sale) => sum + BigInt(sale.refund), 0n)
+    const gross = BigInt(r.collected) + repaid
+    const display = (amount: bigint) => amount <= BigInt(Number.MAX_SAFE_INTEGER)
+      ? fmt(Number(amount)) : (amount / 100n) + '.' + String(amount % 100n).padStart(2, '0') + ' ' + r.currency
+    return ask({
+      title: title + ' · All time', accept: 'Done', informational: true,
+      content: <>
+        <p>Profit follows fulfillment. Cash follows payments and purchases, including incoming stock.</p>
+        <table><tbody>
+          <tr><th>Gross receipts</th><td className="num">{display(gross)}</td></tr>
+          <tr><th>Repaid</th><td className="num">{display(repaid)}</td></tr>
+          {([
+          ['Earned revenue', r.revenue], ['Recognized fees', r.fees], ['Cost of goods sold', r.cogs],
+          ['Profit so far', r.profit], ['Collected after repayments', r.collected],
+          ['Paid fees after credits', r.paidFees], ['Purchases including extras', r.spent],
+          ['Net cash', r.net], ['Stock on hand including holds', r.stock],
+          ['Incoming cost', r.inTransitValue], ['Advances in cash', r.advance], ['Still due', r.due],
+        ] as const).map(([label, value]) => <tr key={label}><th>{label}</th><td className="num">{fmt(value)}</td></tr>)}</tbody></table>
+        {r.sales.some(s => s.review) ? <p>Pending costs can change these figures. Review flagged sales first.</p>
+          : r.advance || r.due || r.paidFees !== r.fees
+            ? <p>Advances count as cash before fulfillment. Unpaid amounts enter cash on collection. Paid and recognized fees can differ.</p>
+            : <p>Profit less stock and incoming costs gives net cash.</p>}
+        {!r.sales.some(s => s.review) && !r.advance && !r.due && r.fees === r.paidFees &&
+          <p className="num">{fmt(r.profit)} − {fmt(r.stock)} − {fmt(r.inTransitValue)} = {fmt(r.net)}</p>}
+        <p className="num">{fmt(r.revenue)} − {fmt(r.fees)} − {fmt(r.cogs)} = {fmt(r.profit)} profit</p>
+        <p className="num">{fmt(r.collected)} − {fmt(r.paidFees)} − {fmt(r.spent)} = {fmt(r.net)} cash</p>
+      </>,
+    })
+  }
+  const monthlyTable = () => void ask({
+    title: 'Monthly performance · ' + year, accept: 'Done', informational: true,
+    content: <table><thead><tr><th>Month</th><th>Revenue</th><th>Profit</th></tr></thead>
+      <tbody>{labels.map((label, k) => {
+        const row = r.months.get(year + '-' + String(k + 1).padStart(2, '0'))
+        return <tr key={label}><th>{label}</th><td className="num">{fmt(row?.revenue ?? 0)}</td>
+          <td className="num">{fmt(row?.profit ?? 0)}</td></tr>
+      })}</tbody></table>,
+  })
   const cards = [
     [
       'Total Spent',
@@ -297,8 +355,8 @@ export function Dashboard({
       TrendingUp,
       'green',
       'Revenue less fees and cost of goods sold',
-      '',
-      undefined,
+      'See breakdown →',
+      () => breakdown('Profit so far'),
     ],
     [
       'Net Cash',
@@ -306,8 +364,8 @@ export function Dashboard({
       Wallet,
       'slate',
       'Cash collected after refunds, less paid selling fees and total spent',
-      '',
-      undefined,
+      'See breakdown →',
+      () => breakdown('Net cash'),
     ],
     ['Profit Margin', percent(r.margin), Percent, 'green', 'Profit divided by gross sales', '', undefined],
     [
@@ -318,7 +376,7 @@ export function Dashboard({
       r.inTransitValue > 0
         ? `Delivered stock at weighted cost · +${fmt(r.inTransitValue)} on the way`
         : 'Remaining delivered inventory at weighted cost',
-      r.inTransitValue > 0 ? `+${fmt(r.inTransitValue)} on the way` : '',
+      r.inTransitValue > 0 ? `View ${fmt(r.inTransitValue)} incoming →` : '',
       r.inTransitValue > 0 ? () => manage({ onTheWay: true }) : undefined,
     ],
     [
@@ -329,7 +387,7 @@ export function Dashboard({
       r.onTheWay > 0
         ? `Units sold and delivered stock left · +${r.onTheWay} on the way`
         : 'Units sold and remaining across all items',
-      r.onTheWay > 0 ? `+${counts(r.onTheWay)} on the way` : '',
+      r.onTheWay > 0 ? `View ${counts(r.onTheWay)} incoming →` : '',
       r.onTheWay > 0 ? () => manage({ onTheWay: true }) : undefined,
     ],
     [
@@ -338,19 +396,12 @@ export function Dashboard({
       TriangleAlert,
       'orange',
       'Low stock, sold out and oversold items',
-      '',
+      r.alerts.length ? 'View ' + count(r.alerts.length, 'alert') + ' →' : '',
       r.alerts.length > 0 ? () => manage({ alerts: true }) : undefined,
     ],
   ] as const
   const rawMetricValues = [r.spent, r.revenue, r.profit, r.net, 0, r.stock]
-  const hasRow2Sub = r.inTransitValue > 0 || r.onTheWay > 0
-
-  return (
-    <div className="stack">
-      {(r.reserved > 0 || r.due > 0) && <p className="policy">
-        {r.physical} on hand · {r.ready} held here · {r.reserved - r.ready} reserved incoming · {fmt(r.advance)} advances · {fmt(r.due)} due
-      </p>}
-      {!r.items.length && (
+  if (!r.items.length && !r.sales.length) return (
         <section className="welcome">
           <div>
             <h2>Start tracking your inventory</h2>
@@ -358,10 +409,22 @@ export function Dashboard({
             <button className="primary" onClick={add}>
               <Plus /> Add your first item
             </button>
+            <div className="welcomeActions">
+              {restore && <button className="link" onClick={restore}>Restore backup</button>}
+              {sample && <button className="link" onClick={sample}>Try sample inventory</button>}
+            </div>
+            {sample && <small>Explore without saving. Choose Exit sample to return here.</small>}
           </div>
           <img src={art} alt="" />
         </section>
-      )}
+  )
+  const hasRow2Sub = r.inTransitValue > 0 || r.onTheWay > 0
+
+  return (
+    <div className="stack">
+      {(r.reserved > 0 || r.due > 0) && <p className="policy">
+        {r.physical} on hand · {r.ready} held here · {r.reserved - r.ready} reserved incoming · {fmt(r.advance)} advances · {fmt(r.due)} due
+      </p>}
       <div className="metrics">
         {cards.map(([name, value, Icon, tone, title, sub, onClick], k) => {
           const clickable = Boolean(onClick)
@@ -419,7 +482,7 @@ export function Dashboard({
                   )}
                 </strong>
                 {sub ? (
-                  <small className="metricSub num truncate">{sub}</small>
+                  <small className="metricSub num">{sub}</small>
                 ) : k >= 4 && hasRow2Sub ? (
                   <small className="metricSub" aria-hidden="true">
                     &nbsp;
@@ -441,6 +504,7 @@ export function Dashboard({
         <section className="chart">
           <div className="chartHead">
             <h3>Monthly Performance</h3>
+            <button className="link ml-auto" onClick={monthlyTable}>Table</button>
             <select aria-label="Chart year" value={year} onChange={(e) => set(e.target.value)}>
               {years.map((y) => (
                 <option key={y}>{y}</option>
@@ -514,8 +578,7 @@ export function Dashboard({
             <button className="rank" onClick={() => manage({ onTheWay: true })}>
               <Truck size={15} className="text-[var(--blue)] shrink-0" />
               <b className="truncate">
-                {r.onTheWay} units on the way ({r.inTransitBatches}{' '}
-                {r.inTransitBatches === 1 ? 'shipment' : 'shipments'})
+                {count(r.onTheWay, 'unit')} incoming · {count(r.inTransitBatches, 'batch', 'batches')} · {count(r.inTransitItems.length, 'product')}
               </b>
               <small className="num">{fmt(r.inTransitValue)}</small>
               <span className="badge transit">On the Way</span>

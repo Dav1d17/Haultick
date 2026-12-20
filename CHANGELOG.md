@@ -2,6 +2,12 @@
 
 All notable changes to Haultick are documented in this file.
 
+## [1.0.4] - 2026-12-20
+
+- Try a sample shop without saving, then explore stock alerts and see how profit and cash differ.
+- Edit an item or a specific purchase separately and undo the last change from Quick Actions.
+- Preview local recovery history and keep business snapshots through theme and layout changes.
+
 ## [1.0.3] - 2026-12-19
 
 - Reserve incoming units and record payment separately from fulfillment.

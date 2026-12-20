@@ -4,7 +4,8 @@ import type { API, UpdateState } from '../src/api'
 const api: API = {
   read: () => ipc.invoke('read'),
   save: (data, wipe, revision, restore = false) => ipc.invoke('save', data, wipe, revision, restore),
-  restore: () => ipc.invoke('restore'),
+  history: () => ipc.invoke('history'),
+  restore: id => ipc.invoke('restore', id),
   download: (data, format) => ipc.invoke('download', data, format),
   action: (a) => ipc.invoke('action', a),
   appInfo: () => ipc.invoke('appInfo'),

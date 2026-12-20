@@ -35,10 +35,19 @@ export type UpdateState = {
   releasesUrl: string
 }
 
+export type RecoveryPoint = {
+  id: string
+  reason: string
+  modified?: number
+  products?: number
+  sales?: number
+}
+
 export interface API {
+  history: () => Promise<RecoveryPoint[]>
   read: () => Promise<Snapshot>
   save: (data: Data, wipe: boolean, revision: string, restore?: boolean) => Promise<Receipt>
-  restore: () => Promise<{ data: Data; modified: number; name: string } | null>
+  restore: (id?: string) => Promise<{ data: Data; modified: number; name: string } | null>
   download: (data: Data, format: Format) => Promise<boolean>
   action: (a: Action) => Promise<void>
   appInfo: () => Promise<AppInfo>

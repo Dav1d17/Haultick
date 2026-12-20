@@ -1,4 +1,4 @@
-import { BackupSummary, backupError, type Ask } from './Review'
+import { count, BackupSummary, backupError, type Ask } from './Review'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   Moon,
@@ -12,7 +12,6 @@ import {
   Plus,
   X,
   Trash2,
-  FlaskConical,
   Check,
   Copy,
   ShieldCheck,
@@ -28,15 +27,16 @@ import {
   formatCurrencyOption,
   formatDebugInfo,
   needsBackupNudge,
-  norm,
-  other,
+  categoryName,
+  categoryKey,
+  categoryLabel,
   searchCurrencies,
   type Currency,
   type Data,
 } from './model'
 import { api } from './storage'
 import type { Commit } from './session'
-import type { AppInfo, Format, UpdateState } from './api'
+import type { RecoveryPoint, AppInfo, Format, UpdateState } from './api'
 import logo from './logo.svg'
 import changelog from '../CHANGELOG.md?raw'
 import { installedHighlights } from './releaseNotes'
@@ -181,7 +181,41 @@ function CurrencyCombobox({
   )
 }
 
+export function updateLabel(state: UpdateState | null) {
+  return state?.status === 'downloaded' ? 'Ready to install'
+    : state?.status === 'available' ? 'Update available'
+    : state?.status === 'downloading' ? 'Downloading update' : ''
+}
+
+function RecoveryHistory({ inspect }: { inspect: (replace: boolean, id: string) => void }) {
+  const [points, setPoints] = useState<RecoveryPoint[]>()
+  const [error, setError] = useState(false)
+  return <details onToggle={e => {
+    if (!e.currentTarget.open) return
+    setPoints(undefined)
+    setError(false)
+    void api!.history().then(setPoints).catch(() => setError(true))
+  }}>
+    <summary>Recovery history</summary>
+    <p>Local copies on this device. Preview is read-only. Choose Restore and check both inventories before replacing.</p>
+    {error ? <p role="alert">Cannot read recovery history. Check the data folder.</p>
+      : !points ? <p role="status">Reading local copies…</p>
+      : !points.length ? <p>No local snapshots yet.</p>
+      : points.map(p => <div className="reviewBlock" key={p.id}>
+        <b>{p.reason}</b>
+        {p.products === undefined ? <p>Unavailable · unreadable, too large or incompatible</p> : <>
+          <p>{new Date(p.modified!).toLocaleString()} · {count(p.products, 'product')} · {count(p.sales!, 'sale')}</p>
+          <div className="flex gap-2">
+            <button onClick={() => inspect(false, p.id)}>Preview</button>
+            <button onClick={() => inspect(true, p.id)}>Restore</button>
+          </div>
+        </>}
+      </div>)}
+  </details>
+}
+
 export function Settings({
+  sample, startRestore,
   ask,
   data: d,
   commit,
@@ -194,6 +228,8 @@ export function Settings({
   onInstallUpdate,
   notify,
 }: {
+  sample: boolean
+  startRestore: boolean
   ask: Ask
   data: Data
   commit: Commit
@@ -225,20 +261,28 @@ export function Settings({
   const applyData = (patch: Partial<Data>, msg = 'Settings updated') =>
     commit({ ...d, ...patch }, msg, 'stay')
 
+  const [source, chooseSource] = useState('')
+  const [target, setTarget] = useState('')
+  const members = (name: string) => d.items.filter(i => categoryKey(i.category) === categoryKey(name))
+  const preview = (from: string, to: string) => ask({
+    title: 'Review category change', accept: 'Apply change',
+    content: <>
+      <p>Move {count(members(from).length, 'product')} from <bdi>{categoryLabel(from)}</bdi> to <bdi>{categoryLabel(to)}</bdi>?</p>
+      <p>Past sales and purchases will appear together with {count(members(to).filter(i => categoryKey(i.category) !== categoryKey(from)).length, 'other product')} in this category. Amounts stay the same. You can Undo this change.</p>
+      {members(from).map(i => <p key={i.id}><bdi>{i.name}</bdi></p>)}
+    </>,
+  })
   const add = async () => {
-    const name = category.trim()
-    if (
-      !name ||
-      norm(name) === norm(other) ||
-      d.categories.some((c) => norm(c) === norm(name) && c !== edit)
-    )
-      return notify('Enter a unique category name.', true)
+    const name = categoryName(category)
+    const duplicate = d.categories.some(c => categoryKey(c) === categoryKey(name) && c !== edit)
+    if (!name || (duplicate && !edit)) return notify('Enter a unique category name.', true)
+    if (edit && !await preview(edit, name)) return
     if (
       await applyData(
         {
-          categories: edit ? d.categories.map((c) => (c === edit ? name : c)) : [...d.categories, name],
+          categories: duplicate ? d.categories.filter(c => c !== edit) : edit ? d.categories.map((c) => (c === edit ? name : c)) : [...d.categories, name],
           items: edit
-            ? d.items.map((i) => (norm(i.category) === norm(edit) ? { ...i, category: name } : i))
+            ? d.items.map((i) => (categoryKey(i.category) === categoryKey(edit) ? { ...i, category: name } : i))
             : d.items,
         },
         edit ? 'Category renamed' : 'Category added',
@@ -249,9 +293,9 @@ export function Settings({
     }
   }
 
-  const inspect = async (replace: boolean) => {
+  const inspect = async (replace: boolean, id?: string) => {
     try {
-      const preview = await api!.restore()
+      const preview = await api!.restore(id)
       if (!preview) return
       const approved = await ask({
         title: replace ? 'Review restore' : 'Backup verified',
@@ -267,12 +311,15 @@ export function Settings({
             : <p>Read-only check passed. Your inventory and backup reminder are unchanged.</p>}
         </>,
       })
-      if (replace && approved && !(await commit(preview.data, 'Backup restored', 'restore')))
-        notify('Restore stopped. Check free space and reopen the preview against the latest inventory.', true)
+      if (replace && approved) await commit(preview.data, 'Backup restored', 'restore')
     } catch (e) {
       notify(backupError(e), true)
     }
   }
+
+  useLayoutEffect(() => {
+    if (startRestore && !sample) void inspect(true)
+  }, [])
 
   const download = async (f: Format) => {
     try {
@@ -313,6 +360,12 @@ export function Settings({
   }
 
   const nudge = needsBackupNudge(d)
+  const update = updateLabel(updateState)
+  const jump = (id: string) => {
+    const el = document.getElementById(id)!
+    el.scrollIntoView({ block: 'start' })
+    el.focus({ preventScroll: true })
+  }
   const isPortable = updateState?.status === 'portable' || appInfo?.isPortable
   const canCheck =
     updateState &&
@@ -323,6 +376,11 @@ export function Settings({
 
   return (
     <div className="settings">
+      <div className="flex flex-wrap gap-2">
+        {update && <button onClick={() => jump('updates')}>{update} →</button>}
+        {!sample && nudge.needed && <button onClick={() => jump('backup')}>Backup due →</button>}
+      </div>
+      {sample && <p>Sample only. Changes disappear when you exit. Backups and wipe are disabled.</p>}
       <h4>Preferences</h4>
       <div className="settingRow">
         Appearance
@@ -330,6 +388,7 @@ export function Settings({
           {[Sun, Moon, Monitor].map((Icon, k) => (
             <button
               key={k}
+              aria-pressed={d.theme === ['light', 'dark', 'system'][k]}
               className={d.theme === ['light', 'dark', 'system'][k] ? 'active' : ''}
               onClick={() => applyPref({ theme: (['light', 'dark', 'system'] as const)[k] })}
             >
@@ -378,7 +437,8 @@ export function Settings({
         />
       </div>
 
-      <h4>Categories</h4>
+      <h4>Category suggestions</h4>
+      <p>Choose a name to rename it. Removing a suggestion leaves its products and reports unchanged.</p>
       <div className="chips">
         {d.categories.map((c) => (
           <div key={c}>
@@ -394,7 +454,7 @@ export function Settings({
                 })
               }}
             >
-              <bdi dir="auto">{c}</bdi>
+              <bdi dir="auto">{categoryLabel(c)}</bdi> · {members(c).length}
             </button>
             <button
               title="Remove preset"
@@ -404,7 +464,7 @@ export function Settings({
                   rename('')
                   set('')
                 }
-                void applyData({ categories: d.categories.filter((x) => x !== c) }, 'Category removed')
+                void applyData({ categories: d.categories.filter((x) => x !== c) }, 'Suggestion removed · Products unchanged')
               }}
             >
               <X />
@@ -445,99 +505,80 @@ export function Settings({
         </button>
       </form>
 
-      <h4>Backup &amp; export</h4>
-      {nudge.needed && (
-        <div className="backupNudge" role="status">
-          <AlertCircle size={15} className="shrink-0 attention" aria-hidden="true" />
-          <span>
-            {nudge.reason === 'age'
-              ? `It has been ${nudge.daysSince} days since your last manual JSON backup.`
-              : `${nudge.entriesSince} new entries since your last manual JSON backup.`}{' '}
-            Consider exporting a copy.
-          </span>
-        </div>
-      )}
-      <div className="grid grid-cols-2 gap-2">
-        <button onClick={() => download('json')}>
-          <Download />
-          Export JSON
-        </button>
-        <button onClick={() => inspect(true)}>
-          <Upload />
-          Restore JSON
-        </button>
-        <button onClick={() => download('xlsx')}>
-          <FileSpreadsheet />
-          Excel (.xlsx)
-        </button>
-        <button onClick={() => download('csv')}>
-          <FileText />
-          CSV
-        </button>
-      </div>
-      <button className="w-full mt-2.5" onClick={() => inspect(false)}><ShieldCheck />Verify backup</button>
-      <p>Restoring replaces records and settings and clears Undo. Export a backup first.</p>
-      <button
-        className="w-full mt-2.5"
-        onClick={() => api!.action('folder').catch(() => notify('Cannot open data folder.', true))}
-      >
-        <FolderOpen />
-        Open data folder
-      </button>
-      <p>
-        Last saved {saved ? new Date(saved).toLocaleString() : '· No changes yet'}
-        <br />
-        {snapshots} of 20 local backup snapshots (auto-rotated)
-      </p>
+      <details>
+        <summary>Reassign products</summary>
+        <label>From category
+          <select value={source} onChange={e => chooseSource(e.target.value)}>
+            <option value="">Choose category</option>
+            {[...new Map(d.items.map(i => [categoryKey(i.category), i.category])).values()].map(c =>
+              <option key={c} value={c || ' '}>{categoryLabel(c)} · {members(c).length}</option>)}
+          </select>
+        </label>
+        <label>New category (blank clears it)
+          <input dir="auto" maxLength={120} value={target} onChange={e => setTarget(e.target.value)} />
+        </label>
+        <button disabled={!source || !members(source).length || categoryKey(source) === categoryKey(target)}
+          onClick={async () => {
+            if (!await preview(source, categoryName(target))) return
+            if (await applyData({ items: d.items.map(i => categoryKey(i.category) === categoryKey(source)
+              ? { ...i, category: categoryName(target) } : i) }, 'Products reassigned')) {
+              chooseSource('')
+              setTarget('')
+            }
+          }}>Review reassignment</button>
+      </details>
 
-      <hr />
-      {!d.items.length && (
-        <button className="w-full mb-2.5" onClick={() => commit(d, 'Demo data loaded', 'demo')}>
-          <FlaskConical />
-          Load demo data
-        </button>
-      )}
-      {!wiping ? (
-        <button className="danger w-full" onClick={() => setWiping(true)}>
-          <Trash2 />
-          Wipe all data
-        </button>
-      ) : (
-        <form
-          ref={confirmation}
-          className="space-y-2.5"
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (word === 'WIPE') void commit(d, 'All data wiped', 'wipe')
-          }}
-        >
-          <b className="negative">Delete all items, sales, settings and local snapshots?</b>
-          <input
-            placeholder="Type WIPE to confirm"
-            aria-label="Type WIPE to confirm"
-            autoComplete="off"
-            spellCheck={false}
-            value={word}
-            onChange={(e) => type(e.target.value)}
-          />
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setWiping(false)
-                type('')
-              }}
-            >
-              Cancel
-            </button>
-            <button className="danger" type="submit" disabled={word !== 'WIPE'}>
-              Permanently wipe data
-            </button>
+      {!sample && <>
+        <h4 tabIndex={-1} id="backup">Backup &amp; export</h4>
+        {nudge.needed && (
+          <div className="backupNudge" role="status">
+            <AlertCircle size={15} className="shrink-0 attention" aria-hidden="true" />
+            <span>
+              {nudge.reason === 'age'
+                ? `It has been ${nudge.daysSince} days since your last manual JSON backup.`
+                : `${nudge.entriesSince} new entries since your last manual JSON backup.`}{' '}
+              Consider exporting a copy.
+            </span>
           </div>
-        </form>
-      )}
+        )}
+        <div className="grid grid-cols-2 gap-2">
+          <button onClick={() => download('json')}>
+            <Download />
+            Export JSON
+          </button>
+          <button onClick={() => inspect(true)}>
+            <Upload />
+            Restore JSON
+          </button>
+          <button onClick={() => download('xlsx')}>
+            <FileSpreadsheet />
+            Excel (.xlsx)
+          </button>
+          <button onClick={() => download('csv')}>
+            <FileText />
+            CSV
+          </button>
+        </div>
+        <button className="w-full mt-2.5" onClick={() => inspect(false)}><ShieldCheck />Verify backup</button>
+        <p>Restoring replaces records and settings and clears Undo. Export a backup first.</p>
+        <button
+          className="w-full mt-2.5"
+          onClick={() => api!.action('folder').catch(() => notify('Cannot open data folder.', true))}
+        >
+          <FolderOpen />
+          Open data folder
+        </button>
+        <p>
+          Last saved {saved ? new Date(saved).toLocaleString() : '· No changes yet'}
+          <br />
+          {snapshots} of 20 local backup snapshots (auto-rotated)
+        </p>
 
-      <h4>About &amp; updates</h4>
+        <p>Last verified manual JSON export · {d.lastBackupAt ? new Date(d.lastBackupAt).toLocaleString() : 'None recorded'}. Keep a copy on another device.</p>
+        <RecoveryHistory key={saved} inspect={inspect} />
+      </>}
+
+      <h4 id="updates" tabIndex={-1}>About &amp; updates</h4>
       <div className="aboutBox">
         <div className="flex items-center gap-2.5">
           <img src={logo} alt="" className="aboutLogo" />
@@ -613,6 +654,7 @@ export function Settings({
                 <div
                   className="progressTrack"
                   role="progressbar"
+                  aria-label="Update download"
                   aria-valuenow={updateState.percent ?? 0}
                   aria-valuemin={0}
                   aria-valuemax={100}
@@ -660,6 +702,51 @@ export function Settings({
           </button>
         </div>
       </div>
+      {!sample && <details className="dangerZone" onToggle={e => {
+        if (!e.currentTarget.open) { setWiping(false); type('') }
+      }}>
+        <summary>Danger zone</summary>
+        {!wiping ? (
+          <button className="danger w-full" onClick={() => setWiping(true)}>
+            <Trash2 />
+            Wipe all data
+          </button>
+        ) : (
+          <form
+            ref={confirmation}
+            className="space-y-2.5"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (word === 'WIPE') void commit(d, 'All data wiped', 'wipe')
+            }}
+          >
+            <b className="negative">Delete all items, sales, settings and local snapshots?</b>
+            <input
+              placeholder="Type WIPE to confirm"
+              aria-label="Type WIPE to confirm"
+              autoComplete="off"
+              spellCheck={false}
+              value={word}
+              onChange={(e) => type(e.target.value)}
+            />
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setWiping(false)
+                  type('')
+                }}
+              >
+                Cancel
+              </button>
+              <button className="danger" type="submit" disabled={word !== 'WIPE'}>
+                Permanently wipe data
+              </button>
+            </div>
+          </form>
+        )}
+
+      </details>}
     </div>
   )
 }

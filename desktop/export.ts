@@ -2,6 +2,7 @@ import Excel from 'exceljs'
 import {
   batchCost,
   calculate,
+  categoryLabel,
   currencySymbol,
   decimal,
   type Currency,
@@ -38,7 +39,7 @@ function tables(r: Report): Table[] {
           'Delivered',
           'On the Way',
           'Sold',
-          'Left',
+          'Available',
           `Cost (${code})`,
           'Avg cost',
           'Stock value',
@@ -55,7 +56,7 @@ function tables(r: Report): Table[] {
         ],
         ...r.items.map((i) => [
           i.name,
-          i.category,
+          categoryLabel(i.groupName),
           i.bought,
           i.onTheWay,
           i.sold,
@@ -211,7 +212,7 @@ export function csv(d: Data) {
       'Margin',
       'Channel',
       'Notes',
-      'Stock left',
+      'Available',
       'Alert qty',
       'Delivery Status',
       'Expected Date',
@@ -225,7 +226,7 @@ export function csv(d: Data) {
       rows.push([
         'Purchase',
         i.name,
-        i.category,
+        categoryLabel(i.groupName),
         b.date,
         b.qty,
         decimal(b.cost),
@@ -252,7 +253,7 @@ export function csv(d: Data) {
     rows.push([
       'Sale',
       s.name,
-      i.category,
+      categoryLabel(i.groupName),
       s.date,
       s.qty,
       '',

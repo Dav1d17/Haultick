@@ -69,6 +69,15 @@ A two-unit order for $50 with one $10 unit delivered and one $30 unit incoming e
 
 </details>
 
+### Everyday work
+
+- From an empty Dashboard, **Try sample inventory** opens a temporary shop. **Exit sample** or close the app to discard all sample entries. The real inventory, its Undo and its backup reminders stay separate. **Restore backup** opens the same review as Settings.
+- Dashboard totals cover all time. Open **Profit so far** or **Net cash** to see what counts. The year changes only Monthly Performance. Tab to the chart, then use arrow keys, Home or End. **Table** lists all twelve months.
+- Choose the alert or incoming link for a filtered list. A product can have several incoming purchase batches. **Mark delivered** receives one batch. **Choose shipment** opens a choice when several are pending. Held units stay reserved. In compact windows, switch between Items & Costs and Sales Log above the list. Widen the window to return to the saved split.
+- Open an item and choose **Edit item** for its name, category or alert. **Edit purchase** changes only that purchase. If a new name matches an item, choose whether to restock it or keep editing the name.
+- Category suggestions are optional. Removing a suggestion leaves assignments intact. Settings previews renaming, merging and reassignment, including the effect on past reports. Blank categories appear as **Uncategorized**. A user category with the same label is marked as custom.
+- In Sales Log, use **More** for Duplicate or Delete. Orders retain payment and fulfillment history. Correct the order or cancel its unfulfilled balance. Use **Ctrl+K** and search for Undo after the notification disappears. Undo lasts one change in the current session.
+
 ### Backups and changing cost policy
 
 Existing inventories keep their original figures. **Review moving average** compares the two methods before enabling new sales. Check undated receipts, historical advance payments and orders that still need fulfillment. If a transaction has no matching purchase, correct the missing purchase or date first. Cancel to keep the current policy. Applying the change preserves the original records and creates a verified pre-migration file in **Settings → Open data folder → snapshots**. Older versions cannot read format 4.
@@ -76,6 +85,12 @@ Existing inventories keep their original figures. **Review moving average** comp
 Use **Export JSON** for a complete copy and **Verify backup** to check a file without replacing anything. Exports try compact JSON when needed. The limit is 25 MiB (26,214,400 UTF-8 bytes). For an older oversized file, keep the original and remove only JSON formatting whitespace from a copy with a trusted offline tool. Limit that attempt to 32 MiB, then verify the copy. If compact JSON still exceeds 25 MiB, keep the original and copy the whole data folder with Haultick closed. CSV and Excel cannot restore a profile.
 
 To roll back, use immediate Undo or **Restore JSON** in this build and select the matching `pre-migration-v*` file before reopening an older build. Check the preview first. Restore replaces settings and records, clears Undo and saves the previous profile as `pre-restore-*`. Named checkpoints are separate from the 20 rotating snapshots and are removed by **Wipe all data**. Save a verified external copy before replacing records.
+
+#### Recovery history
+
+Open **Settings → Recovery history**. **Preview** reads a local copy without changing the inventory or backup reminder. **Restore** compares it with the open shop. Check the dates, counts, currency and cost policy before choosing **Replace inventory**. A damaged or incompatible copy cannot be selected for replacement. Keep a separate verified JSON copy on another device.
+
+Haultick keeps 20 prior business states. Purchases, sales, product details, category suggestions, conversions and restores can rotate them. Theme, currency, layout, default alert, launch check and reminder changes still save without rotating history. Named checkpoints have separate limits of 50 before restores and 50 before migrations. Existing checkpoints are never automatically evicted. At the limit, verify and archive older named copies outside the app folder, close Haultick, and move those files out of **snapshots** before retrying. **Settings → Danger zone → Wipe all data** removes local records, settings, rolling snapshots, named checkpoints and damaged inventory copies. It cannot remove files you saved elsewhere.
 
 ### Keyboard shortcuts
 

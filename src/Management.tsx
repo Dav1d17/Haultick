@@ -22,6 +22,8 @@ import {
   money,
   percent,
   norm,
+  categoryLabel,
+  categoryKey,
   batchCost,
   repeatSale,
   recovery,
@@ -33,7 +35,9 @@ import { Badge } from './Dashboard'
 import { TrackingActions } from './TrackingActions'
 
 export type Panel =
-  | { kind: 'settings' | 'quick' }
+  | { kind: 'settings'; restore?: boolean }
+  | { kind: 'quick' }
+  | { kind: 'metadata'; id: string }
   | { kind: 'item'; id?: string; batch?: Batch }
   | { kind: 'sale'; id?: string; sale?: Sale; copy?: Sale }
   | { kind: 'detail'; id: string }
@@ -52,6 +56,36 @@ const showDate = (s: string) => {
     dateCache.set(s, cached)
   }
   return cached
+}
+
+function SaleActions({ sale: s, open, remove, r }: {
+  sale: Report['sales'][number]; open: Open; remove: Remove; r: Report
+}) {
+  const target = [s.name, showDate(s.date), money(s.total, r.currency), s.qty + ' units'].join(' · ')
+  const menu = useRef<HTMLDetailsElement>(null)
+  function collapse() {
+    menu.current!.open = false
+    menu.current!.querySelector('summary')?.focus()
+  }
+  return <div className="actions saleActions">
+    <button className="link" title="Edit sale" aria-label={'Edit sale · ' + target}
+      onClick={() => open({ kind: 'sale', sale: s })}><Pencil />Edit</button>
+    <details ref={menu} onBlur={e => {
+      if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false
+    }} onKeyDown={e => {
+      if (e.key === 'Escape' && e.currentTarget.open) {
+        e.preventDefault()
+        e.stopPropagation()
+        collapse()
+      }
+    }}>
+      <summary aria-label={'More actions · ' + target}>More</summary>
+      <button className="link" aria-label={'Duplicate sale · ' + target}
+        onClick={() => { collapse(); open({ kind: 'sale', copy: repeatSale(s) }) }}><Copy />Duplicate</button>
+      {!s.order && <button className="link negative" aria-label={'Delete sale · ' + target}
+        onClick={() => { collapse(); remove('sale', s.id) }}><Trash2 />Delete</button>}
+    </details>
+  </div>
 }
 
 function SearchField({
@@ -218,6 +252,7 @@ function OrderStatus({ sale: s, r }: { sale: Report['sales'][number]; r: Report 
 export function Management({ r, open, remove, deliver, initial, split, setSplit, date }: Props) {
   const fmt = (n: number) => money(n, r.currency)
   const [scope, filter] = useState(initial)
+  const [salesPane, showSales] = useState(false)
   const [a, setA] = useState(() => ({ ...itemDefaults, onTheWayOnly: !!initial.onTheWay }))
   const [b, setB] = useState(saleDefaults)
   const [drag, resize] = useState<number>()
@@ -239,20 +274,21 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
   const byId = useMemo(() => new Map(r.items.map((i) => [i.id, i])), [r])
   const inScope = (i: Row) =>
     (!scope.item || i.id === scope.item) &&
-    (!scope.category || i.groupName === scope.category) &&
+    (scope.category === undefined || categoryKey(i.groupName) === categoryKey(scope.category)) &&
     (!scope.alerts || (i.status !== 'In Stock' && i.status !== 'On the Way'))
-  const scoped = !!(scope.item || scope.category || scope.alerts)
+  const scoped = !!(scope.item || scope.category !== undefined || scope.alerts)
   const items = useMemo(() => {
     const q = norm(a.q)
     const rows = r.items
       .filter((i) => {
         if (!inScope(i)) return false
-        if (a.category && (a.category === ' ' ? i.category : norm(a.category) !== norm(i.category)))
+        if (a.category && (categoryKey(a.category) !== categoryKey(i.category)))
           return false
         if (a.onTheWayOnly && i.onTheWay <= 0) return false
         if (a.status && a.status !== i.status) return false
         if (!q) return true
-        return norm(i.name + ' ' + i.category).includes(q) ||
+        return norm(i.name + ' ' + categoryLabel(i.groupName)).includes(q) ||
+          categoryKey(i.category).includes(categoryKey(q)) ||
           i.batches.some(bt => trackingMatches(bt.trackingNote, q))
       })
       .reverse()
@@ -281,6 +317,7 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
   }, [b, from, to, scope, r, byId])
   const scopedItem = scope.item ? byId.get(scope.item) : undefined
   const itemSummary = useMemo(() => {
+    let reserved = 0, batches = 0
     let spent = 0,
       bought = 0,
       left = 0,
@@ -290,8 +327,10 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
       bought += i.bought
       left += i.left
       onTheWay += i.onTheWay
+      reserved += i.reserved
+      batches += i.incomingBatches
     }
-    return { spent, bought, left, onTheWay }
+    return { spent, bought, left, onTheWay, reserved, batches }
   }, [items])
   const saleSummary = useMemo(() => {
     let total = 0,
@@ -307,7 +346,7 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
   const categories = useMemo(
     () =>
       Array.from(
-        new Map(r.items.filter((i) => i.category).map((i) => [norm(i.category), i.category])).values(),
+        new Map(r.items.filter((i) => i.category).map((i) => [categoryKey(i.category), i.groupName])).values(),
       ).sort(),
     [r.items],
   )
@@ -339,13 +378,14 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
     setB(saleDefaults)
     if (scoped) filter({})
   }
-  const resetAll = () => {
-    setA(itemDefaults)
-    setB(saleDefaults)
-    filter({})
-  }
   const aActive = a.category || a.status || a.sort !== itemDefaults.sort
   const bActive = from || to || b.channel || b.sort !== saleDefaults.sort
+  function receiptSummary(i: Row) {
+    if (i.incomingBatches !== 1 || r.legacy) return ''
+    const batch = i.batches.find(b => b.deliveryStatus === 'on_the_way')!
+    const held = r.waiting.get(batch.id) ?? 0
+    return ' · On receipt, ' + (i.onTheWay - held) + ' more available, ' + held + ' held'
+  }
   const handleRowDeliver = (i: Row) => {
     const incoming = i.batches.filter((bt) => bt.deliveryStatus === 'on_the_way')
     if (incoming.length === 1) {
@@ -356,16 +396,30 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
   }
   return (
     <div className="workspace">
-      {scoped && (
-        <button className="scope selected" title="Clear dashboard filter" onClick={resetAll}>
+      <div className="compactPanes toggle" role="group" aria-label="Management pane">
+        <button id="showInventory" aria-pressed={!salesPane} className={!salesPane ? 'active' : ''}
+          onClick={() => showSales(false)}>Items &amp; Costs · {items.length}</button>
+        <button aria-pressed={salesPane} className={salesPane ? 'active' : ''}
+          onClick={() => showSales(true)}>Sales Log · {sales.length}</button>
+      </div>
+      {(scoped || a.onTheWayOnly) && (
+        <button className="scope selected" title="Clear dashboard filter" onClick={() => {
+          filter({})
+          showSales(false)
+          setA({ ...a, onTheWayOnly: false })
+          requestAnimationFrame(() => document.getElementById('inventorySearch')?.focus())
+        }}>
           <bdi>
-            {scope.item ? (scopedItem?.name ?? 'Removed item') : scope.category || 'Stock alerts'}
+            {scope.item ? (scopedItem?.name ?? 'Removed item') : scope.category !== undefined ? categoryLabel(scope.category) : scope.alerts ? 'Stock alerts' : 'On the Way'}
           </bdi>
-          <X />
+          · {items.length} {items.length === 1 ? 'product' : 'products'}
+          {a.onTheWayOnly && <> · {itemSummary.batches} {itemSummary.batches === 1 ? 'batch' : 'batches'} · {itemSummary.onTheWay} incoming</>}
+          {' · '}Clear filter <X />
         </button>
       )}
       <div
         className="management"
+        data-pane={salesPane ? 'sales' : 'inventory'}
         ref={area}
         style={{
           gridTemplateColumns: 'minmax(0,' + fraction + 'fr) 16px minmax(0,' + (1 - fraction) + 'fr)',
@@ -393,7 +447,7 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
               onClick={() => setA({ ...a, onTheWayOnly: !a.onTheWayOnly })}
             >
               <Truck size={14} />
-              On the Way{r.inTransitItems.length > 0 ? ` (${r.inTransitItems.length})` : ''}
+              On the Way{r.inTransitItems.length > 0 ? ` (${r.inTransitItems.length} ${r.inTransitItems.length === 1 ? 'product' : 'products'})` : ''}
             </button>
             <Filter title="Item filters" active={!!aActive} clear={resetItemFilters}>
               <label>
@@ -406,8 +460,8 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
                   <option value="">All categories</option>
                   <option value=" ">Uncategorized</option>
                   {categories.map((c) => (
-                    <option dir="auto" key={c}>
-                      {c}
+                    <option dir="auto" key={c} value={c}>
+                      {categoryLabel(c)}
                     </option>
                   ))}
                 </select>
@@ -443,11 +497,8 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
                 {itemSummary.onTheWay > 0 ? 'Delivered' : 'Bought'} <b>{itemSummary.bought}</b>
               </span>
               <span>
-                Left{' '}
-                <b>
-                  {itemSummary.left}
-                  {itemSummary.onTheWay > 0 ? ` (+${itemSummary.onTheWay})` : ''}
-                </b>
+                <b>{itemSummary.left} available · {itemSummary.onTheWay} incoming</b>
+                {!!itemSummary.reserved && <b>{itemSummary.reserved} reserved</b>}
               </span>
             </div>
           )}
@@ -481,13 +532,14 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
                     <ChevronRight size={16} className="ml-auto" />
                   </div>
                   <small className="meta">
-                    <bdi title={i.category}>{i.category || 'Uncategorized'}</bdi>
+                    <bdi title={i.category}>{categoryLabel(i.groupName)}</bdi>
                     <span>
                       {i.bought} {i.onTheWay > 0 ? 'delivered' : 'bought'} · {i.sold} sold ·{' '}
                       <b>{i.left} available</b>
                       {!!i.reserved && ` · ${i.reserved} reserved`}
                       {!!i.unmatched && ' · Needs review'}
-                      {i.onTheWay > 0 && ` · +${i.onTheWay} on the way`}
+                      {i.onTheWay > 0 && ` · ${i.onTheWay} incoming in ${i.incomingBatches} ${i.incomingBatches === 1 ? 'batch' : 'batches'}`}
+                      {receiptSummary(i)}
                     </span>
                   </small>
                 </button>
@@ -509,18 +561,20 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
                             ? 'Mark incoming batch delivered'
                             : `Choose which of ${i.incomingBatches} shipments arrived`
                         }
+                        aria-label={(i.incomingBatches === 1 ? 'Mark delivered' : 'Choose shipment (' + i.incomingBatches + ')') + ' · ' + i.name}
                         onClick={() => handleRowDeliver(i)}
                       >
                         <PackageCheck />
-                        {i.incomingBatches === 1 ? 'Delivered' : `Deliver (${i.incomingBatches})`}
+                        {i.incomingBatches === 1 ? 'Mark delivered' : `Choose shipment (${i.incomingBatches})`}
                       </button>
                     )}
-                    <button className="link" onClick={() => open({ kind: 'item', id: i.id })}>
+                    <button className="link" aria-label={'Restock · ' + i.name} onClick={() => open({ kind: 'item', id: i.id })}>
                       <Plus />
                       Restock
                     </button>
                     <button
                       className={'link' + (i.left <= 0 ? ' mutedLink' : '')}
+                      aria-label={'Sell · ' + i.name}
                       onClick={() => open({ kind: 'sale', id: i.id })}
                     >
                       <ShoppingBag />
@@ -702,32 +756,7 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
                       {fmt(s.profit)} profit · {percent(s.margin)}
                     </strong>
                   </div>
-                  <div className="actions">
-                    <button
-                      className="icon"
-                      title="Duplicate sale"
-                      aria-label="Duplicate sale"
-                      onClick={() => open({ kind: 'sale', copy: repeatSale(s) })}
-                    >
-                      <Copy />
-                    </button>
-                    <button
-                      className="icon"
-                      title="Edit sale"
-                      aria-label="Edit sale"
-                      onClick={() => open({ kind: 'sale', sale: s })}
-                    >
-                      <Pencil />
-                    </button>
-                    <button
-                      className="icon dangerHover"
-                      title="Delete sale"
-                      aria-label="Delete sale"
-                      onClick={() => remove('sale', s.id)}
-                    >
-                      <Trash2 />
-                    </button>
-                  </div>
+                  <SaleActions sale={s} open={open} remove={remove} r={r} />
                 </div>
               </div>
             )}
@@ -754,11 +783,14 @@ export function Details({
   notify: (s: string, issue?: boolean) => void
 }) {
   const fmt = (n: number) => money(n, r.currency)
-  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [expand, showAll] = useState(false)
   const i = r.items.find((item) => item.id === id)
   if (!i) return null
   const sales = r.sales.filter((s) => s.itemId === id).reverse()
   const rec = recovery(i)
+  const batches = i.batches.slice().reverse()
+  const pending = batches.filter(b => b.deliveryStatus === 'on_the_way')
+  const complete = batches.filter(b => b.deliveryStatus !== 'on_the_way')
 
   const copyTracking = (text: string) => {
     void navigator.clipboard
@@ -772,9 +804,9 @@ export function Details({
       <div className="flex items-center gap-3 flex-wrap">
         <Badge item={i} />
         <small>
-          <bdi>{i.category || 'Uncategorized'}</bdi> · Alert at {i.low} left
+          <bdi>{categoryLabel(i.groupName)}</bdi> · Alert at {i.low} left
         </small>
-        <button className="link ml-auto" onClick={() => open({ kind: 'item', id, batch: i.batches[0] })}>
+        <button className="link ml-auto" onClick={() => open({ kind: 'metadata', id })}>
           <Pencil />
           Edit item
         </button>
@@ -786,7 +818,7 @@ export function Details({
           {i.onTheWay > 0 ? 'Delivered' : 'Bought'}
           <b>
             {i.bought}
-            {i.onTheWay > 0 ? ` (+${i.onTheWay})` : ''}
+            {i.onTheWay > 0 ? ` · ${i.onTheWay} incoming` : ''}
           </b>
         </div>
         <div>
@@ -874,10 +906,7 @@ export function Details({
           </>
         ) : <>{fmt(i.stock)} on hand · {fmt(i.inTransitValue)} incoming · {fmt(i.cogs)} assigned to sales</>}
       </small>
-      {i.batches
-        .slice()
-        .reverse()
-        .map((b) => (
+      {[...pending, ...(expand || complete.length <= 3 ? complete : [])].map((b) => (
           <div className="batch purchaseBatch" key={b.id}>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
@@ -899,7 +928,7 @@ export function Details({
               </small>
               {b.partial?.map((p,k) => <small className="block" key={k}>{p.qty} received · {showDate(p.date)}</small>)}
               {b.deliveryStatus === 'on_the_way' && !r.legacy && <>
-                <small className="block">Batch {b.id.slice(0, 8)} · {outstanding(b)} incoming · {r.waiting.get(b.id)} reserved</small>
+                <small className="block">Batch {b.id.slice(0, 8)} · {outstanding(b)} incoming · On receipt, {outstanding(b) - (r.waiting.get(b.id) ?? 0)} available · {r.waiting.get(b.id) ?? 0} reserved</small>
                 {outstanding(b) > 1 && <details>
                   <summary>Receive part</summary>
                   <form className="flex gap-2 mt-2" onSubmit={e => {
@@ -936,25 +965,26 @@ export function Details({
               <button
                 className="link deliverBtn"
                 title="Mark batch delivered"
+                aria-label={'Mark delivered · ' + i.name + ' · ' + b.date + ' · ' + outstanding(b) + ' units · ' + b.id.slice(0,8)}
                 onClick={() => deliver(id, b.id)}
               >
                 <PackageCheck />
-                Mark Delivered
+                Mark delivered
               </button>
             )}
             <button
-              className="icon"
-              title="Edit item and batch"
-              aria-label="Edit item and batch"
+              className="link"
+              title="Edit purchase"
+              aria-label={'Edit purchase · ' + i.name + ' · ' + b.date + ' · ' + b.qty + ' units · ' + fmt(batchCost(b))}
               onClick={() => open({ kind: 'item', id, batch: b })}
             >
-              <Pencil />
+              <Pencil />Edit purchase
             </button>
             {i.batches.length > 1 && (
               <button
                 className="icon dangerHover"
                 title="Delete batch"
-                aria-label="Delete batch"
+                aria-label={'Delete purchase · ' + i.name + ' · ' + b.date + ' · ' + b.qty + ' units · ' + fmt(batchCost(b))}
                 onClick={() => remove('batch', b.id)}
               >
                 <Trash2 />
@@ -965,7 +995,10 @@ export function Details({
             )}
           </div>
         ))}
-      <div className="flex items-center justify-between mt-5">
+      <div className="flex items-center justify-between flex-wrap gap-2 mt-5">
+        {complete.length > 3 && <button aria-expanded={expand} onClick={() => showAll(!expand)}>
+          {expand ? 'Hide' : 'Show'} {complete.length} completed batches
+        </button>}
         <h3>Sales history · {sales.length}</h3>
         <button className="primary" onClick={() => open({ kind: 'sale', id })}>
           Record sale
@@ -994,56 +1027,13 @@ export function Details({
               </p>
             )}
           </div>
-          <button
-            className="icon"
-            title="Duplicate sale"
-            aria-label="Duplicate sale"
-            onClick={() => open({ kind: 'sale', copy: repeatSale(s) })}
-          >
-            <Copy />
-          </button>
-          <button
-            className="icon"
-            title="Edit sale"
-            aria-label="Edit sale"
-            onClick={() => open({ kind: 'sale', sale: s })}
-          >
-            <Pencil />
-          </button>
-          <button
-            className="icon dangerHover"
-            title="Delete sale"
-            aria-label="Delete sale"
-            onClick={() => remove('sale', s.id)}
-          >
-            <Trash2 />
-          </button>
+          <SaleActions sale={s} open={open} remove={remove} r={r} />
         </div>
       ))}
       <footer>
-        {confirmDelete ? (
-          <>
-            <button type="button" onClick={() => setConfirmDelete(false)}>
-              Cancel
-            </button>
-            <button className="danger" onClick={() => remove('item', id)}>
-              <Trash2 />
-              Confirm delete item &amp; {sales.length} {sales.length === 1 ? 'sale' : 'sales'}
-            </button>
-          </>
-        ) : (
-          <button
-            className="danger"
-            title={sales.length ? 'Also removes ' + sales.length + ' linked sales' : 'Delete item'}
-            onClick={() => {
-              if (sales.length > 0) setConfirmDelete(true)
-              else remove('item', id)
-            }}
-          >
-            <Trash2 />
-            Delete item{sales.length ? ' & sales' : ''}
-          </button>
-        )}
+        <button className="danger" onClick={() => remove('item', id)}>
+          <Trash2 />Delete item
+        </button>
       </footer>
     </>
   )

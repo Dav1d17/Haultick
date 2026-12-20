@@ -220,7 +220,7 @@ test('JSON backup restores exactly and rejects invalid data before replacing', (
 test('Atomic saves rotate 20 prior versions, recover damage and wipe snapshots', () =>
   temp((root) => {
     const store = new Store(root)
-    for (let n = 0; n < 25; n++) store.save({ ...blank(), low: n })
+    for (let n = 0; n < 25; n++) store.save({ ...blank(), low: n, categories: ['Group ' + n] })
     assert.equal(store.list().length, 20)
     assert.equal(
       fs.readdirSync(root).some((f) => f.endsWith('.tmp')),

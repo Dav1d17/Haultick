@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   LayoutDashboard,
@@ -17,7 +17,7 @@ import {
   TriangleAlert,
   FolderOpen,
 } from 'lucide-react'
-import { blank, calculate, markBatchDelivered, needsBackupNudge, norm, today } from './model'
+import { blank, demo, categoryLabel, money, batchCost, calculate, markBatchDelivered, needsBackupNudge, norm, today } from './model'
 import { conversion } from './ledger'
 import { trackingMatches } from './tracking'
 import { changes, count, Review, Impact, backupError, type Question, type Ask } from './Review'
@@ -26,7 +26,7 @@ import { Management, Details, type Panel, type Remove, type Scope } from './Mana
 import { OrderForm } from './OrderForm'
 import { ItemForm, SaleForm } from './Forms'
 import { InventorySession, replacesInventory, type Commit, type State } from './session'
-import { Settings } from './Settings'
+import { Settings, updateLabel } from './Settings'
 import { api } from './storage'
 import type { AppInfo, UpdateState } from './api'
 import logo from './logo.svg'
@@ -50,7 +50,7 @@ function Modal({
   children: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current!
     dialog.showModal()
     const field =
@@ -107,16 +107,22 @@ type Choice = { batches?: { trackingNote?: string }[]; label: string; search?: s
 function Commands({ actions, items }: { actions: Choice[]; items: Choice[] }) {
   const [query, search] = useState(''),
     [index, pick] = useState(0)
-  const q = norm(query)
+  const q = norm(query).replace(/\s+/gu, ' ')
   const matches = [...actions, ...items]
     .filter((a) => norm(a.label + ' ' + (a.search || '')).includes(q) ||
       a.batches?.some(b => trackingMatches(b.trackingNote, q)))
     .slice(0, q ? undefined : 50)
+  useLayoutEffect(() => {
+    document.getElementById('command-' + index)?.scrollIntoView({ block: 'nearest' })
+  }, [index, query])
   return (
     <div className="commands">
       <div className="commandsSearch">
         <input
           dir="auto"
+          role="combobox" aria-label="Quick actions" aria-controls="command-list"
+          aria-expanded="true" aria-autocomplete="list"
+          aria-activedescendant={matches[index] ? 'command-' + index : undefined}
           placeholder="Find an item, category, tracking #, or action…"
           value={query}
           onChange={(e) => {
@@ -140,13 +146,16 @@ function Commands({ actions, items }: { actions: Choice[]; items: Choice[] }) {
           }}
         />
       </div>
-      {!matches.length && <p>No items or actions match your search.</p>}
+      {!matches.length && <p>{q.includes('undo')
+        ? 'Nothing to undo. Save a change first.' : 'No items or actions match your search.'}</p>}
+      <div id="command-list" role="listbox" aria-label="Actions and items">
       {matches.map(({ label, run, hint, tag }, j) => (
-        <button id={'command-' + j} key={j} className={j === index ? 'selected' : ''} onClick={run}>
+        <button role="option" tabIndex={-1} aria-selected={j === index} onMouseDown={e => e.preventDefault()} id={'command-' + j} key={j} className={j === index ? 'selected' : ''} onClick={run}>
           <bdi className="truncate">{label}</bdi>
           {hint ? <kbd>{hint}</kbd> : tag ? <small className="cmdTag">{tag}</small> : <ArrowRight />}
         </button>
       ))}
+      </div>
     </div>
   )
 }
@@ -163,12 +172,18 @@ function App() {
     blocked: true,
   }))
   const { data: d, saved, snapshots, blocked, warning, previous, generation } = state
+  const renderedSession = session.current
   const [ready, start] = useState(false)
   const [appInfo, setAppInfo] = useState<AppInfo | null>(null)
   const [updateState, setUpdateState] = useState<UpdateState | null>(null)
   const [page, navigate] = useState(0),
     [panel, open] = useState<Panel | null>(null),
     [scope, setScope] = useState<Scope>({})
+  const real = useRef<InventorySession | null>(null)
+  const [sample, setSample] = useState(false)
+  const [parent, setParent] = useState<string>()
+  const detailId = panel?.kind === 'detail' ? panel.id : parent
+  const [chartYear, setChartYear] = useState('')
   const [inventoryKey, resetViews] = useState(0)
   const [toast, message] = useState<{ text: string; undo?: boolean; issue?: boolean } | null>(null)
   const [date, day] = useState(today()),
@@ -188,15 +203,18 @@ function App() {
     setQuestion(undefined)
     resolve?.(yes)
   }
-  const recording = panel?.kind === 'item' || panel?.kind === 'sale'
+  const recording = panel?.kind === 'metadata' || panel?.kind === 'item' || panel?.kind === 'sale'
   const initial = useRef('')
   const writing = useRef(0)
   const origin = useRef<HTMLElement | null>(null)
   const lastField = useRef<HTMLElement | null>(null)
-  const close = () => open(null)
+  const close = () => {
+    open(parent ? { kind: 'detail', id: parent } : null)
+    setParent(undefined)
+  }
   const dismiss = async (exit = false) => {
     if (writing.current) return
-    const dirty = recording && initial.current !== draftState()
+    const dirty = recording && !!document.querySelector('dialog[data-recording]') && initial.current !== draftState()
     if (dirty && !await ask({
       title: 'Discard changes?', cancel: 'Keep editing', accept: 'Discard changes',
       content: 'Your unsaved entries will be lost. Undo only works after saving.',
@@ -208,17 +226,21 @@ function App() {
     close()
     if (exit) requestAnimationFrame(() => void api?.action('close'))
   }
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (recording) initial.current = draftState()
     else lastField.current = null
     if (!panel) {
-      origin.current?.focus({ preventScroll: true })
+      if (origin.current && !origin.current.isConnected && page) {
+        if (origin.current.classList.contains('entryMain'))
+          message({ text: 'This row is no longer in the filtered list. Check the search or clear filters.' })
+        document.getElementById('inventorySearch')?.focus()
+      } else origin.current?.focus({ preventScroll: true })
       origin.current = null
     }
   }, [panel])
-  useEffect(() => {
+  useLayoutEffect(() => {
     const guard = (e: BeforeUnloadEvent) => {
-      if (writing.current || pending.current || (recording && initial.current !== draftState())) {
+      if (writing.current || pending.current || (recording && document.querySelector('dialog[data-recording]') && initial.current !== draftState())) {
         e.preventDefault()
         e.returnValue = false
         if (!pending.current && !writing.current) void dismiss(true)
@@ -234,6 +256,31 @@ function App() {
     navigate(n)
     setScope(initial)
     close()
+    if (n && Object.keys(initial).length)
+      requestAnimationFrame(() => document.querySelector<HTMLElement>('.scope')?.focus())
+  }
+  const toggleSample = () => {
+    if (writing.current || blocked || !session.current) return
+    if (real.current) {
+      session.current = real.current
+      real.current = null
+    } else {
+      if (d.items.length || d.sales.length) return
+      real.current = session.current
+      session.current = new InventorySession({
+        data: demo({ ...blank(), theme: d.theme, currency: d.currency }),
+        revision: 'sample', warning: '', saved: 0, snapshots: 0,
+      }, {
+        restore: async () => null,
+        save: async () => ({ revision: 'sample', saved: Date.now(), warning: '', snapshots: 0 }),
+      })
+    }
+    syncState(session.current.current)
+    setChartYear('')
+    setSample(!!real.current)
+    message(null)
+    resetViews(k => k + 1)
+    go(0)
   }
   const quick = () => open((cur) => (cur?.kind === 'quick' ? null : { kind: 'quick' }))
   const settings = () => open({ kind: 'settings' })
@@ -296,11 +343,13 @@ function App() {
   }, [toast])
 
   const commit: Commit = async (next, text, mode = 'edit') => {
+    if (renderedSession !== session.current) return false
+    if (sample && ['meta', 'restore', 'wipe', 'demo'].includes(mode)) return false
     if (!session.current || (blocked && mode !== 'wipe' && mode !== 'restore')) {
       notify('Local data is protected. Check the recovery message.', true)
       return false
     }
-    if ((mode === 'edit' || mode === 'stay') && d.sales.length) {
+    if ((mode === 'edit' || mode === 'stay') && (d.sales.length || panel?.kind === 'item' && panel.batch)) {
       try {
         const proposed = calculate(next)
         if (r.legacy && proposed.items.some(i => i.unmatched >
@@ -308,7 +357,10 @@ function App() {
           notify('This would add unmatched units. Review stock and purchase dates first.', true)
           return false
         }
-        if (changes(r, proposed).affected.length &&
+        const purchase = panel?.kind === 'item' && panel.batch
+        const corrected = purchase && (proposed.spent !== r.spent || proposed.left !== r.left ||
+          proposed.onTheWay !== r.onTheWay || proposed.stock !== r.stock)
+        if ((corrected || changes(r, proposed).affected.length) &&
             !await ask({ title: 'Review correction', accept: 'Apply correction',
               content: <Impact before={r} after={proposed} /> })) return false
       } catch (e) {
@@ -318,8 +370,15 @@ function App() {
     }
     writing.current++
     try {
+      if (renderedSession !== session.current) return false
       const result = await session.current.save(generation, next, mode)
-      if (!result) return false
+      if (!result) {
+        if (mode === 'restore') notify('Inventory changed. Review the backup again before restoring.', true)
+        return false
+      }
+      // The main process can deliver a close request between the IPC receipt
+      // and React unmounting this form. The accepted draft is already durable.
+      if (recording && mode === 'edit') initial.current = draftState()
       syncState(result)
       if (mode === 'layout' || mode === 'meta') return true
       if (
@@ -340,7 +399,9 @@ function App() {
       return true
     } catch (e) {
       const reason = String(e)
-      if (reason.includes('changed')) notify('Data changed on disk. Reopen Haultick.', true)
+      if (reason.includes('Preview changed')) notify('The preview expired. Review the backup again.', true)
+      else if (reason.includes('Checkpoint limit')) notify('Archive older named checkpoints in the snapshots folder before retrying.', true)
+      else if (reason.includes('changed')) notify('Data changed on disk. Reopen Haultick.', true)
       else if (reason.includes('Still saving')) notify('Still saving. Please retry.', true)
       else if (reason.includes('Inventory is not empty')) notify('Demo requires empty inventory.', true)
       else if (reason.includes('Invalid backup'))
@@ -416,6 +477,7 @@ function App() {
       .catch(() => notify('Could not download update.', true))
   }
   const handleInstallUpdate = () => {
+    if (writing.current) return notify('Wait for the current save to finish.', true)
     void api?.installUpdate().catch(() => notify('Could not restart to install update.', true))
   }
 
@@ -457,6 +519,8 @@ function App() {
       if (e.key === '/' && !typing && !ctrl && !e.altKey) {
         e.preventDefault()
         if (!page) go(1)
+        else if (!document.getElementById('inventorySearch')?.getClientRects().length)
+          document.getElementById('showInventory')?.click()
         requestAnimationFrame(() => {
           const input = document.getElementById('inventorySearch') as HTMLInputElement
           input?.focus()
@@ -468,35 +532,44 @@ function App() {
     return () => window.removeEventListener('keydown', handle)
   })
 
-  const remove: Remove = (kind, id) => {
-    if (kind === 'sale')
-      void commit(
-        { ...d, sales: d.sales.filter((s) => s.id !== id) },
-        'Sale deleted',
-        panel?.kind === 'detail' ? 'stay' : 'edit',
-      )
-    if (kind === 'item') {
-      const remainingSales = d.sales.filter((s) => s.itemId !== id)
-      const deletedSales = d.sales.length - remainingSales.length
-      void commit(
-        { ...d, items: d.items.filter((i) => i.id !== id), sales: remainingSales },
-        deletedSales > 0
-          ? `Item removed · ${deletedSales} linked ${deletedSales === 1 ? 'sale' : 'sales'} deleted`
-          : 'Item removed',
-      )
+  const remove: Remove = async (kind, id) => {
+    const mode = panel?.kind === 'detail' ? 'stay' : 'edit'
+    const fmt = (n: number) => money(n, d.currency)
+    if (kind === 'sale') {
+      const s = r.sales.find(s => s.id === id)
+      if (!s) return
+      if (s.order) return notify('Keep this order’s payment and fulfillment history. Manage the order to cancel outstanding units.', true)
+      await commit({ ...d, sales: d.sales.filter(s => s.id !== id) },
+        'Deleted ' + s.name + ' sale · ' + fmt(s.total) + ' · ' + s.date, mode)
+      return
     }
-    if (kind === 'batch')
-      void commit(
-        { ...d, items: d.items.map((i) => ({ ...i, batches: i.batches.filter((b) => b.id !== id) })) },
-        'Batch deleted',
-        panel?.kind === 'detail' ? 'stay' : 'edit',
-      )
+    const item = r.items.find(i => kind === 'item' ? i.id === id : i.batches.some(b => b.id === id))
+    if (!item) return
+    const linked = r.sales.filter(s => s.itemId === item.id &&
+      (kind === 'item' || s.order?.holds.some(h => h.batchId === id)))
+    if (linked.length) {
+      await ask({ title: 'Keep linked records', accept: 'Got it', cancel: 'Close', content: <>
+        <p>Deleting this {kind} would remove purchase history used by {count(linked.length, 'sale')}. Correct the purchase or review the linked sales first.</p>
+        {linked.map(s => <p key={s.id}><bdi>{s.name}</bdi> · {s.date} · {s.qty} units · {fmt(s.total)} · {s.reserved} reserved</p>)}
+      </> })
+      return
+    }
+    const batches = item.batches.filter(b => kind === 'item' || b.id === id)
+    if (!await ask({ title: kind === 'item' ? 'Delete item?' : 'Delete purchase?', accept: 'Delete',
+      content: <><p>Remove {count(batches.length, 'purchase')} from stock and spending for <bdi>{item.name}</bdi>?</p>
+        {batches.map(b => <p key={b.id}>{b.date} · {count(b.qty, 'unit')} · {fmt(batchCost(b))}</p>)}</> })) return
+    if (kind === 'item') await commit({ ...d, items: d.items.filter(i => i.id !== id) },
+      'Deleted ' + item.name + ' · ' + fmt(item.spent))
+    else await commit({ ...d, items: d.items.map(i => i.id !== item.id ? i :
+      { ...i, batches: i.batches.filter(b => b.id !== id) }) },
+      'Deleted ' + item.name + ' purchase · ' + fmt(batchCost(batches[0])) + ' · ' + batches[0].date, mode)
   }
 
   const title =
+    panel?.kind === 'metadata' ? 'Edit item' :
     panel?.kind === 'item'
       ? panel.batch
-        ? 'Edit item & batch'
+        ? 'Edit purchase · ' + panel.batch.date + ' · ' + count(panel.batch.qty, 'unit')
         : panel.id
           ? 'Restock item'
           : 'Add item'
@@ -512,15 +585,16 @@ function App() {
             ? 'Settings'
             : 'Quick actions'
   const props = { data: d, r, commit, close: () => void dismiss() }
-  const empty = !d.items.length
+  const empty = !d.items.length && !d.sales.length
   const backupNeeded = useMemo(() => needsBackupNudge(d).needed, [d])
-  const updateReady =
-    updateState?.status === 'available' || updateState?.status === 'downloaded'
-  const gearBadge = backupNeeded || updateReady
+  const update = updateLabel(updateState)
+  const gearBadge = (!sample && backupNeeded) || !!update
+  const gearName = ['Settings', update, !sample && backupNeeded && 'Backup due'].filter(Boolean).join(' · ')
   const actions: Choice[] = [
     { label: 'Add item', run: add, hint: modKey + 'I' },
     ...(empty ? [] : [{ label: 'Record sale', run: sell, hint: modKey + 'J' }]),
-    { label: 'Export JSON backup', run: backup },
+    ...(previous ? [{ label: 'Undo last change', run: undo, hint: modKey + 'Z' }] : []),
+    ...(sample ? [] : [{ label: 'Export JSON backup', run: backup }]),
     { label: 'Toggle theme · ' + (dark ? 'Light' : 'Dark'), run: changeTheme },
     { label: 'Dashboard', run: () => go(0) },
     { label: 'Management', run: () => go(1) },
@@ -555,14 +629,16 @@ function App() {
         </div>
         <nav aria-label="Main navigation">
           {[LayoutDashboard, Package].map((Icon, k) => (
-            <button key={k} className={page === k ? 'current' : ''} onClick={() => go(k)}>
+            <button key={k} aria-current={page === k ? "page" : undefined} className={page === k ? 'current' : ''} onClick={() => go(k)}>
               <Icon />
               {k ? 'Management' : 'Dashboard'}
             </button>
           ))}
         </nav>
         <div className="drag" />
-        <button disabled={blocked} className="quick" onClick={quick} title="Quick actions">
+        <span role="status" className="sr-only">{update || updateState?.status}</span>
+        {sample && <button className="sampleExit" onClick={toggleSample}>Exit sample</button>}
+        <button disabled={blocked} className="quick" aria-label="Quick actions" onClick={quick} title="Quick actions">
           <Search />
           <span className="quickLabel">Quick actions</span> <kbd>{modKey}K</kbd>
         </button>
@@ -570,20 +646,15 @@ function App() {
           className="icon theme"
           title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
           aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+          aria-description={'Selected theme · ' + d.theme}
           onClick={changeTheme}
         >
           {dark ? <Sun /> : <Moon />}
         </button>
         <button
           className="icon gear"
-          title={
-            updateReady
-              ? 'Settings · Update available'
-              : backupNeeded
-                ? 'Settings · Backup reminder'
-                : 'Settings'
-          }
-          aria-label="Settings"
+          title={gearName}
+          aria-label={gearName}
           onClick={settings}
         >
           <Gear />
@@ -607,6 +678,7 @@ function App() {
       </header>
       <main className={'scroll' + (page ? ' managePage' : '')} key={page + '-' + inventoryKey}>
         <div className="content">
+          {sample && <p className="policy">Sample inventory · Changes disappear when you exit or close Haultick.</p>}
           {warning && <div className="warning">{warning}</div>}
           {blocked && ready && (
             <div className="flex gap-2.5 flex-wrap">
@@ -635,7 +707,7 @@ function App() {
                   <p>
                     {page
                       ? 'Manage purchases, restocks, and individual sales.'
-                      : 'Your inventory and profit at a glance.'}
+                      : empty ? 'Start with a purchase or explore a sample shop.' : 'All time · Inventory and profit at a glance.'}
                   </p>
                 </div>
                 {!(empty && !page) && (
@@ -667,6 +739,10 @@ function App() {
                 <Dashboard
                   r={r}
                   add={add}
+                  choice={chartYear} set={setChartYear}
+                  ask={ask}
+                  sample={sample ? undefined : toggleSample}
+                  restore={sample ? undefined : () => open({ kind: 'settings', restore: true })}
                   manage={(s) => go(1, s)}
                   select={(id) => open({ kind: 'detail', id })}
                 />
@@ -675,32 +751,34 @@ function App() {
           )}
         </div>
       </main>
-      {panel ? (
+      {detailId && (
+        <Modal title={d.items.find(i => i.id === detailId)?.name ?? 'Item'} drawer
+          close={() => void dismiss()} recording={false}>
+          <Details r={r} id={detailId}
+            open={child => { setParent(detailId); open(child) }}
+            remove={remove} deliver={deliver} notify={notify} />
+          {panel?.kind === 'detail' && notice}
+        </Modal>
+      )}
+      {panel && panel.kind !== 'detail' ? (
         <Modal
           title={title}
           key={panel.kind}
-          drawer={panel.kind === 'settings' || panel.kind === 'detail'}
+          drawer={panel.kind === 'settings'}
           close={() => void dismiss()}
           recording={recording}
         >
+          {panel.kind === 'metadata' && <ItemForm {...props} itemId={panel.id} metadata />}
           {panel.kind === 'item' && <ItemForm {...props} itemId={panel.id} batch={panel.batch} />}
           {panel.kind === 'sale' && (
             panel.sale?.order ? <OrderForm {...props} id={panel.sale.id} /> :
               <SaleForm {...props} itemId={panel.id} sale={panel.sale} copy={panel.copy} />
           )}
-          {panel.kind === 'detail' && (
-            <Details
-              r={r}
-              id={panel.id}
-              open={open}
-              remove={remove}
-              deliver={deliver}
-              notify={notify}
-            />
-          )}
           {panel.kind === 'settings' && (
             <Settings
               ask={ask}
+              sample={sample}
+              startRestore={!!panel.restore}
               data={d}
               saved={saved}
               snapshots={snapshots}
@@ -716,19 +794,19 @@ function App() {
           {panel.kind === 'quick' && (
             <Commands
               actions={actions}
-              items={d.items.map((i) => ({
+              items={r.items.map((i) => ({
                 label: i.name,
-                search: i.category,
+                search: categoryLabel(i.groupName),
                 batches: i.batches,
-                tag: 'Item',
+                tag: i.left + ' available · ' + money(i.unit, d.currency),
                 run: () => open({ kind: 'detail', id: i.id }),
               }))}
             />
           )}
-          {(panel.kind === 'settings' || panel.kind === 'detail' || toast?.issue) && notice}
+          {(panel.kind === 'settings' || toast?.issue) && notice}
         </Modal>
       ) : (
-        notice
+        !panel && notice
       )}
     </div>
   )

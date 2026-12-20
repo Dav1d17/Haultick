@@ -31,7 +31,8 @@
   --green: #047553;
   --red: #bf2842;
   --orange: #914706;
-  --blue: #2563eb;
+  --blue: #174db5;
+  --control: #79839a;
   --shadow: 0 2px 3px #161e3a04, 0 1px 2px #161e3a03;
   --gap: 16px;
   --gutter: clamp(26px, 3.6vw, 68px);
@@ -59,7 +60,8 @@
   --green: #46d9ab;
   --red: #ff8394;
   --orange: #ffb666;
-  --blue: #60a5fa;
+  --blue: #83baff;
+  --control: #818da9;
 }
 button,
 input,
@@ -573,7 +575,7 @@ section {
   gap: 18px;
   margin-top: 8px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .legend span {
   gap: 6px;
@@ -622,7 +624,7 @@ section {
   display: grid;
   grid-template-columns: 31% minmax(0, 1fr);
   align-items: center;
-  font-size: 11.5px;
+  font-size: 12px;
   column-gap: 12px;
   min-height: 29px;
   height: 20%;
@@ -662,7 +664,7 @@ section {
   background: #222840;
   color: white;
   padding: 8px 12px;
-  font-size: 11.5px;
+  font-size: 12px;
   border-radius: 8px;
   pointer-events: none;
   box-shadow: 0 3px 10px #1112;
@@ -690,7 +692,7 @@ section {
   position: relative;
   flex: 1;
   margin: 24px 16px 28px 80px;
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--muted);
 }
 .gridline {
@@ -757,10 +759,10 @@ section {
   border-radius: 6px;
   height: 22px;
   min-width: 22px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .badge {
-  font-size: 11px;
+  font-size: 12px;
   padding: 4px 8px;
   border-radius: 6px;
   font-weight: 580;
@@ -850,9 +852,9 @@ section {
   border-radius: 9px;
   background: var(--bg);
   display: grid;
-  grid-template-columns: 1.2fr 1.2fr 0.7fr;
+  grid-template-columns: 1.15fr .85fr 1.6fr;
   line-height: 1.5;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .summary span {
   min-width: 0;
@@ -932,7 +934,7 @@ section {
 }
 .fine {
   font-weight: 440;
-  font-size: 11.5px;
+  font-size: 12px;
   flex-wrap: wrap;
   row-gap: 3px;
   overflow-wrap: anywhere;
@@ -1252,12 +1254,12 @@ footer {
 .toggle.compact button {
   height: 22px;
   padding: 0 7px;
-  font-size: 11px;
+  font-size: 12px;
   border-radius: 5px;
 }
 h4 {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 620;
   letter-spacing: 0.8px;
   text-transform: uppercase;
@@ -1286,7 +1288,7 @@ h4:not(:first-child),
   max-width: 100%;
 }
 .chips button {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 510;
   padding: 0 7px;
   height: 29px;
@@ -1547,7 +1549,7 @@ dialog.details {
   min-width: 0;
 }
 .cmdTag {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--faint);
   padding: 2px 6px;
   border-radius: 5px;
@@ -1562,7 +1564,7 @@ dialog.details {
 .deals button {
   padding: 0 9px;
   height: 26px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--accent);
   background: var(--tint);
   border: 1px solid transparent;
@@ -1585,7 +1587,7 @@ dialog.details {
     font-size: 12px;
   }
   .meta {
-    font-size: 11.5px;
+    font-size: 12px;
   }
 }
 @media (max-width: 920px) {
@@ -1618,7 +1620,7 @@ dialog.details {
     height: 25px;
   }
   .metric span {
-    font-size: 11px;
+    font-size: 12px;
   }
   .management h3,
   .summary,
@@ -1660,7 +1662,7 @@ dialog.details {
   gap: 2px;
 }
 .metricSub {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.25;
   color: var(--blue);
@@ -1787,7 +1789,7 @@ button.link.deliverBtn:hover {
 .updateBulletin button.link {
   height: 24px;
   padding: 0 3px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .updateBulletin ul {
   margin-top: 5px;
@@ -1807,7 +1809,7 @@ button.link.deliverBtn:hover {
 .smallBtn {
   height: 28px;
   padding: 0 10px;
-  font-size: 11.5px;
+  font-size: 12px;
   gap: 5px;
 }
 .smallBtn svg {
@@ -1831,7 +1833,7 @@ button.link.deliverBtn:hover {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 460;
   color: var(--muted);
   cursor: pointer;
@@ -1847,11 +1849,11 @@ button.link.deliverBtn:hover {
 @media (max-width: 1120px) {
   .entryFoot button.link {
     padding: 0 5px;
-    font-size: 11.5px;
+    font-size: 12px;
     gap: 3px;
   }
   .entryFoot .fine {
-    font-size: 11px;
+    font-size: 12px;
     gap: 6px;
   }
 }
@@ -1881,7 +1883,7 @@ button.link.deliverBtn:hover {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--green);
   font-weight: 550;
 }
@@ -1899,6 +1901,80 @@ button.link.deliverBtn:hover {
 @media (max-width: 1050px) {
   .chipToggle {
     padding: 0 8px;
-    font-size: 11.5px;
+    font-size: 12px;
   }
+}
+
+/* Keep action targets and variant suffixes readable in either pane. */
+input, textarea, select, .search {
+  border-color: var(--control);
+}
+.app :is(input, textarea, select, summary, .plot, h4):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.app :is(input, textarea):user-invalid {
+  border-color: var(--red);
+}
+.welcome > div { max-width: 56%; }
+.welcomeActions, .entryFoot, .actions, .purchaseBatch, .entryMain > div, .chartHead {
+  flex-wrap: wrap;
+}
+.welcomeActions { display: flex; gap: 6px; margin: 12px -8px 4px; }
+.welcome small, .saleActions summary { color: var(--muted); font-size: 12px; }
+.sampleExit { -webkit-app-region: no-drag; color: var(--accent); }
+.metricSub { font-weight: 600; color: var(--accent); overflow-wrap: anywhere; }
+.chartHead { gap: 6px; height: auto; }
+.month i:last-child { border-radius: 1px; }
+.saleActions, .actions { max-width: 100%; margin-left: auto; }
+.saleActions summary { padding: 7px; font-weight: 600; }
+.saleActions details[open] button { display: flex; }
+.saleActions button.negative, .dangerZone summary { color: var(--red); }
+.purchaseBatch > div:first-child { flex-basis: 100%; }
+.entryMain > div > bdi, .pickName, .commands button bdi, .toast {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.entryMain > div > bdi { flex: 1 1 45%; }
+.commands button, .results button {
+  height: auto;
+  min-height: 38px;
+  white-space: normal;
+  text-align: start;
+  padding-block: 7px;
+  scroll-margin-top: 55px;
+}
+.results small, .cmdTag { max-width: 50%; white-space: normal; }
+.settings details { margin: 15px 0; }
+.settings summary { padding: 9px 0; font-weight: 600; }
+.settings details :is(input,select) { display: block; width: 100%; margin: 6px 0 12px; }
+.settings h4 { scroll-margin-top: 16px; }
+@media (max-width: 860px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .entryFoot .actions { flex-shrink: 1; }
+  .tools { flex-wrap: wrap; }
+  .tools .search { flex-basis: 100%; }
+  .welcome > div { max-width: 66%; }
+}
+
+.compactPanes.toggle { display: none; }
+@media (max-width: 780px) {
+  .brand { font-size: 0; gap: 0; margin-right: 8px; }
+  nav button { padding-inline: 7px; gap: 5px; }
+  .window button { width: 35px; }
+  .heading p, .management h3, .management .split,
+  .management[data-pane="sales"] > section:first-child,
+  .management[data-pane="inventory"] > section:last-child { display: none; }
+  .compactPanes.toggle { display: flex; align-self: stretch; }
+  .management { display: flex; min-height: 215px; }
+  .management section { width: 100%; padding-top: 0; }
+  .management .tools .search { flex-basis: 0; }
+  .tools { margin-block: 8px; }
+  .summary { padding-block: 5px; }
+  .managePage .content { padding-top: 9px; }
+  .managePage .heading { margin-bottom: 6px; }
+  .workspace { gap: 5px; }
+  .popover { max-height: 45vh; }
+  .app > .toast { bottom: auto; top: 6px; max-width: 92%; width: max-content; }
 }

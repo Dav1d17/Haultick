@@ -9,6 +9,10 @@ import {
   type IpcMainInvokeEvent,
 } from 'electron'
 import { autoUpdater } from 'electron-updater'
+import { Worker } from 'node:worker_threads'
+import { createHash } from 'node:crypto'
+import { selectPoint } from './history'
+import type { RecoveryPoint } from '../src/api'
 import os from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -87,6 +91,20 @@ function create() {
   // The store hash detects external edits. Also distinguish successive writes
   // of identical data (e.g. blank -> demo -> blank) within this process.
   let generation = 0
+  // Bind a restore to the validated preview, even if the source file is replaced.
+  let reviewed: string | undefined
+  const fingerprint = (data: ReturnType<typeof validate>) =>
+    generation + ':' + createHash('sha256').update(JSON.stringify(data)).digest('hex')
+  let listing: Promise<RecoveryPoint[]> | undefined
+  ipcMain.handle('history', e => {
+    check(e)
+    return listing ??= new Promise<RecoveryPoint[]>((resolve, reject) => {
+      const worker = new Worker(path.join(__dirname, 'historyWorker.cjs'), { workerData: store.folder })
+      worker.once('message', resolve)
+      worker.once('error', reject)
+      worker.once('exit', () => reject(Error('Unable to load recovery history')))
+    }).finally(() => { listing = undefined })
+  })
   const prior = loadWindow(file)
   const display = prior ? screen.getDisplayMatching(prior) : screen.getPrimaryDisplay()
   const url = pathToFileURL(path.join(__dirname, 'ui', 'index.html')).href
@@ -238,10 +256,11 @@ function create() {
     const isWipe = wipe as boolean
     const prefix = generation + ':'
     if (!rev.startsWith(prefix)) throw Error('Inventory changed since this save was prepared.')
-    const validated = isWipe ? null : validate(input)
-    const receipt = store.save(validated ?? input, isWipe, rev.slice(prefix.length), restore)
+    if (restore && reviewed !== fingerprint(validate(input))) throw Error('Preview changed')
+    // Store validates before writing. Use the persisted theme without replaying a large shop twice.
+    const { theme, ...receipt } = store.save(input, isWipe, rev.slice(prefix.length), restore)
     generation++
-    nativeTheme.themeSource = isWipe ? 'system' : validated!.theme
+    nativeTheme.themeSource = theme
     return { ...receipt, revision: generation + ':' + receipt.revision }
   })
   ipcMain.handle('action', async (e, rawAction: unknown) => {
@@ -269,8 +288,14 @@ function create() {
         break
     }
   })
-  ipcMain.handle('restore', async (e) => {
+  ipcMain.handle('restore', async (e, id?: unknown) => {
     check(e)
+    reviewed = undefined
+    if (id !== undefined) {
+      const snapshot = selectPoint(store.folder, id)
+      reviewed = fingerprint(snapshot.data)
+      return snapshot
+    }
     const result = await dialog.showOpenDialog(w, {
       title: 'Choose a Haultick backup to review',
       properties: ['openFile'],
@@ -278,7 +303,9 @@ function create() {
     })
     const file = result.canceled ? undefined : result.filePaths[0]
     if (!file) return null
-    return { ...readBackup(file), name: path.basename(file) }
+    const preview = readBackup(file)
+    reviewed = fingerprint(preview.data)
+    return { ...preview, name: path.basename(file) }
   })
   ipcMain.handle('download', async (e, input: unknown, rawFormat: unknown) => {
     check(e)
