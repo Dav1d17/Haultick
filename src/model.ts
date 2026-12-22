@@ -5,7 +5,7 @@ export { allocate, batchCost, safe } from './cost'
 import { ledger, nextSequence, outstanding, type Entry } from './ledger'
 z.config({ jitless: true })
 
-export const SCHEMA_VERSION = 4 as const
+export const SCHEMA_VERSION = 5 as const
 export type DeliveryStatus = 'in_stock' | 'on_the_way'
 
 // Exact Top 30 global currencies (BIS April 2025 FX turnover ranking; ILS is #25).
@@ -135,6 +135,8 @@ const purchase = z.strictObject({
   trackingNote: z.string().trim().max(200).optional(),
 })
 const product = z.strictObject({
+  variant: clean.optional(),
+  sku: clean.optional(),
   id: key,
   name: clean,
   category: z.string().trim().max(120),
@@ -142,6 +144,11 @@ const product = z.strictObject({
   batches: z.array(purchase).min(1),
 })
 const transaction = z.strictObject({
+  returns: z.array(z.strictObject({
+    id: key, date: z.iso.date(), sequence: z.int().positive(), offset: cash,
+    qty: cash, refund: cash, credit: cash, reason: z.string().max(500),
+    disposition: z.enum(['sellable','damaged','refund']),
+  })).min(1).optional(),
   ...fields,
   itemId: key,
   total: cash,
@@ -177,7 +184,7 @@ const legacyV2 = z.strictObject({
 })
 const schema = z.strictObject({
   ...common,
-  schemaVersion: z.union([z.literal(3), z.literal(SCHEMA_VERSION)]),
+  schemaVersion: z.union([z.literal(3), z.literal(4), z.literal(SCHEMA_VERSION)]),
   theme: z.enum(['light', 'dark', 'system']),
   split: z.number().min(0.25).max(0.75),
   currency: z.enum(CURRENCY_CODES),
@@ -211,7 +218,7 @@ function migrate(input: unknown) {
       'schemaVersion' in input ? input.schemaVersion : 'version' in input ? input.version : undefined
     if (
       ('version' in input && input.version !== 1) ||
-      (v !== undefined && v !== 1 && v !== 2 && v !== 3 && v !== SCHEMA_VERSION)
+      (v !== undefined && v !== 1 && v !== 2 && v !== 3 && v !== 4 && v !== SCHEMA_VERSION)
     )
       throw new UnsupportedVersion(
         'Unsupported data version. Update Haultick before changing this profile.',
@@ -247,7 +254,7 @@ export type Sale = z.infer<typeof transaction>
 export type Batch = z.infer<typeof purchase>
 
 export const blank = (): Data => ({
-  schemaVersion: SCHEMA_VERSION,
+  schemaVersion: 4,
   items: [],
   sales: [],
   categories: ['Electronics', 'Clothing', 'Accessories', 'Home', 'Collectibles'],
@@ -342,6 +349,8 @@ export const categoryLabel = (s: string) => !s ? 'Uncategorized'
 export type ItemStatus = 'Check Qty' | 'On the Way' | 'Sold Out' | 'Low Stock' | 'In Stock'
 
 const totals = () => ({
+  writeOff: 0,
+  returned: 0,
   reserved: 0,
   ready: 0,
   advance: 0,
@@ -371,7 +380,7 @@ export function calculate(data: Data) {
   const groups = new Map<string, Totals>(),
     months = new Map<string, Totals>()
   const all = totals()
-  const current = data.schemaVersion === 4 ? ledger(data) : null
+  const current = data.schemaVersion >= 4 ? ledger(data) : null
   const names = new Map(data.categories.map(c => [categoryKey(c), categoryName(c)]))
   let inTransitBatches = 0
 
@@ -421,6 +430,8 @@ export function calculate(data: Data) {
 
     return {
       ...item,
+      baseName: item.name,
+      name: [item.variant, item.sku && 'SKU ' + item.sku, item.name].filter(Boolean).join(' · '),
       groupName,
       ...totals(),
       bought,
@@ -434,6 +445,7 @@ export function calculate(data: Data) {
       min: 0,
       max: 0,
       avg: 0,
+      writeOffUnits: 0,
       physical: bought,
       unmatched: 0,
       left: bought,
@@ -450,14 +462,15 @@ export function calculate(data: Data) {
     const legacy = (): Entry => {
       const cost = allocate(i.bought ? i.deliveredSpent : i.spent,
         safe(i.sold + s.qty), i.bought || i.totalBought) - i.cogs
-      return { cost, earned: s.total, earnedFees: s.fees, fulfilled: s.qty,
+      return { returned: 0, writeOff: 0, cost, earned: s.total, earnedFees: s.fees, fulfilled: s.qty,
         movements: [{ date: s.date, qty: s.qty, revenue: s.total, fees: s.fees, cogs: cost }],
         advance: 0, due: 0, collected: s.total, paidFees: s.fees,
         ready: 0, reserved: 0, cancelled: 0, refund: 0 }
     }
     const row = current?.entries.get(s.id) ?? legacy()
+    i.writeOffUnits += (s.returns ?? []).reduce((n,a) => n + (a.disposition === 'damaged' ? a.qty : 0), 0)
     const cogs = row.cost
-    const profit = safe(row.earned - row.earnedFees - cogs)
+    const profit = safe(row.earned - row.earnedFees - cogs - row.writeOff)
     const unit = allocate(s.total, 1, s.qty)
     if (row.fulfilled) {
       i.min = i.sold ? Math.min(i.min, unit) : unit
@@ -469,11 +482,13 @@ export function calculate(data: Data) {
     }
     for (const m of row.movements) {
       for (const t of [all, i.group, i, bucket(months, m.date.slice(0, 7))]) {
+        t.returned = safe(t.returned + Math.max(0, -m.qty))
+        t.writeOff = safe(t.writeOff + (m.writeOff ?? 0))
         t.revenue = safe(t.revenue + m.revenue)
         t.fees = safe(t.fees + m.fees)
         t.sold = safe(t.sold + m.qty)
         t.cogs = safe(t.cogs + m.cogs)
-        t.profit = safe(t.profit + safe(m.revenue - m.fees - m.cogs))
+        t.profit = safe(t.profit + safe(m.revenue - m.fees - m.cogs - (m.writeOff ?? 0)))
       }
     }
     safe(all.fees + all.cogs)
@@ -484,10 +499,10 @@ export function calculate(data: Data) {
   let stock = 0
   let inTransitValueTotal = 0
   for (const i of items) {
-    i.physical = safe(i.bought - i.sold)
+    i.physical = safe(i.bought - i.sold - i.writeOffUnits)
     i.unmatched = Math.max(0, -i.physical)
     i.left = safe(i.physical - i.ready)
-    i.stock = i.bought > 0 ? Math.max(0, i.deliveredSpent - i.cogs) : 0
+    i.stock = i.bought > 0 ? Math.max(0, i.deliveredSpent - i.cogs - i.writeOff) : 0
     // Prevent double-counting in-transit cost if units are pre-sold before delivery.
     if (i.bought === 0 && i.onTheWay > 0 && i.sold > 0) {
       i.inTransitValue = Math.max(0, i.inTransitValue - i.cogs)
@@ -495,7 +510,7 @@ export function calculate(data: Data) {
     if (current) {
       const balance = current.balances.get(i.id)!
       if (balance.value !== i.stock || balance.physical !== i.physical || balance.held !== i.ready ||
-        i.left < 0 || i.stock + i.cogs + i.inTransitValue !== i.spent)
+        i.left < 0 || i.stock + i.cogs + i.writeOff + i.inTransitValue !== i.spent)
         throw Error('Inventory does not reconcile.')
       i.unit = i.physical ? allocate(i.stock, 1, i.physical) : 0
     }
@@ -513,6 +528,7 @@ export function calculate(data: Data) {
               ? 'Low Stock'
               : 'In Stock'
   }
+  const damaged = items.reduce((n,i) => safe(n + i.writeOffUnits), 0)
   all.inTransitValue = inTransitValueTotal
   bucket(groups, other)
   const alerts = items
@@ -533,8 +549,8 @@ export function calculate(data: Data) {
     inTransitBatches,
     legacy: !current,
     waiting: current?.waiting ?? new Map<string, number>(),
-    physical: safe(all.bought - all.sold),
-    left: safe(all.bought - all.sold - all.ready),
+    physical: safe(all.bought - all.sold - damaged),
+    left: safe(all.bought - all.sold - damaged - all.ready),
     net: safe(all.collected - all.paidFees - all.spent),
     margin: margin(all.profit, all.revenue),
   }
@@ -545,10 +561,18 @@ export type Row = Report['items'][number]
 
 export function validate(input: unknown) {
   const d = migrate(input)
+  if (d.schemaVersion < 5 && (d.items.some(i => i.sku || i.variant) || d.sales.some(s => s.returns)))
+    throw Error('Variants, SKUs and returns require format 5.')
+  const skus = new Map<string,string>()
+  for (const i of d.items) if (i.sku) {
+    const prior = skus.get(norm(i.sku))
+    if (prior) throw Error('SKU already used by ' + prior + '. Restock it or correct the SKU.')
+    skus.set(norm(i.sku), [i.name,i.variant].filter(Boolean).join(' · '))
+  }
   for (const keys of [
     d.categories.map(norm),
-    d.items.map((i) => norm(i.name)),
-    [...d.items, ...d.sales, ...d.items.flatMap((i) => i.batches)].map((x) => x.id),
+    d.items.map(i => JSON.stringify([norm(i.name), norm(i.variant ?? ''),i.variant ? '' : norm(i.sku ?? '')])),
+    [...d.items, ...d.sales, ...d.sales.flatMap(s => s.returns ?? []), ...d.items.flatMap((i) => i.batches)].map((x) => x.id),
   ]) {
     if (keys.length !== new Set(keys).size) throw Error('Duplicate names or IDs.')
   }
@@ -571,7 +595,7 @@ export function markBatchDelivered(
   if (!batch || !outstanding(batch) || !Number.isInteger(quantity ?? 1) ||
     (quantity !== undefined && (quantity < 1 || quantity > outstanding(batch))))
     throw Error('Check incoming quantity.')
-  const sequence = data.schemaVersion === 4 ? nextSequence(data) : undefined
+  const sequence = data.schemaVersion >= 4 ? nextSequence(data) : undefined
   if (quantity && !sequence) throw Error('Review costing before partial receipt.')
   return {
     ...data,

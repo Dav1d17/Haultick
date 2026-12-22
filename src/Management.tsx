@@ -30,6 +30,7 @@ import {
   today,
 } from './model'
 import { trackingInfo, trackingMatches } from './tracking'
+import { shipments } from './reporting'
 import { outstanding } from './ledger'
 import { Badge } from './Dashboard'
 import { TrackingActions } from './TrackingActions'
@@ -37,6 +38,7 @@ import { TrackingActions } from './TrackingActions'
 export type Panel =
   | { kind: 'settings'; restore?: boolean }
   | { kind: 'quick' }
+  | { kind: 'return'; id: string }
   | { kind: 'metadata'; id: string }
   | { kind: 'item'; id?: string; batch?: Batch }
   | { kind: 'sale'; id?: string; sale?: Sale; copy?: Sale }
@@ -68,8 +70,8 @@ function SaleActions({ sale: s, open, remove, r }: {
     menu.current!.querySelector('summary')?.focus()
   }
   return <div className="actions saleActions">
-    <button className="link" title="Edit sale" aria-label={'Edit sale · ' + target}
-      onClick={() => open({ kind: 'sale', sale: s })}><Pencil />Edit</button>
+    <button className="link" disabled={!!s.returns} title="Edit sale" aria-label={'Edit sale · ' + target}
+      onClick={() => open(s.returns ? {kind:'return',id:s.id} : { kind: 'sale', sale: s })}><Pencil />Edit</button>
     <details ref={menu} onBlur={e => {
       if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false
     }} onKeyDown={e => {
@@ -82,7 +84,8 @@ function SaleActions({ sale: s, open, remove, r }: {
       <summary aria-label={'More actions · ' + target}>More</summary>
       <button className="link" aria-label={'Duplicate sale · ' + target}
         onClick={() => { collapse(); open({ kind: 'sale', copy: repeatSale(s) }) }}><Copy />Duplicate</button>
-      {!s.order && <button className="link negative" aria-label={'Delete sale · ' + target}
+      {!r.legacy && <button className="link" onClick={() => { collapse(); open({kind:'return',id:s.id}) }}>Returns &amp; refunds</button>}
+      {!s.order && !s.returns && <button className="link negative" aria-label={'Delete sale · ' + target}
         onClick={() => { collapse(); remove('sale', s.id) }}><Trash2 />Delete</button>}
     </details>
   </div>
@@ -232,6 +235,7 @@ type Props = {
   open: Open
   remove: Remove
   deliver: Deliver
+  report: ReturnType<typeof import('./reporting').periodReport>
   initial: Scope
   split: number
   setSplit: (v: number) => void
@@ -249,10 +253,11 @@ function OrderStatus({ sale: s, r }: { sale: Report['sales'][number]; r: Report 
   </small>
 }
 
-export function Management({ r, open, remove, deliver, initial, split, setSplit, date }: Props) {
+export function Management({ r, report, open, remove, deliver, initial, split, setSplit, date }: Props) {
   const fmt = (n: number) => money(n, r.currency)
   const [scope, filter] = useState(initial)
   const [salesPane, showSales] = useState(false)
+  const [byMovement, setByMovement] = useState(initial.category !== undefined)
   const [a, setA] = useState(() => ({ ...itemDefaults, onTheWayOnly: !!initial.onTheWay }))
   const [b, setB] = useState(saleDefaults)
   const [drag, resize] = useState<number>()
@@ -297,16 +302,17 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
     if (a.sort === 'Highest profit') rows.sort((x, y) => y.profit - x.profit)
     return rows
   }, [a, scope, r])
+  const incoming = useMemo(() => a.onTheWayOnly ? shipments(items,date,norm(a.q)) : [], [a,items,date])
   const sales = useMemo(() => {
     const q = norm(b.q)
     const rows = r.sales
       .filter(
         (s) =>
           inScope(byId.get(s.itemId)!) &&
-          (!from || s.date >= from) &&
-          (!to || s.date <= to) &&
+          (byMovement || !from || s.date >= from) &&
+          (byMovement || !to || s.date <= to) &&
           (!b.channel || norm(s.channel) === norm(b.channel)) &&
-          (!q || norm([s.name, s.channel, s.notes, s.date, showDate(s.date)].join(' ')).includes(q)),
+          (!q || norm([s.name, s.channel, s.notes, s.date, showDate(s.date)].join(' ')).includes(q) || byId.get(s.itemId)?.batches.some(bt => trackingMatches(bt.trackingNote,q))),
       )
       .reverse()
     if (b.sort === 'Newest date') rows.sort((x, y) => y.date.localeCompare(x.date))
@@ -314,7 +320,12 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
     if (b.sort === 'Highest profit') rows.sort((x, y) => y.profit - x.profit)
     if (b.sort === 'Highest price') rows.sort((x, y) => y.total - x.total)
     return rows
-  }, [b, from, to, scope, r, byId])
+  }, [b, from, to, scope, r, byId, byMovement])
+  const movementRows = useMemo(() => {
+    if (!byMovement) return []
+    const ids = new Set(sales.map(s => s.id))
+    return report.movements.filter(m => ids.has(m.sale))
+  },[byMovement,sales,report])
   const scopedItem = scope.item ? byId.get(scope.item) : undefined
   const itemSummary = useMemo(() => {
     let reserved = 0, batches = 0
@@ -330,19 +341,31 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
       reserved += i.reserved
       batches += i.incomingBatches
     }
+    if (a.onTheWayOnly) {
+      batches = incoming.length
+      onTheWay = incoming.reduce((n,row) => n + row.qty,0)
+    }
     return { spent, bought, left, onTheWay, reserved, batches }
-  }, [items])
+  }, [items,incoming,a.onTheWayOnly])
   const saleSummary = useMemo(() => {
     let total = 0,
       profit = 0,
       qty = 0
+    if (byMovement) {
+      for (const m of movementRows) {
+        total += m.revenue
+        profit += m.profit
+        qty += m.qty
+      }
+      return {total,profit,qty}
+    }
     for (const s of sales) {
       total += s.earned
       profit += s.profit
-      qty += s.fulfilled
+      qty += s.fulfilled - s.returned
     }
     return { total, profit, qty }
-  }, [sales])
+  }, [sales,byMovement,movementRows])
   const categories = useMemo(
     () =>
       Array.from(
@@ -369,17 +392,21 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
     clamp((e.clientX - area.current!.getBoundingClientRect().left - 8) / (width - 16))
   // Popover Reset preserves the search box query.
   const resetItemFilters = () => setA((old) => ({ ...itemDefaults, q: old.q }))
-  const resetSaleFilters = () => setB((old) => ({ ...saleDefaults, q: old.q }))
+  const resetSaleFilters = () => {
+    setByMovement(false)
+    setB(old => ({...saleDefaults,q:old.q}))
+  }
   const clearItemsPane = () => {
     setA(itemDefaults)
     if (scoped) filter({})
   }
   const clearSalesPane = () => {
     setB(saleDefaults)
+    setByMovement(false)
     if (scoped) filter({})
   }
   const aActive = a.category || a.status || a.sort !== itemDefaults.sort
-  const bActive = from || to || b.channel || b.sort !== saleDefaults.sort
+  const bActive = byMovement || from || to || b.channel || b.sort !== saleDefaults.sort
   function receiptSummary(i: Row) {
     if (i.incomingBatches !== 1 || r.legacy) return ''
     const batch = i.batches.find(b => b.deliveryStatus === 'on_the_way')!
@@ -502,7 +529,23 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
               </span>
             </div>
           )}
-          <List
+          {a.onTheWayOnly ? <List key={JSON.stringify([a,scope,'incoming'])} rows={incoming}
+            empty={<div className="emptyList">No matching shipments</div>}
+            render={({item:i,batch:b,state,qty}) => <div className="entry" key={b.id}>
+              <button className="entryMain" onClick={() => open({kind:'item',id:i.id,batch:b})}>
+                <bdi>{i.name}</bdi> · {qty} incoming · {r.waiting.get(b.id) ?? 0} reserved incoming
+                <small className="meta">{state} {b.expectedDate} · Purchased {b.date} · {b.id.slice(0,8)} · {trackingInfo(b.trackingNote ?? '')?.carrier ?? 'Carrier unknown'}</small>
+              </button>
+              {b.trackingNote && <TrackingActions value={b.trackingNote}/>}
+              <div className="actions">
+                {i.incomingBatches > 1 && <button className="link" onClick={() => handleRowDeliver(i)}>Choose shipment ({i.incomingBatches})</button>}
+                {qty > 1 && !r.legacy && <details><summary>Partial receipt</summary>
+                  <form onSubmit={e => { e.preventDefault(); deliver(i.id,b.id,Number(new FormData(e.currentTarget).get('units'))) }}>
+                    <input name="units" type="number" aria-label={'Units received · '+i.name+' · '+b.id} min={1} max={qty-1} defaultValue={1} required/>
+                    <button>Receive</button>
+                  </form></details>}
+                <button className="link" aria-label={'Mark delivered · '+i.name+' · '+b.id} onClick={() => deliver(i.id,b.id)}>Mark delivered</button></div>
+            </div>} /> : <List
             key={JSON.stringify([a, scope])}
             rows={items}
             empty={
@@ -534,7 +577,7 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
                   <small className="meta">
                     <bdi title={i.category}>{categoryLabel(i.groupName)}</bdi>
                     <span>
-                      {i.bought} {i.onTheWay > 0 ? 'delivered' : 'bought'} · {i.sold} sold ·{' '}
+                      {i.bought} {i.onTheWay > 0 ? 'delivered' : 'bought'} · {i.sold} {i.returned ? 'net sold' : 'sold'} ·{' '}
                       <b>{i.left} available</b>
                       {!!i.reserved && ` · ${i.reserved} reserved`}
                       {!!i.unmatched && ' · Needs review'}
@@ -584,7 +627,7 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
                 </div>
               </div>
             )}
-          />
+          />}
         </section>
         <div
           className="split"
@@ -631,7 +674,7 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
           <h3>
             <ReceiptText /> Sales Log{' '}
             <span className="counter">
-              {sales.length === r.sales.length ? sales.length : sales.length + ' / ' + r.sales.length}
+              {byMovement ? movementRows.length : sales.length === r.sales.length ? sales.length : sales.length + ' / ' + r.sales.length}
             </span>
           </h3>
           <div className="tools">
@@ -642,6 +685,10 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
               what="sales, dates or channels"
             />
             <Filter title="Sale filters" active={!!bActive} clear={resetSaleFilters}>
+              <label>Date basis<select value={byMovement ? 'movement' : 'order'} onChange={e => setByMovement(e.target.value === 'movement')}>
+                <option value="order">Order date</option><option value="movement">Fulfillments and returns · {report.period}</option>
+              </select></label>
+              {!byMovement && <>
               <div className="flex gap-2">
                 {['Today', 'Yesterday'].map((relative) => (
                   <button
@@ -671,7 +718,7 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
                   onChange={(e) => setB({ ...b, from, to: e.target.value, relative: '' })}
                 />
               </label>
-              {to && from > to && <small className="negative">End date precedes start date.</small>}
+              {to && from > to && <small className="negative">End date precedes start date.</small>}</>}
               <Options
                 label="Channel"
                 value={b.channel}
@@ -679,7 +726,7 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
                 empty="All channels"
                 choices={channels}
               />
-              <Options
+              {!byMovement && <Options
                 label="Sort sales"
                 value={b.sort}
                 set={(sort) => setB({ ...b, sort })}
@@ -690,9 +737,10 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
                   'Highest profit',
                   'Highest price',
                 ]}
-              />
+              />}
             </Filter>
           </div>
+          {byMovement && <button className="link" onClick={() => setByMovement(false)}>Fulfillments and returns · {report.period} · Show orders</button>}
           {r.sales.length > 0 && (
             <div className="summary" title="Totals for visible sales" aria-label="Visible sales totals">
               <span>
@@ -702,11 +750,16 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
                 Profit <b className="num">{fmt(saleSummary.profit)}</b>
               </span>
               <span>
-                Units <b>{saleSummary.qty}</b>
+                {r.returned ? 'Net units' : 'Units'} <b>{saleSummary.qty}</b>
               </span>
             </div>
           )}
-          <List
+          {byMovement ? <List rows={movementRows} empty={<div className="emptyList">No matching movements</div>}
+            render={m => <div className="entry" key={m.sale+'-'+m.index}>
+              <bdi>{m.name}</bdi> · {m.date} · {m.adjustment ? 'Adjustment' : 'Fulfillment'} · {m.qty} units
+              <small className="meta">Order {m.sale} · {m.orderDate}</small>
+              <div className="fine">Earned {fmt(m.revenue)} · Fees {fmt(m.fees)} · COGS {fmt(m.cogs)} · Write-off {fmt(m.writeOff ?? 0)} · Profit {fmt(m.profit)}</div>
+            </div>}/> : <List
             key={JSON.stringify([b, scope])}
             rows={sales}
             empty={
@@ -727,7 +780,7 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
             }
             render={(s) => (
               <div className="entry" key={s.id}>
-                <button className="entryMain" onClick={() => open({ kind: 'sale', sale: s })}>
+                <button className="entryMain" onClick={() => open(s.returns ? {kind:'return',id:s.id} : { kind: 'sale', sale: s })}>
                   <div className="flex gap-2 items-center">
                     <bdi title={s.name}>{s.name}</bdi>
                     <small className="shrink-0">× {s.qty}</small>
@@ -743,6 +796,7 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
                     <span className="num">{fmt(s.unit)} each</span>
                   </small>
                   <OrderStatus sale={s} r={r} />
+                  {s.returns && <small>{s.returned} returned · {s.returns.length} {s.returns.length === 1 ? 'adjustment' : 'adjustments'} · Write-off {fmt(s.writeOff)}</small>}
                 </button>
                 <div className="entryFoot">
                   <div className="fine">
@@ -760,7 +814,7 @@ export function Management({ r, open, remove, deliver, initial, split, setSplit,
                 </div>
               </div>
             )}
-          />
+          />}
         </section>
       </div>
     </div>
@@ -851,7 +905,7 @@ export function Details({
             <span className="num">{fmt(i.avg)}</span> / Max <span className="num">{fmt(i.max)}</span>
           </>
         ) : (
-          'No sales yet'
+          i.returned ? 'All fulfilled units returned' : 'No sales yet'
         )}
       </p>
       <div className="payoff">

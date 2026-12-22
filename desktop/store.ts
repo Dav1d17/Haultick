@@ -167,6 +167,19 @@ export class Store {
       if (restore) this.checkpoint(path.join(this.folder,
         'pre-restore-' + Date.now() + '-' + randomUUID() + '.json'), bytes)
       if (valid) {
+        if (!restore && valid.data.sales.some(s => s.returns)) {
+          const nextSales = new Map(data.sales.map(s => [s.id,s]))
+          for (const original of valid.data.sales) {
+            if (!original.returns) continue
+            const {returns: history,...sale} = original
+            const next = nextSales.get(sale.id)
+            if (!next) throw Error('Cannot delete a sale with linked returns.')
+            const {returns: adjustments,...updated} = next
+            if (!isDeepStrictEqual(sale,updated) ||
+                !isDeepStrictEqual(history.slice(0,-1), (adjustments ?? []).slice(0,history.length-1)))
+              throw Error('Keep the original sale and earlier adjustments intact.')
+          }
+        }
         if (valid.rawVersion !== data.schemaVersion) this.ensurePreMigrationBackup(bytes, valid.rawVersion)
         // Compare validated records. A preference label from the renderer is never trusted.
         const business = ({ schemaVersion, categories, items, sales }: typeof data) =>

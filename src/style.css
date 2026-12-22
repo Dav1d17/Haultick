@@ -1978,3 +1978,15 @@ input, textarea, select, .search {
   .popover { max-height: 45vh; }
   .app > .toast { bottom: auto; top: 6px; max-width: 92%; width: max-content; }
 }
+
+.periodBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.periodBar select { width: auto; }

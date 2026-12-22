@@ -2,8 +2,10 @@ import { allocate, batchCost, safe } from './cost'
 import type { Batch, Data, Sale } from './model'
 
 type Hold = { batchId: string; qty: number }
-type Movement = { date: string; qty: number; cogs: number; revenue: number; fees: number }
+export type Movement = { writeOff?: number; adjustment?: string; date: string; qty: number; cogs: number; revenue: number; fees: number }
 export type Entry = {
+  returned: number
+  writeOff: number
   movements: Movement[]
   fulfilled: number
   earned: number
@@ -34,6 +36,7 @@ export function nextSequence(d: Data) {
     for (const p of b.partial ?? []) max = Math.max(max, p.sequence ?? 0)
   }
   for (const s of d.sales) {
+    for (const a of s.returns ?? []) max = Math.max(max, a.sequence)
     max = Math.max(max, s.sequence ?? 0, s.order?.cancel?.sequence ?? 0)
     for (const p of s.order?.shipments ?? []) max = Math.max(max, p.sequence ?? 0)
   }
@@ -104,7 +107,7 @@ export function ledger(d: Data, plan?: Plan) {
       (a.expectedDate ?? '9999').localeCompare(b.expectedDate ?? '9999') ||
       a.date.localeCompare(b.date) || a.id.localeCompare(b.id, 'en'))
     for (const s of byItem.get(item.id) ?? []) {
-      const row: Entry = { movements: [], fulfilled: 0, earned: 0, earnedFees: 0, cost: 0,
+      const row: Entry = { returned: 0, writeOff: 0, movements: [], fulfilled: 0, earned: 0, earnedFees: 0, cost: 0,
         ready: 0, reserved: 0, advance: 0, due: 0, collected: 0, paidFees: 0, refund: 0, cancelled: 0 }
       entries.set(s.id, row)
       const fulfill = (date: string, qty: number) => {
@@ -120,7 +123,7 @@ export function ledger(d: Data, plan?: Plan) {
         const fees = allocate(s.fees, row.fulfilled, s.qty) - row.earnedFees
         row.earned += revenue
         row.earnedFees += fees
-        row.cost += cogs
+        row.cost = safe(row.cost + cogs)
         row.movements.push({ date, qty, revenue, fees, cogs })
       }
       add(s.date, s.sequence, 1, s.id, () => {
@@ -155,6 +158,39 @@ export function ledger(d: Data, plan?: Plan) {
         if (row.reserved > s.qty) throw Error('Too many units reserved.')
         fulfill(s.date, s.qty - row.reserved)
       })
+      let priorDate = s.date, priorSequence = 0
+      for (const a of s.returns ?? []) {
+        const paid = s.order ? s.order.paidDate : s.date
+        if (!paid || a.date < paid || a.date < priorDate || a.sequence <= priorSequence)
+          throw Error('Record payment first and keep adjustments in date order.')
+        priorDate = a.date
+        priorSequence = a.sequence
+        add(a.date, a.sequence, 4, a.id, () => {
+          if (row.reserved || row.fulfilled === 0)
+            throw Error('Fulfill or cancel outstanding reservations before recording a return.')
+          if (a.offset !== row.returned || a.qty > row.fulfilled - row.returned ||
+              (a.qty === 0) !== (a.disposition === 'refund') ||
+              !(a.qty || a.refund || a.credit) || a.refund > row.earned || a.credit > row.earnedFees)
+            throw Error('Check remaining units, refundable amount and fee credit.')
+          const cost = returnedCost(row.movements, a.offset, a.qty)
+          const damage = a.disposition === 'damaged' ? cost : 0
+          if (a.disposition === 'sellable') {
+            stock.physical = safe(stock.physical + a.qty)
+            stock.value = safe(stock.value + cost)
+            pool = stock.value
+            units = stock.physical
+            used = 0
+          }
+          row.returned += a.qty
+          row.writeOff = safe(row.writeOff + damage)
+          row.cost -= cost
+          row.earned -= a.refund
+          row.earnedFees -= a.credit
+          row.refund += a.refund
+          row.movements.push({ date:a.date, qty:-a.qty, revenue:-a.refund, fees:-a.credit,
+            cogs:-cost, writeOff:damage, adjustment:a.id })
+        })
+      }
       const order = s.order
       if (!order) continue
       if (order.paidDate && order.paidDate < s.date) throw Error('Payment must follow the order.')
@@ -203,15 +239,31 @@ export function ledger(d: Data, plan?: Plan) {
     if (!row) throw Error('Sale has no matching item.')
     const paid = !s.order || !!s.order.paidDate
     if (row.fulfilled + row.reserved + row.cancelled !== s.qty) throw Error('Invalid order balance.')
-    const amount = row.cancelled ? row.earned : s.total
+    const amount = row.cancelled || s.returns ? row.earned : s.total
     row.due = paid ? 0 : amount
     row.collected = paid ? amount : 0
-    row.paidFees = paid ? (row.cancelled ? row.earnedFees : s.fees) : 0
+    row.paidFees = paid ? (row.cancelled || s.returns ? row.earnedFees : s.fees) : 0
     row.advance = paid ? amount - row.earned : 0
     if (row.cancelled && s.order?.paidDate && !s.order.settledAfterCancel)
       row.refund = s.total - amount
   }
   return { entries, balances, waiting }
+}
+
+// Offset counts fulfilled units in replay order. Never allocate against today's pool.
+export function returnedCost(lines: Movement[], offset: number, qty: number) {
+  let value = 0
+  for (const line of lines) {
+    if (!qty) break
+    if (line.adjustment) continue
+    if (offset >= line.qty) { offset -= line.qty; continue }
+    const take = Math.min(qty, line.qty - offset)
+    value = safe(value + (allocate(line.cogs, offset + take, line.qty) - allocate(line.cogs, offset, line.qty)))
+    qty -= take
+    offset = 0
+  }
+  if (qty) throw Error('Too many returned units.')
+  return value
 }
 
 export function planSale(data: Data, draft: Sale) {
@@ -229,7 +281,7 @@ export function planSale(data: Data, draft: Sale) {
 }
 
 export function conversion(data: Data): Data {
-  if (data.schemaVersion === 4) return data
+  if (data.schemaVersion >= 4) return data
   const next: Data = { ...data, schemaVersion: 4, sales: data.sales.map(s => ({ ...s })) }
   ledger(next, { migrate: true })
   return next

@@ -56,10 +56,10 @@ function Categories({ r, jump }: { r: Report; jump: (s: Scope) => void }) {
   const t = focus !== undefined ? r.groups.get(focus) : undefined
   const { groups, neg, width } = useMemo(() => {
     const sorted = [...r.groups]
-      .filter(([, g]) => g.spent > 0 || g.revenue > 0 || g.profit !== 0)
+      .filter(([, g]) => g.spent > 0 || g.revenue !== 0 || g.returned > 0 || g.profit !== 0)
       .sort((a, b) => b[1].revenue - a[1].revenue || b[1].spent - a[1].spent)
-    const max = Math.max(1, ...sorted.flatMap(([, g]) => [g.spent, g.revenue, Math.abs(g.profit)]))
-    const negative = Math.abs(Math.min(0, ...sorted.map(([, g]) => g.profit)))
+    const max = Math.max(1, ...sorted.flatMap(([, g]) => [g.spent, Math.abs(g.revenue), Math.abs(g.profit)]))
+    const negative = Math.abs(Math.min(0, ...sorted.flatMap(([, g]) => [g.profit,g.revenue])))
     return { groups: sorted, neg: negative, width: 100 / (max + negative) }
   }, [r.groups])
   if (!groups.length) return <Empty />
@@ -125,9 +125,9 @@ function Monthly({ r, year, currentYear, currentMonth }: { r: Report; year: stri
     () => labels.map((_, j) => r.months.get(year + '-' + String(j + 1).padStart(2, '0'))),
     [r.months, year],
   )
-  if (!months.some((t) => t?.sold)) return <Empty monthly />
+  if (!months.some((t) => t?.sold || t?.revenue || t?.fees || t?.returned)) return <Empty monthly />
 
-  const lastDataMonth = months.reduce((last, t, idx) => (t?.sold ? idx : last), 0)
+  const lastDataMonth = months.reduce((last, t, idx) => (t?.sold || t?.revenue || t?.fees || t?.returned ? idx : last), 0)
   const endMonth = year === currentYear ? Math.max(currentMonth, lastDataMonth) : 11
   const series = [months.map((t) => t?.revenue || 0), months.map((t) => t?.profit || 0)]
   const activeSlice = series.flatMap((s) => s.slice(0, endMonth + 1))
@@ -190,7 +190,7 @@ function Monthly({ r, year, currentYear, currentMonth }: { r: Report; year: stri
         })}
       </svg>
       {labels.map((m, j) => {
-        const hasActivity = (months[j]?.sold ?? 0) > 0
+        const hasActivity = !!(months[j]?.sold || months[j]?.returned || months[j]?.revenue || months[j]?.fees)
         const showDots = j <= endMonth && (hasActivity || hover === j)
         return (
           <div
@@ -252,13 +252,15 @@ export function Badge({ item }: { item: Row; compact?: boolean }) {
 }
 
 export function Dashboard({
-  r,
+  r, full, period,
   add,
   manage,
   ask, sample, restore, choice, set,
   select,
 }: {
-  r: Report
+  r: ReturnType<typeof import('./reporting').periodReport>
+  full: Report
+  period: string
   add: () => void
   manage: (s: Scope) => void
   ask: Ask
@@ -276,7 +278,7 @@ export function Dashboard({
     () => [...new Set([current, ...[...r.months.keys()].map((k) => k.slice(0, 4))])].sort().reverse(),
     [current, r.months],
   )
-  const soldYears = useMemo(() => new Set([...r.months].filter(([, m]) => m.sold).map(([k]) => k.slice(0, 4))), [r.months])
+  const soldYears = useMemo(() => new Set([...r.months].filter(([, m]) => m.sold || m.revenue || m.fees || m.returned).map(([k]) => k.slice(0, 4))), [r.months])
   const year = years.includes(choice)
     ? choice
     : soldYears.has(current)
@@ -286,11 +288,11 @@ export function Dashboard({
     () => soldYears.has(year),
     [soldYears, year],
   )
-  const remaining = useMemo(() => estimate(r), [r])
+  const remaining = useMemo(() => estimate(full), [full])
   const top = useMemo(
     () =>
       r.items
-        .filter((i) => i.sold)
+        .filter((i) => i.sold || i.returned || i.revenue || i.fees)
         .sort((a, b) => b.profit - a.profit)
         .slice(0, 5),
     [r.items],
@@ -300,6 +302,7 @@ export function Dashboard({
       ? n.toLocaleString('en', { notation: 'compact', maximumFractionDigits: 1 })
       : n.toLocaleString('en')
   const breakdown = (title: string) => {
+    const r = full
     const repaid = r.sales.reduce((sum, sale) => sum + BigInt(sale.refund), 0n)
     const gross = BigInt(r.collected) + repaid
     const display = (amount: bigint) => amount <= BigInt(Number.MAX_SAFE_INTEGER)
@@ -313,7 +316,7 @@ export function Dashboard({
           <tr><th>Repaid</th><td className="num">{display(repaid)}</td></tr>
           {([
           ['Earned revenue', r.revenue], ['Recognized fees', r.fees], ['Cost of goods sold', r.cogs],
-          ['Profit so far', r.profit], ['Collected after repayments', r.collected],
+          ['Write-offs', r.writeOff], ['Profit so far', r.profit], ['Collected after repayments', r.collected],
           ['Paid fees after credits', r.paidFees], ['Purchases including extras', r.spent],
           ['Net cash', r.net], ['Stock on hand including holds', r.stock],
           ['Incoming cost', r.inTransitValue], ['Advances in cash', r.advance], ['Still due', r.due],
@@ -324,7 +327,7 @@ export function Dashboard({
             : <p>Profit less stock and incoming costs gives net cash.</p>}
         {!r.sales.some(s => s.review) && !r.advance && !r.due && r.fees === r.paidFees &&
           <p className="num">{fmt(r.profit)} − {fmt(r.stock)} − {fmt(r.inTransitValue)} = {fmt(r.net)}</p>}
-        <p className="num">{fmt(r.revenue)} − {fmt(r.fees)} − {fmt(r.cogs)} = {fmt(r.profit)} profit</p>
+        <p className="num">{fmt(r.revenue)} − {fmt(r.fees)} − {fmt(r.cogs)} − {fmt(r.writeOff)} = {fmt(r.profit)} profit</p>
         <p className="num">{fmt(r.collected)} − {fmt(r.paidFees)} − {fmt(r.spent)} = {fmt(r.net)} cash</p>
       </>,
     })
@@ -340,7 +343,7 @@ export function Dashboard({
   })
   const cards = [
     [
-      'Total Spent',
+      period === 'All time' ? 'Total Spent' : 'Period spend',
       fmt(r.spent),
       ShoppingBag,
       'slate',
@@ -350,13 +353,16 @@ export function Dashboard({
     ],
     [r.legacy ? 'Total Sold For' : 'Earned Revenue', fmt(r.revenue), Coins, 'purple', 'Revenue earned on fulfilled units before fees', '', undefined],
     [
-      'Profit So Far',
+      period === 'All time' ? 'Profit So Far' : 'Period profit',
       fmt(r.profit),
       TrendingUp,
       'green',
       'Revenue less fees and cost of goods sold',
       'See breakdown →',
-      () => breakdown('Profit so far'),
+      () => period === 'All time' ? breakdown('Profit so far') : ask({
+        title:period + ' · Profit', informational:true, accept:'Done',
+        content:<p>{fmt(r.revenue)} earned − {fmt(r.fees)} fees − {fmt(r.cogs)} cost − {fmt(r.writeOff)} written off = {fmt(r.profit)}</p>
+      }),
     ],
     [
       'Net Cash',
@@ -380,7 +386,7 @@ export function Dashboard({
       r.inTransitValue > 0 ? () => manage({ onTheWay: true }) : undefined,
     ],
     [
-      'Sold | Available',
+      r.returned ? 'Net sold | Available' : 'Sold | Available',
       counts(r.sold),
       PackageCheck,
       'blue',
@@ -505,7 +511,7 @@ export function Dashboard({
           <div className="chartHead">
             <h3>Monthly Performance</h3>
             <button className="link ml-auto" onClick={monthlyTable}>Table</button>
-            <select aria-label="Chart year" value={year} onChange={(e) => set(e.target.value)}>
+            <span className="hint">Full year</span><select aria-label="Chart year" value={year} onChange={(e) => set(e.target.value)}>
               {years.map((y) => (
                 <option key={y}>{y}</option>
               ))}
@@ -542,7 +548,7 @@ export function Dashboard({
               <b dir="auto" className="truncate">
                 {i.name}
               </b>
-              <small>{i.sold} sold</small>
+              <small>{i.sold} {i.returned ? 'net sold' : 'sold'}</small>
               <strong className={'num ' + signed(i.profit)}>{fmt(i.profit)}</strong>
             </button>
           ))}

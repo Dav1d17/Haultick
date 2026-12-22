@@ -2,6 +2,12 @@
 
 All notable changes to Haultick are documented in this file.
 
+## [1.0.5] - 2026-12-22
+
+- Compare profit, fees and refunds by day, month or year while keeping balances current.
+- Find individual incoming shipments and separate variants by label or SKU.
+- Review refunds, fee credits and damaged returns against the original sale before saving.
+
 ## [1.0.4] - 2026-12-20
 
 - Try a sample shop without saving, then explore stock alerts and see how profit and cash differ.

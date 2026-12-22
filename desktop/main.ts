@@ -307,7 +307,9 @@ function create() {
     reviewed = fingerprint(preview.data)
     return { ...preview, name: path.basename(file) }
   })
-  ipcMain.handle('download', async (e, input: unknown, rawFormat: unknown) => {
+  ipcMain.handle('download', async (e, input: unknown, rawFormat: unknown, period?:unknown) => {
+    if (period !== undefined && period !== 'All time' && period !== 'Today' && period !== 'This month' && period !== 'This year')
+      throw Error('Invalid reporting period.')
     check(e)
     const format = validateFormat(rawFormat)
     const data = validate(input)
@@ -322,7 +324,7 @@ function create() {
     if (!relative.startsWith('..' + path.sep) && !path.isAbsolute(relative))
       throw Error('Export outside the app data directory.')
     if (format === 'json') writeBackup(target, data)
-    else atomic(target, format === 'xlsx' ? await xlsx(data) : csv(data))
+    else atomic(target, format === 'xlsx' ? await xlsx(data,period) : csv(data,period))
     return true
   })
   w.loadURL(url)

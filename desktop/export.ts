@@ -1,3 +1,5 @@
+import { periodReport, type Period } from '../src/reporting'
+import { today } from '../src/model'
 import Excel from 'exceljs'
 import {
   batchCost,
@@ -38,7 +40,7 @@ function tables(r: Report): Table[] {
           'Category',
           'Delivered',
           'On the Way',
-          'Sold',
+          'Net sold',
           'Available',
           `Cost (${code})`,
           'Avg cost',
@@ -52,7 +54,7 @@ function tables(r: Report): Table[] {
           'COGS',
           'Profit',
           'Status',
-          'Alert qty', 'On hand', 'Reserved', 'Ready', 'Advances', 'Due', 'Cost policy', 'Pending cost units',
+          'Alert qty', 'On hand', 'Reserved', 'Ready', 'Advances', 'Due', 'Cost policy', 'Pending cost units', 'Item ID', 'Variant', 'SKU', 'Returned', 'Write-off',
         ],
         ...r.items.map((i) => [
           i.name,
@@ -74,9 +76,10 @@ function tables(r: Report): Table[] {
           i.profit,
           i.status,
           i.low, i.physical, i.reserved, i.ready, i.advance, i.due, basis(r, !!i.unmatched), i.unmatched,
+          i.id,i.variant ?? '',i.sku ?? '',i.returned,i.writeOff,
         ]),
       ],
-      money: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 22, 23],
+      money: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 22, 23, 30],
     },
     {
       name: 'Purchases',
@@ -145,22 +148,48 @@ function tables(r: Report): Table[] {
       money: [3, 4, 5, 6, 13, 14, 15, 16, 17, 21],
       percent: 7,
     },
-    ...(r.sales.some(s => s.order) ? [{
+    ...(r.sales.some(s => s.order || s.returns) ? [{
       name: 'Fulfillments',
       rows: [
-        ['Order ID', 'Date', 'Units', 'Revenue', 'Fees', 'COGS', 'Profit'],
+        ['Order ID', 'Date', 'Units', 'Revenue', 'Fees', 'COGS', 'Profit', 'Write-off', 'Adjustment ID'],
         ...r.sales.flatMap(s => s.movements.map(m => [s.id, m.date, m.qty, m.revenue,
-          m.fees, m.cogs, m.revenue - m.fees - m.cogs])),
+          m.fees, m.cogs, m.revenue - m.fees - m.cogs - (m.writeOff ?? 0), m.writeOff ?? 0, m.adjustment ?? ''])),
       ],
-      money: [3, 4, 5, 6],
+      money: [3, 4, 5, 6, 7],
     }] : []),
   ]
 }
 
-export async function xlsx(d: Data) {
+function reportTables(r:Report, period?:Period): Table[] {
+  const extra: Table[] = []
+  if (r.sales.some(s => s.returns)) extra.push({
+    name:'Adjustments', money:[6,7,10,11], rows:[
+      ['Order ID','Adjustment ID','Item','Date','Disposition','Units','Refund','Fee credit','Reason','Unit offset','Cost reversed','Write-off'],
+      ...r.sales.flatMap(s => {
+        const lines = new Map(s.movements.map(m => [m.adjustment,m]))
+        return (s.returns ?? []).map(a => {
+          const m = lines.get(a.id)!
+          return [s.id,a.id,s.name,a.date,a.disposition,a.qty,a.refund,a.credit,a.reason,a.offset,-m.cogs,m.writeOff ?? 0]
+        })
+      }),
+    ],
+  })
+  if (period) {
+    const p = periodReport(r,period,today())
+    extra.push({name:'Period',money:[5,6,7,8,9,10],rows:[
+      ['Fulfillments and returns · '+r.currency,'Order ID','Item','Date','Net units','Revenue','Fees','COGS','Write-off','Profit','Current net cash','Adjustment ID'],
+      [period+' '+p.prefix+' · All items · Other tables cover all time','','','',p.sold,p.revenue,p.fees,p.cogs,p.writeOff,p.profit,p.net,''],
+      ...p.movements.map(m => ['Movement',m.sale,m.name,m.date,m.qty,m.revenue,m.fees,m.cogs,m.writeOff ?? 0,m.profit,'',m.adjustment ?? '']),
+    ]})
+  }
+  return extra
+}
+
+export async function xlsx(d: Data, period?:Period) {
   const book = new Excel.Workbook()
   const moneyFmt = excelMoneyFormat(d.currency)
-  for (const t of tables(calculate(d))) {
+  const r = calculate(d)
+  for (const t of [...tables(r),...reportTables(r,period)]) {
     const sheet = book.addWorksheet(t.name, { views: [{ state: 'frozen', ySplit: 1 }] })
     t.rows.forEach((row, index) =>
       sheet.addRow(
@@ -192,7 +221,7 @@ export async function xlsx(d: Data) {
   return Buffer.from(await book.xlsx.writeBuffer())
 }
 
-export function csv(d: Data) {
+export function csv(d: Data, period?:Period) {
   const r = calculate(d)
   const code = r.currency
   const rows: Cell[][] = [
@@ -276,13 +305,26 @@ export function csv(d: Data) {
       s.cancelled, decimal(s.refund), s.id, i.physical, i.unmatched,
     ])
   }
+  if (r.items.some(i => i.sku || i.variant)) {
+    rows.push(['Identity','Base item','Variant','SKU','Item ID'])
+    for (const i of r.items) rows.push(['Identity',i.baseName,i.variant ?? '',i.sku ?? '',i.id])
+  }
+  for (const table of reportTables(r,period)) {
+    for (const row of table.rows) {
+      rows.push([table.name, ...row.map((value,k) => {
+        if (typeof value === 'number' && table.money.includes(k)) return decimal(value)
+        if (typeof value === 'string' && /^\s*[=+@-]/.test(value)) return "'" + value
+        return value
+      })])
+    }
+  }
   return (
     '\uFEFF' +
     rows
       .map((row) =>
         row
           .map((v, k) => {
-            const guard = [1, 2, 13, 14, 20, 33].includes(k) && /^\s*[=+@-]/.test(String(v)) ? "'" : ''
+            const guard = (row[0] === 'Identity' || [1, 2, 13, 14, 20, 33].includes(k)) && /^\s*[=+@-]/.test(String(v)) ? "'" : ''
             return '"' + guard + String(v).replaceAll('"', '""') + '"'
           })
           .join(','),

@@ -112,7 +112,7 @@ export function ItemForm({
     maxLength: 17,
   } as const
   const item = r.items.find((i) => i.id === itemId)
-  const [name, setName] = useState(item?.name ?? '')
+  const [name, setName] = useState(item?.baseName ?? '')
   const [qty, setQty] = useState(String(batch?.qty ?? 1))
   const [cost, setCost] = useState(batch ? decimal(batch.cost) : '')
   const [extra, setExtra] = useState(batch ? decimal(batch.extra) : '')
@@ -123,15 +123,19 @@ export function ItemForm({
   const [deliveredDateInput, setDeliveredDateInput] = useState(batch?.deliveredDate ?? '')
   const [trackingNote, setTrackingNote] = useState(batch?.trackingNote ?? '')
   const [error, setError] = useState('')
-  const match = r.items.find((i) => norm(i.name) === norm(name))
+  const [variant, setVariant] = useState(item?.variant ?? '')
+  const [sku, setSku] = useState(item?.sku ?? '')
+  const [creating, create] = useState(false)
+  const matches = r.items.filter(i => norm(i.baseName) === norm(name))
+  const match = matches[0]
   const [restockId, choose] = useState('')
   const [category, setCategory] = useState(item?.category ?? '')
   const [low, setLow] = useState(String(item?.low ?? data.low))
   const [suggest, setSuggest] = useState(false)
   const nameField = useRef<HTMLInputElement>(null)
-  const existing = item || (match?.id === restockId ? match : undefined)
+  const existing = item || matches.find(i => i.id === restockId)
   const restock = !!existing && !batch && !metadata
-  const conflict = !item && match && !restock
+  const conflict = !item && match && !restock && !creating
   const canSuggest = !!category.trim() && !data.categories.some(c => categoryKey(c) === categoryKey(category))
   const categories = suggest && canSuggest && !restock ? [...data.categories, categoryName(category)] : data.categories
   const unit = amount(cost),
@@ -160,10 +164,22 @@ export function ItemForm({
     if (itemId && (!item || (batch && !item.batches.some(b => b.id === batch.id))))
       return setError('This purchase changed. Reopen the item.')
     if (conflict) return setError('Choose restock or use another name.')
-    if (metadata && match && match.id !== itemId) return setError('This name is already in use.')
-    const values = { name: name.trim(), category: categoryName(category), low: Number(low) }
+    if (!restock && !batch) {
+      const duplicate = matches.find(i => i.id !== itemId && norm(i.variant ?? '') === norm(variant)
+        && (variant.trim() || (!sku.trim() && !i.sku)))
+      const collision = r.items.find(i => i.id !== itemId && sku.trim() && norm(i.sku ?? '') === norm(sku))
+      const conflictItem = duplicate ?? collision
+      if (conflictItem) return setError('Already used by ' + conflictItem.name +
+        '. Edit or restock that item, or correct the label and SKU.')
+    }
+    const values = { name: name.trim(), category: categoryName(category), low: Number(low),
+      ...(variant.trim() ? {variant:variant.trim()} : {}), ...(sku.trim() ? {sku:sku.trim()} : {}) }
     if (metadata) {
-      const items = data.items.map(i => i.id === itemId ? { ...i, ...values } : i)
+      const items = data.items.map(i => {
+        if (i.id !== itemId) return i
+        const {variant:oldLabel,sku:oldSku,...base} = i
+        return {...base,...values}
+      })
       void commit({ ...data, items, categories }, 'Item updated')
       return
     }
@@ -180,8 +196,8 @@ export function ItemForm({
     const b: Batch = {
       id: batch?.id || id(),
       ...(batch?.partial ? { partial: batch.partial } : {}),
-      ...(!r.legacy ? { sequence: !batch || batch.deliveryStatus !== deliveryStatus
-        ? nextSequence(data) : batch.sequence } : {}),
+      ...(!r.legacy && (!batch || batch.deliveryStatus !== deliveryStatus)
+        ? { sequence:nextSequence(data) } : batch?.sequence ? {sequence:batch.sequence} : {}),
       qty: +qty,
       cost: unit!,
       extra: shipping!,
@@ -229,14 +245,16 @@ export function ItemForm({
             maxLength={120}
             required
             placeholder="What did you buy?"
-            onChange={e => { setName(e.target.value); choose(''); setError('') }}
+            onChange={e => { setName(e.target.value); choose(''); create(false); setError('') }}
           />
         </label>
         {!item && match && <div className="full reviewBlock">
           <bdi>{match.name}</bdi> already exists · {match.left} available · {fmt(match.unit)} average cost
           <p>{restock ? 'Only purchase details will be added. Your draft category and alert are saved until you leave this form.' : 'Keep this purchase and choose how to continue.'}</p>
           <div className="flex flex-wrap gap-2">
-            {!restock && <button type="button" onClick={() => choose(match.id)}>Restock existing item</button>}
+            {!restock && matches.map(i => <button type="button" key={i.id} onClick={() => { choose(i.id); create(false) }}>
+              Restock existing item{matches.length > 1 && <bdi> · {i.name}</bdi>}</button>)}
+            {!r.legacy && !creating && <button type="button" onClick={() => { create(true); choose('') }}>Create variant</button>}
             <button type="button" onClick={() => {
               choose('')
               nameField.current?.focus()
@@ -244,6 +262,13 @@ export function ItemForm({
             }}>Use a different name</button>
           </div>
         </div>}
+        {!r.legacy && !restock && !batch && (!conflict || metadata) && <>
+          <label>Variant label{creating ? ' or SKU' : ' (optional)'}
+            <input dir="auto" value={variant} required={creating && !sku.trim()} maxLength={120} placeholder="Size, color or condition" onChange={e => setVariant(e.target.value)} />
+          </label>
+          <label>SKU (optional)<input dir="auto" value={sku} maxLength={120} onChange={e => setSku(e.target.value)} /></label>
+        </>}
+        {batch && item && <p className="full hint"><bdi>{item.name}</bdi> · Purchase {batch.id}</p>}
         {restock && (
           <p className="full hint">
             Adding a batch to <bdi>{existing.name}</bdi> · {existing.left} available
@@ -443,7 +468,8 @@ function ItemPicker({
           value={q}
           onChange={(e) => {
             search(e.target.value)
-            pick(items.find((i) => norm(i.name) === norm(e.target.value))?.id || '')
+            const exact = items.filter(i => norm(i.name) === norm(e.target.value))
+            pick(exact.length === 1 ? exact[0].id : '')
             expand(true)
             highlight(0)
           }}

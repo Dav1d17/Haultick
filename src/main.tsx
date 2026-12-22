@@ -21,8 +21,10 @@ import { blank, demo, categoryLabel, money, batchCost, calculate, markBatchDeliv
 import { conversion } from './ledger'
 import { trackingMatches } from './tracking'
 import { changes, count, Review, Impact, backupError, type Question, type Ask } from './Review'
+import { periodReport, periods, type Period } from './reporting'
 import { Dashboard } from './Dashboard'
 import { Management, Details, type Panel, type Remove, type Scope } from './Management'
+import { ReturnForm } from './ReturnForm'
 import { OrderForm } from './OrderForm'
 import { ItemForm, SaleForm } from './Forms'
 import { InventorySession, replacesInventory, type Commit, type State } from './session'
@@ -190,6 +192,9 @@ function App() {
     [system, updateSystem] = useState(media.matches)
   const dark = d.theme === 'system' ? system : d.theme === 'dark'
   const r = useMemo(() => calculate(d), [d])
+  const fmt = (n: number) => money(n, d.currency)
+  const [period, setPeriod] = useState<Period>('All time')
+  const report = useMemo(() => periodReport(r,period,date), [r,period,date])
   const [question, setQuestion] = useState<Question>()
   const pending = useRef<((yes: boolean) => void) | null>(null)
   const ask: Ask = prompt => new Promise(resolve => {
@@ -203,7 +208,7 @@ function App() {
     setQuestion(undefined)
     resolve?.(yes)
   }
-  const recording = panel?.kind === 'metadata' || panel?.kind === 'item' || panel?.kind === 'sale'
+  const recording = panel?.kind === 'return' || panel?.kind === 'metadata' || panel?.kind === 'item' || panel?.kind === 'sale'
   const initial = useRef('')
   const writing = useRef(0)
   const origin = useRef<HTMLElement | null>(null)
@@ -290,6 +295,13 @@ function App() {
       day(today())
       updateSystem(media.matches)
     }
+    let midnight: ReturnType<typeof setTimeout>
+    const schedule = () => {
+      const next = new Date()
+      next.setHours(24,0,0,0)
+      midnight = setTimeout(() => { sync(); schedule() }, Math.max(1,next.getTime()-Date.now()))
+    }
+    schedule()
     const clock = setInterval(sync, 10000)
     window.addEventListener('focus', sync)
     media.addEventListener('change', sync)
@@ -324,6 +336,7 @@ function App() {
         .finally(() => start(true))
     }
     return () => {
+      clearTimeout(midnight)
       clearInterval(clock)
       window.removeEventListener('focus', sync)
       media.removeEventListener('change', sync)
@@ -349,7 +362,18 @@ function App() {
       notify('Local data is protected. Check the recovery message.', true)
       return false
     }
-    if ((mode === 'edit' || mode === 'stay') && (d.sales.length || panel?.kind === 'item' && panel.batch)) {
+    if (mode === 'edit' && d.schemaVersion === 4 &&
+        (next.sales.some(s => s.returns) || next.items.some(i => i.sku || i.variant))) {
+      next = {...next,schemaVersion:5}
+      let proposed
+      try { proposed = calculate(next) }
+      catch (e) { notify((e as Error).message,true); return false }
+      if (!await ask({title:'Use format 5?', accept:'Upgrade and continue',content:<>
+        <p>Format 4 → 5 adds variants, SKUs and returns. Older apps cannot open this inventory. Moving-average costing stays the same.</p>
+        <p>Haultick verifies a checkpoint of the original file before saving. Restore it to roll back and lose subsequent changes.</p>
+        <Impact before={r} after={proposed} /></>})) return false
+    }
+    if (panel?.kind !== 'return' && (mode === 'edit' || mode === 'stay') && (d.sales.length || panel?.kind === 'item' && panel.batch)) {
       try {
         const proposed = calculate(next)
         if (r.legacy && proposed.items.some(i => i.unmatched >
@@ -538,6 +562,7 @@ function App() {
     if (kind === 'sale') {
       const s = r.sales.find(s => s.id === id)
       if (!s) return
+      if (s.returns) return notify('Keep the original sale. Correct its latest return first.',true)
       if (s.order) return notify('Keep this order’s payment and fulfillment history. Manage the order to cancel outstanding units.', true)
       await commit({ ...d, sales: d.sales.filter(s => s.id !== id) },
         'Deleted ' + s.name + ' sale · ' + fmt(s.total) + ' · ' + s.date, mode)
@@ -546,7 +571,7 @@ function App() {
     const item = r.items.find(i => kind === 'item' ? i.id === id : i.batches.some(b => b.id === id))
     if (!item) return
     const linked = r.sales.filter(s => s.itemId === item.id &&
-      (kind === 'item' || s.order?.holds.some(h => h.batchId === id)))
+      (kind === 'item' || s.returns || s.order?.holds.some(h => h.batchId === id)))
     if (linked.length) {
       await ask({ title: 'Keep linked records', accept: 'Got it', cancel: 'Close', content: <>
         <p>Deleting this {kind} would remove purchase history used by {count(linked.length, 'sale')}. Correct the purchase or review the linked sales first.</p>
@@ -566,6 +591,7 @@ function App() {
   }
 
   const title =
+    panel?.kind === 'return' ? 'Returns & refunds' :
     panel?.kind === 'metadata' ? 'Edit item' :
     panel?.kind === 'item'
       ? panel.batch
@@ -580,7 +606,7 @@ function App() {
             ? 'Duplicate sale'
             : 'Record sale'
         : panel?.kind === 'detail'
-          ? (d.items.find((i) => i.id === panel.id)?.name ?? 'Item')
+          ? (r.items.find((i) => i.id === panel.id)?.name ?? 'Item')
           : panel?.kind === 'settings'
             ? 'Settings'
             : 'Quick actions'
@@ -707,7 +733,7 @@ function App() {
                   <p>
                     {page
                       ? 'Manage purchases, restocks, and individual sales.'
-                      : empty ? 'Start with a purchase or explore a sample shop.' : 'All time · Inventory and profit at a glance.'}
+                      : empty ? 'Start with a purchase or explore a sample shop.' : period + ' · Earnings by fulfillment and return date. Cash, stock and holds are current.'}
                   </p>
                 </div>
                 {!(empty && !page) && (
@@ -731,13 +757,27 @@ function App() {
                   remove={remove}
                   deliver={deliver}
                   date={date}
-                  initial={scope}
+                  report={report} initial={scope}
                   split={d.split}
                   setSplit={(v) => commit({ ...d, split: v }, 'Layout saved', 'layout')}
                 />
               ) : (
+                <>
+                {!empty && <div className="periodBar">
+                  <select aria-label="Reporting period" value={period} onChange={e => setPeriod(e.target.value as Period)}>
+                    {periods.map(p => <option key={p}>{p}</option>)}
+                  </select>
+                  <span>{report.prefix && report.prefix + ' · '}{report.ordered} ordered · {report.sold + report.returned} fulfilled · {report.returned} returned · {report.sold} net · Fees {fmt(report.fees)}</span>
+                  <button className="link" onClick={() => ask({title:period + ' · Fulfillments and returns',accept:'Done',informational:true,
+                    content:<><p>{report.prefix} · Revenue {fmt(report.revenue)} · Fees {fmt(report.fees)} · COGS {fmt(report.cogs)} · Write-offs {fmt(report.writeOff)} · Profit {fmt(report.profit)}</p>
+                    {report.movements.map((m,k) => <div className="reviewBlock" key={k}>
+                      <bdi>{m.name}</bdi> · {m.date} · {m.adjustment ? 'Adjustment' : 'Fulfillment'} · {m.qty} units
+                      <p>Order {m.sale} · {m.orderDate}</p>
+                      <p>Revenue {fmt(m.revenue)} · Fees {fmt(m.fees)} · Cost {fmt(m.cogs)} · Write-off {fmt(m.writeOff ?? 0)} · Profit {fmt(m.profit)}</p>
+                    </div>)}</>})}>View movements</button>
+                </div>}
                 <Dashboard
-                  r={r}
+                  r={report} full={r} period={period}
                   add={add}
                   choice={chartYear} set={setChartYear}
                   ask={ask}
@@ -745,14 +785,14 @@ function App() {
                   restore={sample ? undefined : () => open({ kind: 'settings', restore: true })}
                   manage={(s) => go(1, s)}
                   select={(id) => open({ kind: 'detail', id })}
-                />
+                /></>
               )}
             </>
           )}
         </div>
       </main>
       {detailId && (
-        <Modal title={d.items.find(i => i.id === detailId)?.name ?? 'Item'} drawer
+        <Modal title={r.items.find(i => i.id === detailId)?.name ?? 'Item'} drawer
           close={() => void dismiss()} recording={false}>
           <Details r={r} id={detailId}
             open={child => { setParent(detailId); open(child) }}
@@ -768,6 +808,7 @@ function App() {
           close={() => void dismiss()}
           recording={recording}
         >
+          {panel.kind === 'return' && <ReturnForm {...props} saleId={panel.id} ask={ask} />}
           {panel.kind === 'metadata' && <ItemForm {...props} itemId={panel.id} metadata />}
           {panel.kind === 'item' && <ItemForm {...props} itemId={panel.id} batch={panel.batch} />}
           {panel.kind === 'sale' && (
@@ -778,7 +819,7 @@ function App() {
             <Settings
               ask={ask}
               sample={sample}
-              startRestore={!!panel.restore}
+              period={period} startRestore={!!panel.restore}
               data={d}
               saved={saved}
               snapshots={snapshots}

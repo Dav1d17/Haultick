@@ -215,7 +215,7 @@ function RecoveryHistory({ inspect }: { inspect: (replace: boolean, id: string) 
 }
 
 export function Settings({
-  sample, startRestore,
+  sample, startRestore, period,
   ask,
   data: d,
   commit,
@@ -229,6 +229,7 @@ export function Settings({
   notify,
 }: {
   sample: boolean
+  period: import('./reporting').Period
   startRestore: boolean
   ask: Ask
   data: Data
@@ -306,6 +307,7 @@ export function Settings({
           <p>File modified {new Date(preview.modified).toLocaleString()}</p>
           <BackupSummary data={preview.data} label="Selected" />
           <BackupSummary data={d} label="Current" />
+          {preview.data.schemaVersion === 5 && d.schemaVersion < 5 && <p>Restoring format 5 means older versions cannot open this inventory.</p>}
           {replace ? <p>This replaces all records and settings, including layout and backup reminders.
             Undo will be cleared. We’ll save a local checkpoint first if a profile exists.</p>
             : <p>Read-only check passed. Your inventory and backup reminder are unchanged.</p>}
@@ -323,7 +325,7 @@ export function Settings({
 
   const download = async (f: Format) => {
     try {
-      if (await api!.download(d, f)) {
+      if (await api!.download(d, f, f === 'json' ? undefined : period)) {
         if (f === 'json') {
           if (!await commit(
             { ...d, lastBackupAt: Date.now(), entriesSinceBackup: 0 },
@@ -542,6 +544,7 @@ export function Settings({
           </div>
         )}
         <div className="grid grid-cols-2 gap-2">
+          <p className="col-span-2 hint">Excel and CSV include {period} movements and all-time records. JSON always includes the full inventory.</p>
           <button onClick={() => download('json')}>
             <Download />
             Export JSON

@@ -35,12 +35,13 @@ export function BackupSummary({ data, label }: { data: Data; label: string }) {
   const dates = [
     ...data.items.flatMap(i => i.batches.flatMap(b =>
       [b.date, b.deliveredDate, ...(b.partial ?? []).map(p => p.date)])),
-    ...data.sales.flatMap(s => [s.date, s.order?.paidDate, s.order?.cancel?.date,
+    ...data.sales.flatMap(s => [s.date, ...(s.returns ?? []).map(a => a.date), s.order?.paidDate, s.order?.cancel?.date,
       ...(s.order?.shipments ?? []).map(p => p.date)]),
   ].filter(Boolean).sort()
   return <section className="reviewBlock">
     <b>{label} · {count(data.items.length, 'item')} · {count(data.sales.length, 'sale')}</b>
     <p>{dates.length ? dates[0] + ' – ' + dates.at(-1) : 'No transactions'}</p>
+    <p>Format {data.schemaVersion} · {count(data.sales.reduce((n,s) => n + (s.returns?.length ?? 0),0),'adjustment')}</p>
     <p>{data.currency} · {data.theme} theme · Low stock at {data.low} · {count(data.categories.length, 'category', 'categories')}
       {' · '}Launch checks {!data.autoCheckUpdates ? 'off' : 'on'}
       {' · '}{data.schemaVersion === 3 ? 'Legacy average' : 'Moving average'}</p>
@@ -51,7 +52,7 @@ export function changes(before: Report, after: Report) {
   const next = new Map(after.sales.map(s => [s.id, s]))
   const affected = before.sales.filter(s => {
     const row = next.get(s.id)
-    return !row || row.itemId !== s.itemId || row.date !== s.date ||
+    return !row || row.writeOff !== s.writeOff || row.returned !== s.returned || (!!row.returns && (row.earned !== s.earned || row.earnedFees !== s.earnedFees)) || row.itemId !== s.itemId || row.date !== s.date ||
       row.total !== s.total || row.fees !== s.fees || row.qty !== s.qty ||
       s.movements.some((m, index) => {
         const n = row.movements[index]
@@ -73,7 +74,8 @@ export function Impact({ before, after }: { before: Report; after: Report }) {
   const rows = [
     ['Spend', fmt(before.spent), fmt(after.spent)],
     ['Purchased', before.totalBought, after.totalBought],
-    ['Fulfilled', before.sold, after.sold],
+    ['Net units', before.sold, after.sold],
+    ['Write-offs', fmt(before.writeOff), fmt(after.writeOff)],
     ['Available', before.left, after.left],
     ['Stock', fmt(before.stock), fmt(after.stock)],
     ['In transit', fmt(before.inTransitValue), fmt(after.inTransitValue)],

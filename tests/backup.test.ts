@@ -27,7 +27,7 @@ test('Exact UTF-8 boundary, invalid data, invalid encoding and newer version', t
     fs.writeFileSync(file, invalid)
     assert.throws(() => readBackup(file), /Invalid backup/)
   }
-  fs.writeFileSync(file, JSON.stringify({ ...d, schemaVersion: 5 }))
+  fs.writeFileSync(file, JSON.stringify({ ...d, schemaVersion: 6 }))
   assert.throws(() => readBackup(file), UnsupportedVersion)
 })
 

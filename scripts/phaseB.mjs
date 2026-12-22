@@ -258,7 +258,7 @@ try {
   await launch()
   const prior = fs.readFileSync(file)
   await page.locator('.gear').click()
-  await page.getByText('Recovery history').click()
+  await page.getByText('Recovery history', {exact:true}).click()
   await button('Preview').waitFor()
   await button('Preview').scrollIntoViewIfNeeded()
   await shot('history')

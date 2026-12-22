@@ -49,8 +49,8 @@ In **Management**, search for an item or tracking note on the left while you che
 
 Haultick stores money as whole numbers in hundredths of a currency unit. It uses cumulative `BigInt` rounding to allocate costs across sales, so selling the last unit accounts for any rounding remainder.
 
-- **Total spent** = stock value left + in-transit value + cost of goods sold (COGS)
-- **Profit so far** = sales revenue − selling fees − COGS
+- **Total spent** = stock value left + in-transit value + net cost of goods sold (COGS) + write-offs
+- **Profit so far** = earned revenue after refunds − fees after credits − net COGS − write-offs
 - **Net cash** = payments collected after repayments − fees paid after credits − total spent
 
 A paid shipment reduces net cash immediately. Starting with v1.0.3, new inventories use moving-average costs. Existing inventories keep their lifetime average until you confirm the change.
@@ -68,6 +68,18 @@ A two-unit order for $50 with one $10 unit delivered and one $30 unit incoming e
 - **Copy** and both searches support formatted tracking IDs. Closing a changed form offers **Keep editing**. Use **Ctrl+Z** for the last saved change.
 
 </details>
+
+### Reseller tools
+
+Choose **Today**, **This month**, **This year** or **All time** on Dashboard. Spending follows purchases. Earnings, fees and profit follow fulfillments and adjustments in the local calendar. **View movements** shows which lines counted. In Management, **Sale filters → Date basis** switches between order dates and dashboard movements. The year selector controls only the annual chart. Cash, stock and holds remain current. Excel and CSV include all records plus the selected dashboard period across all items. Management searches do not limit exports.
+
+Use **On the Way** to review individual batches, earliest expected first. Undated shipments appear last. Select the row to edit that purchase, or receive all or part of it. Tracking detection happens locally.
+
+To keep a different size or color separate, enter the same product name and choose **Create variant**. Give it a label or a unique SKU. Choose **Restock existing item** to add to the same stock and cost pool. SKU comparison ignores surrounding spaces and letter case. Leading zeros are preserved.
+
+From a paid sale, select **More → Returns & refunds**. Finish or cancel open reservations first. Enter the amount actually repaid and any fee credit. The repayment and return share a date. The earliest fulfilled units come back first at their original assigned cost. A damaged return writes off that cost. A refund alone leaves stock unchanged. Review the effect and confirm. Haultick never transfers funds. Use **Correct latest adjustment** to replace that entry or Undo immediately after saving.
+
+The first variant, SKU or return requires confirmation to move from format 4 to 5. Earlier versions cannot read format 5. The original file is checkpointed and verified before replacement. Legacy costing has a separate review. See the [reseller tools guide](docs/phase-c-review.md) for rollback and limitations.
 
 ### Everyday work
 
