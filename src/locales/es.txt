@@ -1,0 +1,757 @@
+Revisar
+Panel
+Gestión
+Configuración
+Cerrar panel
+Acciones rápidas
+Buscar artículo, categoría, número de seguimiento o acción
+Nada que deshacer. Guarda un cambio primero
+No hay artículos ni acciones que coincidan
+Acciones y artículos
+Resumen
+Todo el período
+venta
+Descartar cambios
+Seguir editando
+Se perderán los datos sin guardar. Solo puedes deshacer después de guardar
+Esta fila ya no figura en la lista filtrada. Revisa la búsqueda o quita los filtros
+Almacenamiento de escritorio no disponible. Reinicia Haultick
+Versión de datos incompatible
+Se detectó una versión de datos más reciente. Actualiza Haultick antes de guardar
+No se pudieron leer los datos locales. Revisa la carpeta de datos y reinicia
+Los datos locales están protegidos. Consulta el aviso de recuperación
+Usar formato
+Actualizar y continuar
+Formato
+añade
+iconos de artículos y precios de compra con tres decimales
+variantes, SKU y devoluciones
+Las versiones anteriores no pueden abrir este inventario. El método de cálculo de costos se mantiene
+Si existe un archivo de inventario, Haultick verifica un punto de restauración antes de guardar. Al restaurarlo se descartan los cambios posteriores
+Quedarían unidades sin compra asociada. Revisa las existencias y las fechas de compra
+Revisar corrección
+Aplicar corrección
+El inventario cambió. Revisa de nuevo la copia antes de restaurarla
+La vista previa caducó. Revisa de nuevo la copia de seguridad
+Archiva los puntos de restauración antiguos con nombre de la carpeta snapshots antes de volver a intentarlo
+Los datos del disco cambiaron. Vuelve a abrir Haultick
+Aún se está guardando. Vuelve a intentarlo
+La demo requiere un inventario vacío
+Copia no válida o ilegible. No se hicieron cambios
+Revisa nombres, fechas, cantidades e importes
+No se pudo guardar. Revisa el espacio libre y los permisos
+Usa la aplicación de escritorio para guardar un punto de restauración verificado
+Revisar media móvil
+Aplicar media móvil
+Los costos siguen las fechas de recepción y entrega. Se conservan los ID, importes, fechas, notas y ajustes
+En el mismo día, primero las recepciones y luego las ventas por ID
+Confirmar la fecha de compra como fecha de recepción de
+unidad
+Requiere revisión
+vendidas antes de su recepción quedarán reservadas. Confirma que estos pedidos se pagaron por completo y siguen pendientes de entrega
+Primero se guardará un punto de restauración local verificado. Las versiones anteriores no admiten este formato. Usa Deshacer o restaura el punto para volver atrás
+Media móvil activada
+Cambio deshecho
+Lote marcado como entregado
+Tema claro
+Tema oscuro
+Exportación guardada
+Copia verificada y guardada
+Copia verificada. No se pudo restablecer el recordatorio
+No se pudieron buscar actualizaciones
+No se pudo descargar la actualización
+Espera a que se termine de guardar
+No se pudo reiniciar para instalar la actualización
+Primero añade un artículo al inventario
+Conserva la venta original. Corrige primero su última devolución
+Conserva el historial de pagos y entregas. Gestiona el pedido para cancelar las unidades pendientes
+Eliminado
+Conservar registros vinculados
+Entendido
+Cerrar
+Eliminar este registro de tipo
+eliminaría el historial de compras usado por
+Corrige la compra o revisa las ventas vinculadas primero
+reservadas
+Eliminar artículo
+Eliminar compra
+Eliminar
+Quitar
+del inventario y los gastos de
+Devoluciones y reembolsos
+Editar artículo
+Editar compra
+Reponer artículo
+Añadir artículo
+Gestionar pedido
+Editar venta
+Duplicar venta
+Registrar venta
+artículo
+Copia pendiente
+Deshacer último cambio
+Exportar copia JSON
+Cambiar tema
+Claro
+Oscuro
+Deshacer
+Descartar
+Cerrar notificación
+Navegación principal
+Salir de la demo
+Cambiar a modo claro
+Cambiar a modo oscuro
+Tema seleccionado
+Minimizar
+Maximizar / Restaurar
+Inventario de ejemplo · Los cambios se pierden al salir de la demo o cerrar Haultick
+Abrir configuración
+No se puede abrir la carpeta de datos
+Abrir carpeta de datos
+Media histórica anterior
+Requiere revisión · Costo pendiente
+Empieza con una compra o explora una tienda de ejemplo
+Ingresos por fecha de entrega y devolución. Caja, existencias y reservas actuales
+Diseño guardado
+Período del informe
+pedidas
+entregadas
+devueltas
+netas · Comisiones
+Entregas y devoluciones
+Listo
+CMV
+Bajas
+Entrega
+Baja
+Ver movimientos
+Gasto
+Ingresos
+Beneficio
+Hogar
+Sin ventas este año
+Aún no hay datos por categoría
+Registra una venta para ver las tendencias mensuales
+Añade un artículo para comparar categorías
+Revisar cant.
+Agotado
+Stock bajo
+El beneficio depende de las entregas. La caja depende de los pagos y las compras, incluidas las mercancías en camino
+Cobros brutos
+Reembolsado
+Comisiones reconocidas
+Costo de la mercancía vendida
+Cobrado tras reembolsos
+Comisiones pagadas tras abonos
+Compras con extras
+Existencias físicas con reservas
+Costo en tránsito
+Anticipos en caja
+Pendiente de cobro
+Los costos pendientes pueden cambiar estas cifras. Revisa primero las ventas marcadas
+Los anticipos entran en caja antes de la entrega. Los saldos pendientes entran al cobrarse. Las comisiones pagadas y reconocidas pueden diferir
+El beneficio menos el costo del stock disponible y en tránsito da la caja neta
+Gasto del período
+Compras con envío, extras y lotes en camino
+Ingresos reconocidos
+Ingresos por unidades entregadas antes de comisiones
+Beneficio acumulado
+Beneficio del período
+Ingresos menos comisiones y costo de la mercancía vendida
+Ver desglose
+Comisiones
+Costo
+de baja
+Caja neta
+Cobros tras reembolsos menos comisiones de venta pagadas y gasto total
+Margen de beneficio
+Beneficio dividido entre ventas brutas
+Valor restante
+Stock recibido a costo ponderado
+En camino
+Inventario recibido restante a costo ponderado
+Ver
+Venta neta | Disponible
+Vendido | Disponible
+Unidades vendidas y stock recibido restante
+Unidades vendidas y restantes de todos los artículos
+Artículos con stock bajo, agotados o vendidos en exceso
+alerta
+Empieza a controlar tu inventario
+Añade tu primer artículo para controlar compras, pedidos en camino, ventas y beneficios en un solo lugar
+Añade tu primer artículo
+Restaurar copia
+Probar inventario de ejemplo
+Explora sin guardar. Elige Salir de la demo para volver aquí
+en almacén
+reservadas aquí
+en camino reservadas
+anticipos
+Resumen por categoría
+Evolución mensual
+Tabla
+Año completo
+Año del gráfico
+Ventas restantes estimadas
+Según los promedios unitarios históricos de
+unidades recibidas, antes de comisiones
+No quedan existencias con precio
+unidades sin historial de ventas excluidas
+Artículos con mayor beneficio total
+Aquí verás la clasificación tras tu primera venta
+ventas netas
+Requiere atención
+Ver todo
+Sin alertas de stock
+restantes
+producto
+Vistas de gestión
+Todos los productos
+En camino
+Con retraso
+Todos los pedidos
+Listos para enviar
+Esperando stock
+Por cobrar
+Con ajustes
+Ventas
+Editar
+Más acciones
+Más
+Duplicar
+Eliminar venta
+Buscar
+Filtrado
+Filtrar
+Restablecer
+Mostrar más
+Añadidos recientemente
+en espera
+Ayer
+En stock
+Valor del stock
+Nombre
+Menor stock
+Mayor beneficio
+Mayor saldo
+Más recientes
+Más antiguos
+Mayor precio
+Al recibir
+más disponibles
+retenidas
+Filtros de inventario
+Filtros de pedidos
+Panel de gestión
+Artículos y costos
+Registro de ventas
+Quitar filtro del panel
+Artículo eliminado
+Alertas de stock
+productos
+Quitar filtro
+Inventario
+artículos o seguimiento
+Filtrar por categoría
+Todas las categorías
+Filtrar artículos con lotes en camino
+Filtros de artículos
+Estado
+Todos los estados
+Ordenar artículos
+Totales de los artículos visibles
+Totales del inventario visible
+Ningún envío coincide
+Quitar filtros
+Transportista desconocido
+Elegir envío
+Recepción parcial
+Unidades recibidas
+Recibir
+Marcar como entregado
+Ningún artículo coincide
+Aún no hay inventario
+Recibidas
+Compradas
+en camino en
+Marcar lote en camino como entregado
+Elegir cuáles de los
+envíos llegaron
+Reponer
+Vender
+Ajustar tamaño de paneles
+Arrastra para ajustar · Doble clic para restablecer
+ventas, fechas o canales
+Filtros de ventas
+Fecha de referencia
+Pedido
+Fecha del pedido
+Hoy
+La fecha final es anterior a la inicial
+Canal
+Todos los canales
+Ordenar ventas
+Mostrar todos los pedidos
+Mostrar pedidos
+Totales de ventas visibles
+Totales de ventas visibles
+Ingresos
+Margen
+Unidades netas
+unidades
+No hay movimientos coincidentes
+No hay ventas coincidentes
+Aún no hay ventas
+Añade un artículo al inventario para activar Registrar venta
+cada uno
+Ajuste
+ajustes
+Nota de seguimiento copiada
+No se pudo copiar la nota de seguimiento
+Avisar con
+Media móvil al entregar
+costo pendiente
+vendidas
+disponibles
+Costo total
+Costo medio unitario
+Precio por unidad · Mín.
+Media
+Máx.
+Todas las unidades entregadas se devolvieron
+Costos cubiertos
+de excedente
+Costos aún sin recuperar
+unidades más para cubrir costos
+de media tras comisiones
+Supera el stock restante
+Cobros netos
+Lotes de compra
+unidades recibidas
+Costo medio
+unidades en camino
+costo medio est.
+asignado a ventas
+extra
+Total
+Previsto
+recibidas
+lote
+en camino · Al recibir
+Recibir parte
+Copiar nota de seguimiento
+Marcar lote como entregado
+Eliminar lote
+Ocultar
+Mostrar
+lotes completados
+Historial de ventas
+por
+En línea
+Efectivo
+Tarjeta
+Mercado en línea
+Cancelar
+Notas
+Introduce un nombre de artículo
+Esta compra cambió. Vuelve a abrir el artículo
+Elige reponer o usa otro nombre
+Ya lo usa
+Edita o repón ese artículo, o corrige la etiqueta y el SKU
+Artículo actualizado
+Revisa la cantidad y los importes
+Compra actualizada
+Stock en camino añadido
+Artículo en camino añadido
+Stock añadido
+Artículo añadido
+Nombre del artículo
+Qué compraste
+ya existe
+costo medio
+Solo se añadirán los datos de compra. La categoría y la alerta del borrador se conservan hasta cerrar el formulario
+Conserva esta compra y elige cómo continuar
+Reponer artículo existente
+Crear variante
+Usar otro nombre
+Etiqueta de variante
+o SKU
+Opcional
+Talla, color o estado
+SKU (opcional
+compra
+Añadir un lote a
+a
+Cant. comprada
+Costo unitario
+Envío / Extra
+Fecha de compra
+Estado de entrega
+Fecha prevista
+Fecha de entrega
+Seguimiento / Nota
+Transportista, número de seguimiento o nota
+categorías
+Elige o escribe una opción
+Umbral de stock bajo
+Guardar como sugerencia
+Las compras y ventas anteriores de este producto pasarán a la nueva categoría en los informes. Los importes no cambian
+Costo unitario final
+Nueva media
+Incluido en el gasto total · No cuenta como stock restante hasta la entrega
+Guardar cambios
+Añadir stock
+Artículo vendido
+Buscar en inventario
+Importe demasiado alto
+Revisa primero el precio y la cantidad
+Elige un artículo del inventario
+Revisa la cantidad, los importes y el pago
+Venta actualizada
+Venta duplicada
+Venta registrada
+Elige
+sobre el encabezado de la página antes de registrar nuevas ventas. Puedes seguir corrigiendo los registros existentes
+Precios anteriores
+Cant. vendida
+Precio de venta
+Modo de precio
+por unidad
+precio
+Precio unitario redondeado. Se conserva el total exacto de
+hasta que cambies el precio o la cantidad
+Comisiones de venta
+Fecha de venta
+solicitadas
+para entregar ahora
+reservadas · Lote
+Pago
+Elige el estado del pago
+Pagado por completo
+Sin pagar
+por cobrar
+anticipo
+Comisiones al cobrar
+ahora
+Usar
+Compradas
+Corregir cantidad
+Pago / Canal
+Efectivo, tarjeta, eBay, PayPal
+Punto de equilibrio
+Corregir cantidad o fecha
+y reservar
+Registrar preventa
+Elige una imagen PNG, JPEG o WebP de hasta 8 MB
+Prueba con una imagen más pequeña
+Icono del artículo
+Cambiar icono
+Elegir o subir
+Imagen del artículo
+No se pudo leer esta imagen
+Cargando
+Subir imagen
+Quitar icono
+PNG, JPEG o WebP de hasta 8 MB. Se guarda una miniatura cuadrada en el inventario
+Revisa el precio y las comisiones
+Pedido actualizado
+pagado
+Reserva original
+del lote
+canceladas
+Acción del pedido
+Elegir una acción
+Entregar unidades recibidas
+Registrar pago completo
+Cancelar la reserva restante
+Corregir datos del pedido
+Total original
+Comisiones originales
+Fecha efectiva
+Unidades a entregar
+Registrar
+cobrados y
+en comisiones
+Liberar
+Confirma que reembolsaste
+y recuperaste
+Solo queda por pagar el importe de lo entregado
+El ajuste se registra localmente
+Confirmar cancelación
+apto para venta
+dañado
+motivo
+Corregir último ajuste
+Registrar ajuste
+Confirmar ajuste
+Sustituye a
+reembolso
+Abono de comisiones
+Se registra un reembolso en esa fecha. Haultick no envía dinero
+Ajuste corregido
+Ajuste registrado
+Completa o cancela las reservas y registra el pago primero. Solo se pueden devolver unidades pagadas y entregadas
+Iniciar otro ajuste
+admiten devolución
+reembolsable
+comisiones recuperables
+Primero las primeras unidades entregadas. Introduce el reembolso y el abono reales. Deja el abono en cero si se retuvieron las comisiones
+Fecha de devolución y reembolso
+Destino
+Reponer unidades aptas
+Dar de baja por daños
+Solo reembolso
+Importe del reembolso
+Motivo (opcional
+Revisar ajuste
+Copiado
+No se pudo copiar. Selecciona el texto para copiarlo manualmente
+No se pudo abrir el navegador. Copia el número para hacer el seguimiento manualmente
+Transportista
+Automático
+Copiar
+Abrir
+en el navegador con
+Seguir paquete
+Para el seguimiento, introduce solo el número. Usa Notas para otros detalles
+Sin transacciones
+tema · Stock bajo con
+Categoría
+Buscar actualizaciones al iniciar
+desactivado
+activado
+Media anterior
+Media móvil
+Gasto
+Stock
+En tránsito
+venta existente
+afectadas
+Mes
+con cambios de beneficio o costo
+Indicador
+Actual
+Propuesto
+Quitar venta
+Revisa el espacio libre y los permisos. Elige una carpeta fuera de la carpeta de datos de la aplicación
+Notas de la versión
+Novedades de la v
+Notas completas
+No hay resumen de esta actualización
+Moneda de visualización (solo símbolo, sin conversión
+Buscar moneda (USD, EUR, ILS, JPY
+Ninguna moneda coincide
+Actualización disponible
+Descargando actualización
+Historial de recuperación
+Copias locales en este dispositivo. La vista previa es de solo lectura. Elige Restaurar y revisa ambos inventarios antes de reemplazar
+No se puede leer el historial de recuperación. Revisa la carpeta de datos
+Leyendo copias locales
+Aún no hay copias locales
+No disponible · Ilegible, demasiado grande o incompatible
+Vista previa
+Restaurar
+Configuración actualizada
+Revisar cambio de categoría
+Aplicar cambio
+Mover
+De
+A
+Las ventas y compras anteriores aparecerán junto con
+otro producto
+en esta categoría. Los importes no cambian. Puedes deshacer este cambio
+Introduce un nombre de categoría único
+Categoría renombrada
+Categoría añadida
+Revisar restauración
+Copia verificada
+Reemplazar inventario
+Archivo modificado
+Seleccionado
+Restaurar el formato
+impide abrir este inventario con versiones anteriores
+Se reemplazarán todos los registros y ajustes, incluidos el diseño y los recordatorios de copias. Se borrará el historial de Deshacer. Si existe un perfil, primero guardaremos un punto de restauración local
+Verificación de solo lectura correcta. El inventario y el recordatorio de copia no cambiaron
+Copia restaurada
+Datos de diagnóstico copiados (sin datos privados
+No se pudieron copiar los datos de diagnóstico
+No se pudo abrir el enlace externo
+Solo demo. Los cambios se pierden al salir. Las copias de seguridad y el borrado están desactivados
+Preferencias
+Apariencia
+Sistema
+Moneda de visualización cambiada a
+Alerta de stock bajo predeterminada
+Para artículos nuevos
+Usa un entero de 0 a 99.999.999
+Sugerencias de categorías
+Elige un nombre para cambiarlo. Quitar una sugerencia no altera los productos ni los informes
+Haz clic para renombrar la categoría
+Renombrar
+Quitar sugerencia
+Sugerencia eliminada · Productos sin cambios
+Renombrar categoría
+Nueva categoría
+Guardar
+Añadir
+Reasignar productos
+Categoría de origen
+Elegir categoría
+Nueva categoría (vacío para quitarla
+Productos reasignados
+Revisar reasignación
+Copias y exportación
+Han pasado
+días desde la última copia JSON manual
+entradas nuevas desde la última copia JSON manual
+Considera exportar una copia
+Excel y CSV incluyen
+movimientos y todo el historial. JSON siempre incluye el inventario completo
+Exportar JSON
+Restaurar JSON
+Verificar copia
+La restauración reemplaza registros y ajustes y borra el historial de Deshacer. Exporta antes una copia
+Último guardado
+Aún sin cambios
+de 20 copias locales (rotación automática
+Última exportación JSON manual verificada
+Ninguna registrada
+Guarda una copia en otro dispositivo
+Acerca de y actualizaciones
+Portátil
+100 % local, sin nube ni rastreo
+Versión portátil · Consulta GitHub Releases para ver nuevas versiones
+Versiones
+Listo para buscar actualizaciones
+Descargar v
+Reiniciar e instalar
+Comprobando
+Buscar actualizaciones
+Descarga de actualización
+Búsqueda automática de actualizaciones activada
+Búsqueda automática de actualizaciones desactivada
+Buscar actualizaciones al iniciar (solo lectura en GitHub
+Copiar diagnóstico
+Historial de cambios
+Informar de un error
+Zona de riesgo
+Borrar todos los datos
+Todos los datos borrados
+Eliminar todos los artículos, ventas, ajustes y copias locales
+Escribe WIPE para confirmar
+Borrar datos definitivamente
+Introduce un importe con hasta tres decimales
+Compara fechas de recepción y cantidades con la compra
+Marca la última recepción como entregada
+El stock en camino no puede tener fecha de recepción final
+Solo
+disponibles. Revisa las compras y fechas de recepción
+sin compra asociada. Corrige la cantidad o registra la compra que falta
+La reserva supera la compra en camino asociada. Revisa el lote y las fechas
+Demasiadas unidades reservadas
+Registra el pago primero y mantén los ajustes en orden cronológico
+Entrega o cancela las reservas pendientes antes de registrar una devolución
+Revisa las unidades restantes, el importe reembolsable y el abono de comisiones
+El pago debe ser posterior al pedido
+Revisa las fechas de entrega
+Solo se pueden entregar unidades reservadas ya recibidas
+Revisa la fecha de pago tras la cancelación
+La cancelación es anterior a la entrega
+La cancelación no puede ser anterior a un pago registrado
+No hay reservas que cancelar
+La venta no tiene un artículo asociado
+Saldo de pedido no válido
+Demasiadas unidades devueltas
+El importe o la cantidad supera el límite admitido
+Versión de datos incompatible. Actualiza Haultick antes de modificar este perfil
+Electrónica
+Ropa
+Accesorios
+Coleccionables
+Usa un importe positivo o cero con hasta tres decimales
+Sin categoría
+personalizada
+Cobrado
+El inventario no cuadra
+Los iconos y las compras con tres decimales requieren el formato 6
+Las variantes, los SKU y las devoluciones requieren el formato 5
+SKU ya utilizado por
+Repón el artículo o corrige el SKU
+Nombres o ID duplicados
+Este registro requiere el esquema 4
+Revisa la cantidad en camino
+Revisa el cálculo de costos antes de la recepción parcial
+entradas
+artículos
+lotes
+Moneda de visualización
+Disponible en la aplicación de escritorio
+Las actualizaciones automáticas están disponibles en la aplicación de escritorio instalada
+Inventario protegido
+Falló la verificación del punto de restauración
+Límite de puntos de restauración alcanzado. Archiva los más antiguos primero
+Se recuperó la última copia válida. Revisa los últimos cambios
+Datos locales ilegibles. Restaura una copia válida en Configuración
+El inventario local cambió. Vuelve a abrir Haultick antes de guardar
+No se puede eliminar una venta con devoluciones vinculadas
+Conserva intactos la venta original y los ajustes anteriores
+Inventario guardado. No se pudieron eliminar algunas copias antiguas. Revisa la carpeta de datos
+No se puede conectar con GitHub. Revisa tu conexión a internet y vuelve a intentarlo
+Se alcanzó el límite de solicitudes de GitHub. Vuelve a intentarlo en unos minutos
+No hay un canal de actualizaciones publicado. Consulta GitHub Releases manualmente
+Falló la verificación. Descarga el instalador más reciente desde GitHub Releases
+No se pueden buscar actualizaciones ahora. Inténtalo más tarde
+Versión portátil · Descarga las actualizaciones manualmente desde GitHub Releases
+Las actualizaciones integradas están disponibles en la versión instalada de Windows
+Buscando actualizaciones
+Actualización v
+Al día
+Lista para instalar
+Copia rotativa
+Antes de restaurar
+Antes de migrar
+La copia ocupa
+bytes. El límite es de
+bytes (25 MiB). Conserva el original. Compacta una copia sin conexión o cierra la aplicación y copia su carpeta de datos
+Elige un archivo JSON
+La copia cambió durante la lectura. Vuelve a elegirla
+Copia no válida. Revisa el JSON y los registros de inventario. No se hicieron cambios
+Falló la verificación de la copia. No se hicieron cambios
+No se pudo cargar el historial de recuperación
+El inventario cambió tras preparar este guardado
+No se pudo abrir la carpeta de datos
+Este mes
+Este año
+Exporta fuera de la carpeta de datos de la aplicación
+Idioma
+otros productos
+compras
+meses
+ventas existentes
+alertas
+No se pudo guardar el idioma
+fecha
+Ingresos totales
+Mensual
+Gasto total
+Total vendido
+Inicio
+Listo
+Registros
+Antes
+Después
+Error
+Ayuda
+en espera de entrega
+Ver detalles
+Ajustes guardados
+Elige una copia de Haultick para revisarla
+Vender de
+Vender de este lote
+No hay suficientes unidades de este lote en la fecha de venta
+Elige un lote recibido o usa el coste automático para preventas
+selección de lotes, iconos y precios de compra con tres decimales
+Las ventas automáticas usan primero las unidades más antiguas disponibles. Elegir un lote separa su coste de la media móvil
+Elige el lote vendido para ver el coste y el beneficio reales
+Selecciona uno de los 20 idiomas en Ajustes
+En Gestión, cambia entre Resumen, Ventas e Inventario

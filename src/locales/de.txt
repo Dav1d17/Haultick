@@ -1,0 +1,757 @@
+Prüfen
+Dashboard
+Verwaltung
+Einstellungen
+Bereich schließen
+Schnellaktionen
+Artikel, Kategorie, Sendungsnummer oder Aktion suchen
+Nichts zum Rückgängigmachen. Speichern Sie zuerst eine Änderung
+Keine passenden Artikel oder Aktionen
+Aktionen und Artikel
+Übersicht
+Gesamtzeitraum
+Verkauf
+Änderungen verwerfen
+Weiter bearbeiten
+Ungespeicherte Eingaben gehen verloren. Rückgängig funktioniert erst nach dem Speichern
+Die Zeile ist nicht mehr in der gefilterten Liste. Prüfen Sie die Suche oder löschen Sie die Filter
+Lokaler Speicher nicht verfügbar. Starten Sie Haultick neu
+Nicht unterstützte Datenversion
+Neuere Datenversion erkannt. Aktualisieren Sie Haultick vor dem Speichern
+Lokale Daten nicht lesbar. Prüfen Sie den Datenordner und starten Sie die App neu
+Lokale Daten sind geschützt. Beachten Sie den Wiederherstellungshinweis
+Format verwenden
+Aktualisieren und weiter
+Format
+ergänzt
+Artikelsymbole und Einkaufspreise mit drei Nachkommastellen
+Varianten, Artikelnummern und Retouren
+Ältere Apps können diesen Bestand nicht öffnen. Die Kostenmethode bleibt unverändert
+Falls eine Bestandsdatei vorliegt, prüft Haultick vor dem Speichern einen Wiederherstellungspunkt. Die Wiederherstellung verwirft spätere Änderungen
+Es kämen nicht zugeordnete Einheiten hinzu. Prüfen Sie zuerst Bestand und Einkaufsdaten
+Korrektur prüfen
+Korrektur anwenden
+Der Bestand hat sich geändert. Prüfen Sie die Sicherung vor der Wiederherstellung erneut
+Vorschau abgelaufen. Prüfen Sie die Sicherung erneut
+Archivieren Sie ältere benannte Wiederherstellungspunkte im Ordner snapshots und versuchen Sie es erneut
+Daten auf dem Laufwerk geändert. Öffnen Sie Haultick erneut
+Speichervorgang läuft. Bitte erneut versuchen
+Der Beispielbestand erfordert ein leeres Lager
+Sicherung ungültig oder nicht lesbar. Nichts geändert
+Prüfen Sie Namen, Daten, Mengen und Beträge
+Speichern fehlgeschlagen. Prüfen Sie Speicherplatz und Berechtigungen
+Speichern Sie einen geprüften Wiederherstellungspunkt in der Desktop-App
+Gleitenden Durchschnitt prüfen
+Gleitenden Durchschnitt anwenden
+Kosten richten sich nach Wareneingang und Auslieferung. IDs, eingegebene Beträge, Daten, Notizen und Einstellungen bleiben gleich
+Am selben Tag zuerst Wareneingänge, dann Verkäufe nach ID
+Einkaufsdatum als Eingangsdatum bestätigen für
+Einheit
+Prüfung nötig
+vor Eingang verkauft und daher reserviert. Bestätigen Sie, dass diese Aufträge vollständig bezahlt und noch nicht ausgeliefert sind
+Zuerst wird ein geprüfter lokaler Wiederherstellungspunkt gespeichert. Ältere Apps können dieses Format nicht öffnen. Zum Zurücksetzen nutzen Sie „Rückgängig“ oder den Wiederherstellungspunkt
+Gleitender Durchschnitt aktiv
+Änderung rückgängig gemacht
+Charge als geliefert markiert
+Helles Design
+Dunkles Design
+Export gespeichert
+Sicherung geprüft und gespeichert
+Sicherung geprüft. Erinnerung konnte nicht zurückgesetzt werden
+Updatesuche fehlgeschlagen
+Update-Download fehlgeschlagen
+Warten Sie, bis der Speichervorgang abgeschlossen ist
+Neustart zur Installation fehlgeschlagen
+Fügen Sie zuerst einen Artikel hinzu
+Behalten Sie den ursprünglichen Verkauf. Korrigieren Sie zuerst die letzte Retoure
+Zahlungs- und Lieferverlauf beibehalten. Stornieren Sie offene Einheiten in der Auftragsverwaltung
+Gelöscht
+Verknüpfte Einträge behalten
+Verstanden
+Schließen
+Das Löschen des Eintrags
+entfernt die Einkaufshistorie für
+Korrigieren Sie zuerst den Einkauf oder prüfen Sie verknüpfte Verkäufe
+reserviert
+Artikel löschen
+Einkauf löschen
+Löschen
+Entfernen
+aus Bestand und Ausgaben für
+Retouren und Erstattungen
+Artikel bearbeiten
+Einkauf bearbeiten
+Bestand auffüllen
+Artikel hinzufügen
+Auftrag verwalten
+Verkauf bearbeiten
+Verkauf duplizieren
+Verkauf erfassen
+Artikel
+Sicherung fällig
+Letzte Änderung rückgängig machen
+JSON-Sicherung exportieren
+Design wechseln
+Hell
+Dunkel
+Rückgängig
+Schließen
+Benachrichtigung schließen
+Hauptnavigation
+Beispiel verlassen
+Zum hellen Modus wechseln
+Zum dunklen Modus wechseln
+Gewähltes Design
+Minimieren
+Maximieren / Wiederherstellen
+Beispielbestand · Beim Verlassen oder Schließen von Haultick gehen Änderungen verloren
+Einstellungen öffnen
+Datenordner lässt sich nicht öffnen
+Datenordner öffnen
+Bisheriger Gesamtdurchschnitt
+Prüfung nötig · Kosten offen
+Starten Sie mit einem Einkauf oder erkunden Sie den Beispielshop
+Erträge nach Liefer- und Retourendatum. Kasse, Bestand und Reservierungen sind aktuell
+Layout gespeichert
+Berichtszeitraum
+bestellt
+ausgeliefert
+retourniert
+netto · Gebühren
+Lieferungen und Retouren
+Fertig
+Wareneinsatz
+Abschreibungen
+Auslieferung
+Abschreibung
+Bewegungen anzeigen
+Ausgaben
+Umsatz
+Gewinn
+Startseite
+Keine Verkäufe in diesem Jahr
+Noch keine Kategoriedaten
+Erfassen Sie einen Verkauf für die Monatsübersicht
+Fügen Sie zum Vergleich der Kategorien einen Artikel hinzu
+Menge prüfen
+Ausverkauft
+Niedriger Bestand
+Der Gewinn zählt ab Auslieferung. Der Geldfluss richtet sich nach Zahlungen und Einkäufen einschließlich Ware unterwegs
+Bruttoeinnahmen
+Zurückgezahlt
+Erfasste Gebühren
+Wareneinsatz
+Einnahmen nach Rückzahlungen
+Gezahlte Gebühren nach Gutschriften
+Einkäufe inkl. Nebenkosten
+Lagerbestand inkl. Reservierungen
+Kosten der Ware unterwegs
+Erhaltene Anzahlungen
+Noch offen
+Offene Kosten können die Werte ändern. Prüfen Sie zuerst markierte Verkäufe
+Anzahlungen zählen vor Auslieferung, offene Beträge ab Zahlungseingang. Gezahlte und erfasste Gebühren können abweichen
+Gewinn abzüglich der Kosten für Lagerbestand und Ware unterwegs ergibt den Netto-Cashflow
+Ausgaben im Zeitraum
+Einkäufe inkl. Versand, Nebenkosten und Chargen unterwegs
+Realisierter Umsatz
+Umsatz aus ausgelieferten Einheiten vor Gebühren
+Bisheriger Gewinn
+Gewinn im Zeitraum
+Umsatz abzüglich Gebühren und Wareneinsatz
+Aufschlüsselung anzeigen
+Gebühren
+Kosten
+abgeschrieben
+Netto-Cashflow
+Einnahmen nach Erstattungen abzüglich gezahlter Verkaufsgebühren und Gesamtausgaben
+Gewinnmarge
+Gewinn geteilt durch Bruttoumsatz
+Restbestandswert
+Eingegangene Ware zu gewichteten Kosten
+Unterwegs
+Verbleibende eingegangene Ware zu gewichteten Kosten
+Anzeigen
+Netto verkauft | Verfügbar
+Verkauft | Verfügbar
+Verkaufte Einheiten und verbleibender Lagerbestand
+Verkaufte und verbleibende Einheiten aller Artikel
+Artikel mit niedrigem, leerem oder negativem Bestand
+Warnung
+Bestandsverwaltung starten
+Fügen Sie den ersten Artikel hinzu, um Einkäufe, Lieferungen, Verkäufe und Gewinne zentral zu verfolgen
+Ersten Artikel hinzufügen
+Sicherung wiederherstellen
+Beispielbestand testen
+Testen Sie ohne Speichern. Mit „Beispiel verlassen“ kehren Sie zurück
+auf Lager
+hier reserviert
+unterwegs reserviert
+Anzahlungen
+Kategorieübersicht
+Monatsergebnisse
+Tabelle
+Ganzes Jahr
+Diagrammjahr
+Geschätzter Restumsatz
+Basierend auf bisherigen Durchschnittspreisen für
+eingegangene Einheiten vor Gebühren
+Kein Restbestand mit bekanntem Preis
+Einheiten ohne Verkaufshistorie ausgeschlossen
+Artikel mit dem höchsten Gesamtgewinn
+Die Rangliste erscheint nach dem ersten Verkauf
+netto verkauft
+Handlungsbedarf
+Alle anzeigen
+Keine Bestandswarnungen
+übrig
+Produkt
+Verwaltungsansichten
+Alle Produkte
+unterwegs
+Überfällig
+Alle Aufträge
+Versandbereit
+Warten auf Ware
+Zahlung offen
+Angepasst
+Verkäufe
+bearbeiten
+Weitere Aktionen
+Mehr
+Duplizieren
+Verkauf löschen
+Suche
+Gefiltert
+Filter
+Zurücksetzen
+Mehr anzeigen
+Zuletzt hinzugefügt
+wartend
+Gestern
+Auf Lager
+Bestandswert
+Name
+Niedrigster Bestand
+Höchster Gewinn
+Höchster Saldo
+Neuestes Datum
+Ältestes Datum
+Höchster Preis
+Bei Eingang
+weitere verfügbar
+reserviert
+Bestandsfilter
+Auftragsfilter
+Verwaltungsbereich
+Artikel und Kosten
+Verkaufsprotokoll
+Übersichtsfilter löschen
+Entfernter Artikel
+Bestandswarnungen
+Produkte
+Filter löschen
+Bestand
+Artikel oder Sendungen
+Nach Kategorie filtern
+Alle Kategorien
+Artikel mit Chargen unterwegs filtern
+Artikelfilter
+Status
+Alle Status
+Artikel sortieren
+Summen für angezeigte Artikel
+Angezeigte Bestandssummen
+Keine passenden Lieferungen
+Filter löschen
+Versanddienst unbekannt
+Lieferung auswählen
+Teileingang
+Erhaltene Einheiten
+Einbuchen
+Als geliefert markieren
+Keine passenden Artikel
+Noch kein Bestand
+Geliefert
+Gekauft
+unterwegs in
+Charge unterwegs als geliefert markieren
+Wählen Sie, welche von
+Lieferungen angekommen sind
+Aufstocken
+Verkaufen
+Bereichsgröße ändern
+Zum Anpassen ziehen · Zum Zurücksetzen doppelklicken
+Verkäufe, Daten oder Kanäle
+Verkaufsfilter
+Datumsgrundlage
+Auftrag
+Auftragsdatum
+Heute
+Enddatum liegt vor dem Startdatum
+Kanal
+Alle Kanäle
+Verkäufe sortieren
+Alle Aufträge anzeigen
+Aufträge anzeigen
+Summen für angezeigte Verkäufe
+Angezeigte Verkaufssummen
+verdient
+Marge
+Nettoeinheiten
+Einheiten
+Keine passenden Bewegungen
+Keine passenden Verkäufe
+Noch keine Verkäufe
+Fügen Sie zuerst einen Artikel hinzu, um Verkäufe zu erfassen
+pro Stück
+Anpassung
+Anpassungen
+Sendungsnotiz kopiert
+Sendungsnotiz konnte nicht kopiert werden
+Warnen bei
+Gleitender Durchschnitt bei Auslieferung
+Kosten offen
+verkauft
+verfügbar
+Gesamtkosten
+Ø Stückkosten
+Stückverkaufspreis · Min.
+Ø
+Max.
+Alle ausgelieferten Einheiten zurückgegeben
+Kosten gedeckt
+im Plus
+Kosten noch nicht gedeckt
+weitere Einheiten bis zur Gewinnschwelle
+Durchschnitt nach Gebühren
+Übersteigt Restbestand
+Nettoeinnahmen
+Einkaufschargen
+gelieferte Einheiten
+Ø Kosten
+Einheiten unterwegs
+geschätzte Ø Kosten
+Verkäufen zugeordnet
+zusätzlich
+Gesamt
+Erwartet
+erhalten
+Charge
+unterwegs · Bei Eingang
+Teil einbuchen
+Sendungsnotiz kopieren
+Charge als geliefert markieren
+Charge löschen
+Ausblenden
+Anzeigen
+abgeschlossene Chargen
+Verkaufsverlauf
+für
+Online
+bar
+Karte
+Marktplatz
+Abbrechen
+Notizen
+Artikelname eingeben
+Dieser Einkauf wurde geändert. Öffnen Sie den Artikel erneut
+Wählen Sie „Aufstocken“ oder einen anderen Namen
+Bereits verwendet für
+Artikel bearbeiten oder aufstocken oder Bezeichnung und SKU korrigieren
+Artikel aktualisiert
+Menge und Beträge prüfen
+Einkauf aktualisiert
+Bestand unterwegs hinzugefügt
+Artikel unterwegs hinzugefügt
+Bestand aufgestockt
+Artikel hinzugefügt
+Artikelname
+Was haben Sie gekauft
+existiert bereits
+Durchschnittskosten
+Nur Einkaufsdaten werden hinzugefügt. Kategorie und Warnschwelle bleiben bis zum Verlassen des Formulars als Entwurf erhalten
+Einkauf beibehalten und weiteres Vorgehen wählen
+Vorhandenen Artikel aufstocken
+Variante erstellen
+Anderen Namen verwenden
+Variantenbezeichnung
+oder SKU
+Optional
+Größe, Farbe oder Zustand
+SKU (optional
+Einkauf
+Charge hinzufügen zu
+Bei
+Kaufmenge
+Stückkosten
+Versand / Sonstiges
+Kaufdatum
+Lieferstatus
+Voraussichtliches Datum
+Lieferdatum
+Sendung / Notiz
+Versanddienst, Sendungsnummer oder Notiz
+Kategorien
+Auswählen oder selbst eingeben
+Warnschwelle für niedrigen Bestand
+Als Vorschlag speichern
+Frühere Einkäufe und Verkäufe dieses Artikels erscheinen in Berichten unter der neuen Kategorie. Beträge bleiben gleich
+Stückkosten inkl. Bezugskosten
+Neuer Ø
+In Gesamtausgaben enthalten · Zählt erst nach Eingang zum Restbestand
+Änderungen speichern
+Bestand hinzufügen
+Verkaufter Artikel
+Bestand durchsuchen
+Betrag zu hoch
+Zuerst Preis und Menge prüfen
+Artikel aus dem Bestand wählen
+Menge, Beträge und Zahlung prüfen
+Verkauf aktualisiert
+Verkauf dupliziert
+Verkauf erfasst
+Auswählen
+über dem Seitentitel, bevor Sie neue Verkäufe erfassen. Bestehende Einträge lassen sich weiterhin korrigieren
+Bisherige Preise
+Verkaufsmenge
+Verkaufspreis
+Preismodus
+pro Einheit
+Preis
+Gerundeter Stückpreis. Der genaue Betrag von
+bleibt bis zur Änderung von Preis oder Menge erhalten
+Verkaufsgebühren
+Verkaufsdatum
+angefordert
+jetzt auszuliefern
+reserviert · Charge
+Zahlung
+Zahlungsstatus wählen
+Vollständig bezahlt
+Unbezahlt
+offen
+Anzahlung
+Gebühren bei Zahlung
+jetzt
+Verwenden
+Gekauft
+Menge korrigieren
+Zahlung / Kanal
+Bar, Karte, eBay, PayPal
+Gewinnschwelle
+Menge oder Datum korrigieren
+und reservieren
+Vorbestellung erfassen
+PNG-, JPEG- oder WebP-Bild bis 8 MB wählen
+Kleineres Bild versuchen
+Artikelsymbol
+Symbol ändern
+Auswählen oder hochladen
+Artikelbild
+Bild konnte nicht gelesen werden
+Wird geladen
+Bild hochladen
+Symbol entfernen
+PNG, JPEG oder WebP bis 8 MB. Ein quadratisches Vorschaubild wird mit dem Bestand gespeichert
+Preis und Gebühren prüfen
+Auftrag aktualisiert
+bezahlt
+Ursprüngliche Reservierung
+aus Charge
+storniert
+Auftragsaktion
+Aktion wählen
+Eingegangene Einheiten ausliefern
+Vollständige Zahlung erfassen
+Restreservierung stornieren
+Auftragsdetails korrigieren
+Ursprünglicher Gesamtbetrag
+Ursprüngliche Gebühren
+Wirksamkeitsdatum
+Auszuliefernde Einheiten
+Erfassen
+eingenommen und
+Gebühren
+Freigeben
+Bestätigen Sie die Rückzahlung von
+und die Erstattung von
+Nur der ausgelieferte Teil bleibt zahlbar
+Die Anpassung wird lokal erfasst
+Stornierung bestätigen
+verkaufsfähig
+beschädigt
+Grund
+Letzte Anpassung korrigieren
+Anpassung erfassen
+Anpassung bestätigen
+Ersetzt
+Erstattung
+Gebührengutschrift
+Die Rückzahlung wird für dieses Datum erfasst. Haultick überweist kein Geld
+Anpassung korrigiert
+Anpassung erfasst
+Zuerst Reservierungen ausliefern oder stornieren und die Zahlung erfassen. Nur bezahlte und ausgelieferte Einheiten sind rückgabefähig
+Neue Anpassung beginnen
+rückgabefähig
+erstattungsfähig
+erstattungsfähige Gebühren
+Zuerst zählen die frühesten Lieferungen. Tatsächliche Erstattung und Gebührengutschrift eingeben. Bei einbehaltenen Gebühren die Gutschrift auf null lassen
+Rückgabe- und Rückzahlungsdatum
+Verbleib der Ware
+Verkaufsfähige Ware einlagern
+Beschädigte Ware abschreiben
+Nur Erstattung
+Erstattungsbetrag
+Grund (optional
+Anpassung prüfen
+Kopiert
+Kopieren fehlgeschlagen. Text markieren und manuell kopieren
+Browser konnte nicht geöffnet werden. Nummer zur manuellen Sendungsverfolgung kopieren
+Versanddienst
+Automatisch
+Kopieren
+Öffnen
+im Browser mit
+Sendung verfolgen
+Zur Verfolgung nur die Nummer eingeben. Weitere Angaben unter „Notizen“ eintragen
+Keine Transaktionen
+Design · Niedriger Bestand bei
+Kategorie
+Prüfungen beim Start
+aus
+ein
+Alter Durchschnitt
+Gleitender Durchschnitt
+Ausgaben
+Bestand
+Unterwegs
+bestehender Verkauf
+betroffen
+Monat
+mit geändertem Gewinn oder geänderten Kosten
+Kennzahl
+Aktuell
+Vorschlag
+Verkauf entfernen
+Speicherplatz und Dateiberechtigungen prüfen. Einen Ordner außerhalb des App-Datenordners wählen
+Versionshinweise
+Neu in Version
+Vollständige Hinweise
+Keine Zusammenfassung zu diesem Update verfügbar
+Anzeigewährung (nur Symbol, keine Umrechnung
+Währung suchen (USD, EUR, ILS, JPY
+Keine passenden Währungen
+Update verfügbar
+Update wird heruntergeladen
+Wiederherstellungsverlauf
+Lokale Kopien auf diesem Gerät. Die Vorschau ist schreibgeschützt. Vor dem Ersetzen „Wiederherstellen“ wählen und beide Bestände prüfen
+Wiederherstellungsverlauf nicht lesbar. Datenordner prüfen
+Lokale Kopien werden gelesen
+Noch keine lokalen Momentaufnahmen
+Nicht verfügbar · Unlesbar, zu groß oder inkompatibel
+Vorschau
+wiederherstellen
+Einstellungen aktualisiert
+Kategorieänderung prüfen
+Änderung anwenden
+Verschieben
+Von
+Nach
+Frühere Verkäufe und Einkäufe erscheinen zusammen mit
+anderem Produkt
+in dieser Kategorie. Die Beträge bleiben gleich. Die Änderung lässt sich rückgängig machen
+Eindeutigen Kategorienamen eingeben
+Kategorie umbenannt
+Kategorie hinzugefügt
+Wiederherstellung prüfen
+Sicherung geprüft
+Bestand ersetzen
+Datei geändert
+Ausgewählt
+Bei Wiederherstellung von Format
+können ältere Versionen diesen Bestand nicht öffnen
+Alle Einträge und Einstellungen einschließlich Layout und Sicherungserinnerungen werden ersetzt. Der Rückgängig-Verlauf wird geleert. Bei vorhandenem Profil wird zuerst ein lokaler Prüfpunkt gespeichert
+Schreibgeschützte Prüfung bestanden. Bestand und Sicherungserinnerung sind unverändert
+Sicherung wiederhergestellt
+Diagnosedaten kopiert (ohne private Daten
+Diagnosedaten konnten nicht kopiert werden
+Externer Link konnte nicht geöffnet werden
+Beispieldaten. Änderungen gehen beim Verlassen verloren. Sicherungen und Datenlöschung sind deaktiviert
+Voreinstellungen
+Darstellung
+System
+Anzeigewährung eingestellt auf
+Standardwarnschwelle für niedrigen Bestand
+Für neue Artikel
+Ganze Zahl von 0 bis 99.999.999 eingeben
+Kategorievorschläge
+Namen zum Umbenennen auswählen. Das Entfernen eines Vorschlags lässt Produkte und Berichte unverändert
+Zum Umbenennen der Kategorie klicken
+Umbenennen
+Vorgabe entfernen
+Vorschlag entfernt · Produkte unverändert
+Kategorie umbenennen
+Neue Kategorie
+Speichern
+Hinzufügen
+Produkte neu zuordnen
+Aus Kategorie
+Kategorie wählen
+Neue Kategorie (leer lassen zum Entfernen
+Produkte neu zugeordnet
+Neuzuordnung prüfen
+Sicherung und Export
+Es sind
+Tage seit der letzten manuellen JSON-Sicherung vergangen
+neue Einträge seit der letzten manuellen JSON-Sicherung
+Eine Kopie zu exportieren wird empfohlen
+Excel und CSV enthalten
+Bewegungen und Einträge aller Zeiträume. JSON enthält immer den gesamten Bestand
+JSON exportieren
+JSON wiederherstellen
+Sicherung prüfen
+Die Wiederherstellung ersetzt Einträge und Einstellungen und leert den Rückgängig-Verlauf. Vorher eine Sicherung exportieren
+Zuletzt gespeichert
+Noch keine Änderungen
+von 20 lokalen Sicherungen (automatischer Wechsel
+Letzter geprüfter manueller JSON-Export
+Keine Einträge
+Kopie auf einem anderen Gerät aufbewahren
+Info und Updates
+Portabel
+100 % lokal – keine Cloud, kein Tracking
+Portable Version – neuere Versionen bei GitHub Releases suchen
+Versionen
+Bereit zur Updateprüfung
+Herunterladen – Version
+Neu starten und installieren
+Prüfung läuft
+Nach Updates suchen
+Update-Download
+Automatische Updateprüfung aktiviert
+Automatische Updateprüfung deaktiviert
+Beim Start nach Updates suchen (GitHub nur lesen
+Diagnosedaten kopieren
+Änderungsprotokoll
+Fehler melden
+Gefahrenbereich
+Alle Daten löschen
+Alle Daten gelöscht
+Alle Artikel, Verkäufe, Einstellungen und lokalen Sicherungen löschen
+Zur Bestätigung WIPE eingeben
+Daten endgültig löschen
+Betrag mit höchstens drei Nachkommastellen eingeben
+Eingangsdaten und Mengen mit dem Einkauf abgleichen
+Letzten Wareneingang als geliefert markieren
+Ware unterwegs darf kein endgültiges Eingangsdatum haben
+Nur
+verfügbar. Einkäufe und Eingangsdatum prüfen
+ohne Zuordnung. Menge korrigieren oder fehlenden Einkauf erfassen
+Reservierung übersteigt die zugehörige Lieferung. Charge und Daten prüfen
+Zu viele Einheiten reserviert
+Zuerst Zahlung erfassen und Anpassungen chronologisch eintragen
+Vor der Rückgabe offene Reservierungen ausliefern oder stornieren
+Verbleibende Einheiten, erstattungsfähigen Betrag und Gebührengutschrift prüfen
+Zahlung darf nicht vor dem Auftrag liegen
+Auslieferungsdaten prüfen
+Nur eingegangene reservierte Ware kann ausgeliefert werden
+Zahlungsdatum nach Stornierung prüfen
+Stornierung liegt vor Auslieferung
+Stornierung darf nicht vor erfasster Zahlung liegen
+Keine Reservierung zum Stornieren
+Kein passender Artikel zum Verkauf
+Ungültiger Auftragssaldo
+Zu viele Einheiten zurückgegeben
+Betrag oder Menge außerhalb des zulässigen Bereichs
+Nicht unterstützte Datenversion. Haultick vor Profiländerungen aktualisieren
+Elektronik
+Kleidung
+Zubehör
+Sammlerstücke
+Positiven Betrag oder null mit höchstens drei Nachkommastellen eingeben
+Ohne Kategorie
+benutzerdefiniert
+Eingenommen
+Bestandsdaten stimmen nicht überein
+Artikelsymbole und Einkäufe mit drei Nachkommastellen erfordern Format 6
+Varianten, SKUs und Rückgaben erfordern Format 5
+SKU bereits verwendet für
+Artikel aufstocken oder SKU korrigieren
+Doppelte Namen oder IDs
+Dieser Eintrag erfordert Schema 4
+Eingangsmenge prüfen
+Kostenberechnung vor Teileingang prüfen
+Einträge
+Artikel
+Chargen
+Währungsanzeige
+In der Desktop-App verfügbar
+Automatische Updates sind in der installierten Desktop-App verfügbar
+Geschützter Bestand
+Wiederherstellungspunkt konnte nicht geprüft werden
+Limit für Wiederherstellungspunkte erreicht. Zuerst ältere Punkte archivieren
+Letzte gültige Sicherung wiederhergestellt. Neueste Änderungen prüfen
+Lokale Daten unlesbar. Gültige Sicherung in den Einstellungen wiederherstellen
+Lokaler Bestand wurde geändert. Haultick vor dem Speichern erneut öffnen
+Verkauf mit verknüpften Rückgaben kann nicht gelöscht werden
+Ursprünglichen Verkauf und frühere Anpassungen unverändert lassen
+Bestand gespeichert. Einige alte Sicherungen konnten nicht entfernt werden. Datenordner prüfen
+GitHub nicht erreichbar. Internetverbindung prüfen und erneut versuchen
+GitHub-Anfragelimit erreicht. In einigen Minuten erneut prüfen
+Noch kein Update-Feed veröffentlicht. GitHub Releases manuell prüfen
+Update-Verifizierung fehlgeschlagen. Neuestes Installationsprogramm von GitHub Releases herunterladen
+Updateprüfung derzeit nicht möglich. Später erneut versuchen
+Portable Version – Updates manuell von GitHub Releases herunterladen
+Updates in der App sind in der installierten Windows-Version verfügbar
+Updates werden gesucht
+Update auf Version
+Auf dem neuesten Stand
+Installationsbereit
+Rotierende Sicherung
+Vor Wiederherstellung
+Vor Migration
+Größe der Sicherung
+Byte. Limit
+Byte (25 MiB). Original behalten. Kopie offline verkleinern oder Datenordner bei geschlossener App kopieren
+JSON-Datei wählen
+Sicherung während des Lesens geändert. Erneut auswählen
+Ungültige Sicherung. JSON und Bestandseinträge prüfen. Nichts geändert
+Sicherungsprüfung fehlgeschlagen. Nichts geändert
+Wiederherstellungsverlauf konnte nicht geladen werden
+Bestand hat sich seit der Vorbereitung dieses Speichervorgangs geändert
+Datenordner konnte nicht geöffnet werden
+Dieser Monat
+Dieses Jahr
+Außerhalb des App-Datenordners exportieren
+Sprache
+anderen Produkten
+Einkäufe
+Monate
+bestehende Verkäufe
+Warnungen
+Sprache konnte nicht gespeichert werden
+Datum
+Gesamtumsatz
+Monatlich
+Gesamtausgaben
+Gesamtverkaufswert
+Start
+Bereit
+Einträge
+Vorher
+Nachher
+Fehler
+Hilfe
+warten auf Lieferung
+Details anzeigen
+Einstellungen gespeichert
+Haultick-Sicherung zur Prüfung auswählen
+Verkaufen aus
+Aus dieser Charge verkaufen
+Am Verkaufstag sind in dieser Charge nicht genügend Einheiten verfügbar
+Eingegangene Charge wählen oder für Vorbestellungen die automatische Kostenberechnung verwenden
+Chargenauswahl, Artikelsymbole und Einkaufspreise mit drei Nachkommastellen
+Automatische Verkäufe verwenden zuerst die ältesten verfügbaren Einheiten. Bei Chargenauswahl werden die Kosten der Charge getrennt vom gleitenden Durchschnitt berechnet
+Wähle die verkaufte Charge, um die tatsächlichen Kosten und den Gewinn zu sehen
+In den Einstellungen stehen 20 Sprachen zur Wahl
+Wechsle in der Verwaltung zwischen Übersicht, Verkäufen und Bestand

@@ -5,7 +5,7 @@ const api: API = {
   read: () => ipc.invoke('read'),
   save: (data, wipe, revision, restore = false) => ipc.invoke('save', data, wipe, revision, restore),
   history: () => ipc.invoke('history'),
-  restore: id => ipc.invoke('restore', id),
+  restore: (id, title) => ipc.invoke('restore', id, title),
   download: (data, format, period) => ipc.invoke('download', data, format, period),
   action: (a) => ipc.invoke('action', a),
   appInfo: () => ipc.invoke('appInfo'),

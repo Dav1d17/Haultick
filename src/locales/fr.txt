@@ -1,0 +1,757 @@
+Vérifier
+Tableau de bord
+Gestion
+Paramètres
+Fermer le volet
+Actions rapides
+Rechercher un article, une catégorie, un numéro de suivi ou une action
+Rien à annuler. Enregistrez une modification d’abord
+Aucun article ni aucune action ne correspond à la recherche
+Actions et articles
+Vue d’ensemble
+Depuis le début
+vente
+Ignorer les modifications
+Continuer la modification
+Les saisies non enregistrées seront perdues. Vous ne pourrez annuler qu’après l’enregistrement
+Cette ligne ne figure plus dans la liste filtrée. Vérifiez la recherche ou effacez les filtres
+Stockage de bureau indisponible. Redémarrez Haultick
+Version de données incompatible
+Version des données plus récente détectée. Mettez Haultick à jour avant d’enregistrer
+Lecture des données locales impossible. Vérifiez le dossier de données et redémarrez
+Données locales protégées. Consultez le message de récupération
+Utiliser le format
+Mettre à niveau et continuer
+Format
+ajoute
+les icônes d’articles et les prix d’achat à trois décimales
+les variantes, les SKU et les retours
+Les anciennes versions ne peuvent pas ouvrir ce stock. La méthode de calcul des coûts reste la même
+Si un fichier de stock existe, Haultick vérifie un point de restauration avant d’enregistrer. Sa restauration annule les modifications ultérieures
+Des unités resteraient sans achat associé. Vérifiez le stock et les dates d’achat
+Vérifier la correction
+Appliquer la correction
+Le stock a changé. Revérifiez la sauvegarde avant de la restaurer
+L’aperçu a expiré. Vérifiez à nouveau la sauvegarde
+Archivez les anciens points de restauration nommés du dossier snapshots avant de réessayer
+Les données sur disque ont changé. Rouvrez Haultick
+Enregistrement en cours. Réessayez
+La démo nécessite un stock vide
+Sauvegarde non valide ou illisible. Aucune modification
+Vérifiez les noms, dates, quantités et montants
+Échec de l’enregistrement. Vérifiez l’espace libre et les autorisations
+Utilisez l’application de bureau pour créer un point de restauration vérifié
+Vérifier la moyenne mobile
+Appliquer la moyenne mobile
+Les coûts suivent les dates de réception et d’expédition. Les identifiants, montants, dates, notes et paramètres restent inchangés
+Le même jour, les réceptions précèdent les ventes classées par identifiant
+Confirmer la date d’achat comme date de réception pour
+unité
+À vérifier
+vendues avant réception seront réservées. Confirmez que ces commandes sont intégralement payées et restent à expédier
+Un point de restauration local vérifié sera d’abord créé. Les anciennes versions ne lisent pas ce format. Utilisez Annuler ou restaurez ce point pour revenir en arrière
+Moyenne mobile activée
+Modification annulée
+Lot marqué comme livré
+Thème clair
+Thème sombre
+Exportation enregistrée
+Sauvegarde vérifiée et enregistrée
+Sauvegarde vérifiée. Réinitialisation du rappel impossible
+Recherche de mises à jour impossible
+Téléchargement de la mise à jour impossible
+Attendez la fin de l’enregistrement
+Redémarrage impossible pour installer la mise à jour
+Ajoutez d’abord un article au stock
+Conservez la vente d’origine. Corrigez d’abord son dernier retour
+Conservez l’historique des paiements et des expéditions. Gérez la commande pour annuler les unités en attente
+Supprimé
+Conserver les entrées liées
+Compris
+Fermer
+La suppression de cet enregistrement de type
+supprimerait l’historique d’achats utilisé par
+Corrigez l’achat ou vérifiez d’abord les ventes liées
+réservées
+Supprimer l’article
+Supprimer l’achat
+Supprimer
+Retirer
+du stock et des dépenses pour
+Retours et remboursements
+Modifier l’article
+Modifier l’achat
+Réapprovisionner l’article
+Ajouter un article
+Gérer la commande
+Modifier la vente
+Dupliquer la vente
+Enregistrer une vente
+article
+Sauvegarde à faire
+Annuler la dernière modification
+Exporter la sauvegarde JSON
+Changer de thème
+Clair
+Sombre
+Annuler
+Fermer
+Fermer la notification
+Navigation principale
+Quitter la démo
+Passer au mode clair
+Passer au mode sombre
+Thème sélectionné
+Réduire
+Agrandir / Restaurer
+Stock de démonstration · Les modifications disparaissent en quittant la démo ou en fermant Haultick
+Ouvrir les paramètres
+Impossible d’ouvrir le dossier de données
+Ouvrir le dossier de données
+Ancienne moyenne historique
+À vérifier · Coût en attente
+Commencez par un achat ou explorez une boutique de démonstration
+Revenus par date d’expédition et de retour. Trésorerie, stock et réservations à jour
+Disposition enregistrée
+Période du rapport
+commandées
+expédiées
+retournées
+nettes · Frais
+Expéditions et retours
+Terminé
+Coût des ventes
+Pertes
+Expédition
+Perte
+Voir les mouvements
+Dépenses
+Revenus
+Bénéfice
+Maison
+Aucune vente cette année
+Pas encore de données par catégorie
+Enregistrez une vente pour voir les tendances mensuelles
+Ajoutez un article pour comparer les catégories
+Vérifier qté
+Épuisé
+Stock faible
+Le bénéfice suit les expéditions. La trésorerie suit les paiements et les achats, y compris le stock en transit
+Encaissements bruts
+Remboursé
+Frais comptabilisés
+Coût des marchandises vendues
+Encaissements après remboursements
+Frais payés après avoirs
+Achats avec suppléments
+Stock physique avec réservations
+Coût en transit
+Avances en trésorerie
+Solde à recevoir
+Les coûts en attente peuvent modifier ces chiffres. Vérifiez d’abord les ventes signalées
+Les avances entrent en trésorerie avant expédition. Les impayés y entrent à l’encaissement. Les frais payés et comptabilisés peuvent différer
+Le bénéfice moins les coûts du stock disponible et en transit donne la trésorerie nette
+Dépenses de la période
+Achats avec livraison, suppléments et lots en transit
+Revenus acquis
+Revenus sur les unités expédiées avant frais
+Bénéfice cumulé
+Bénéfice de la période
+Revenus moins frais et coût des marchandises vendues
+Voir le détail
+Frais
+Coût
+en pertes
+Trésorerie nette
+Encaissements après remboursements moins les frais de vente payés et les dépenses totales
+Marge bénéficiaire
+Bénéfice divisé par les ventes brutes
+Valeur du stock restant
+Stock reçu au coût pondéré
+En transit
+Stock reçu restant au coût pondéré
+Voir
+Ventes nettes | Disponible
+Vendu | Disponible
+Unités vendues et stock reçu restant
+Unités vendues et restantes pour tous les articles
+Articles en stock faible, épuisés ou vendus en excès
+alerte
+Commencez à suivre votre stock
+Ajoutez votre premier article pour suivre achats, arrivages, ventes et bénéfices au même endroit
+Ajouter un premier article
+Restaurer une sauvegarde
+Essayer le stock de démo
+Explorez sans enregistrer. Sélectionnez Quitter la démo pour revenir ici
+en stock
+réservées ici
+en transit réservées
+avances
+Résumé par catégorie
+Performance mensuelle
+Tableau
+Année entière
+Année du graphique
+Ventes restantes estimées
+Selon les moyennes unitaires passées pour
+unités reçues, avant frais
+Aucun stock restant avec un prix
+unités sans historique de vente exclues
+Articles les plus rentables au total
+Le classement apparaîtra après votre première vente
+ventes nettes
+À surveiller
+Tout voir
+Aucune alerte de stock
+restantes
+produit
+Vues de gestion
+Tous les produits
+Arrivages
+En retard
+Toutes les commandes
+Prêts à expédier
+En attente de stock
+À encaisser
+Ajustées
+Ventes
+Modifier
+Autres actions
+Plus
+Dupliquer
+Supprimer la vente
+Rechercher
+Filtré
+Filtrer
+Réinitialiser
+Afficher plus
+Ajouts récents
+en attente
+Hier
+En stock
+Valeur du stock
+Nom
+Stock le plus faible
+Bénéfice le plus élevé
+Solde le plus élevé
+Plus récents
+Plus anciens
+Prix le plus élevé
+À réception
+disponibles en plus
+bloquées
+Filtres de stock
+Filtres de commandes
+Volet de gestion
+Articles et coûts
+Journal des ventes
+Effacer le filtre du tableau de bord
+Article supprimé
+Alertes de stock
+produits
+Effacer le filtre
+Stock
+articles ou suivi
+Filtrer par catégorie
+Toutes les catégories
+Filtrer les articles avec des lots en transit
+Filtres des articles
+État
+Tous les états
+Trier les articles
+Totaux des articles visibles
+Totaux du stock visible
+Aucun envoi correspondant
+Effacer les filtres
+Transporteur inconnu
+Choisir l’envoi
+Réception partielle
+Unités reçues
+Réceptionner
+Marquer comme livré
+Aucun article correspondant
+Aucun stock pour le moment
+Livrées
+Achetées
+en transit dans
+Marquer le lot en transit comme livré
+Choisir lesquels des
+envois sont arrivés
+Réapprovisionner
+Vendre
+Redimensionner les volets
+Faites glisser pour ajuster · Double-cliquez pour réinitialiser
+ventes, dates ou canaux
+Filtres des ventes
+Date de référence
+Commande
+Date de commande
+Aujourd’hui
+La date de fin précède la date de début
+Canal
+Tous les canaux
+Trier les ventes
+Afficher toutes les commandes
+Afficher les commandes
+Totaux des ventes affichées
+Totaux des ventes visibles
+Revenus
+Marge
+Unités nettes
+unités
+Aucun mouvement correspondant
+Aucune vente correspondante
+Pas encore de ventes
+Ajoutez un article pour activer Enregistrer une vente
+l’unité
+Ajustement
+ajustements
+Note de suivi copiée
+Impossible de copier la note de suivi
+Alerte à
+Moyenne mobile à l’expédition
+coût en attente
+vendues
+disponibles
+Coût total
+Coût unitaire moyen
+Prix de vente unitaire · Min.
+Moy.
+Max.
+Toutes les unités expédiées ont été retournées
+Coûts couverts
+d’excédent
+Coûts non encore couverts
+unités de plus pour couvrir les coûts
+en moyenne après frais
+Dépasse le stock restant
+Encaissements nets
+Lots d’achat
+unités reçues
+Coût moyen
+unités en transit
+coût moyen estimé
+affecté aux ventes
+en supplément
+Total
+Prévu
+reçues
+lot
+en transit · À réception
+Réception partielle
+Copier la note de suivi
+Marquer le lot comme livré
+Supprimer le lot
+Masquer
+Afficher
+lots terminés
+Historique des ventes
+pour
+En ligne
+Espèces
+Carte
+Place de marché
+Annuler
+Notes
+Saisissez un nom d’article
+Cet achat a changé. Rouvrez l’article
+Choisissez de réapprovisionner ou changez de nom
+Déjà utilisé par
+Modifiez ou réapprovisionnez cet article, ou corrigez le libellé et le SKU
+Article mis à jour
+Vérifiez la quantité et les montants
+Achat mis à jour
+Stock en transit ajouté
+Article en transit ajouté
+Stock ajouté
+Article ajouté
+Nom de l’article
+Qu’avez-vous acheté
+existe déjà
+coût moyen
+Seuls les détails de l’achat seront ajoutés. La catégorie et l’alerte saisies restent disponibles jusqu’à la fermeture du formulaire
+Conservez cet achat et choisissez la suite
+Réapprovisionner l’article existant
+Créer une variante
+Utiliser un autre nom
+Libellé de variante
+ou SKU
+Facultatif
+Taille, couleur ou état
+SKU (facultatif
+achat
+Ajout d’un lot à
+à
+Qté achetée
+Coût unitaire
+Livraison / Supplément
+Date d’achat
+État de livraison
+Date prévue
+Date de livraison
+Suivi / Note
+Transporteur, numéro de suivi ou note
+catégories
+Choisissez ou saisissez un nom
+Seuil de stock faible
+Enregistrer comme suggestion
+Les achats et ventes passés de ce produit passeront dans la nouvelle catégorie des rapports. Les montants restent inchangés
+Coût unitaire livré
+Nouvelle moyenne
+Inclus dans les dépenses totales · Exclu du stock restant jusqu’à la livraison
+Enregistrer
+Ajouter du stock
+Article vendu
+Rechercher dans le stock
+Montant trop élevé
+Vérifiez d’abord le prix et la quantité
+Choisissez un article du stock
+Vérifiez la quantité, les montants et le paiement
+Vente mise à jour
+Vente dupliquée
+Vente enregistrée
+Choisissez
+au-dessus du titre de la page avant d’enregistrer de nouvelles ventes. Les entrées existantes restent modifiables
+Prix antérieurs
+Qté vendue
+Prix de vente
+Mode de prix
+par unité
+prix
+Prix unitaire arrondi. Le total exact de
+est conservé jusqu’à modification du prix ou de la quantité
+Frais de vente
+Date de vente
+demandées
+à expédier maintenant
+réservées · Lot
+Paiement
+Choisir l’état du paiement
+Payé intégralement
+Non payé
+à recevoir
+avance
+Frais au paiement
+maintenant
+Utiliser
+Achetées
+Corriger la quantité
+Paiement / Canal
+Espèces, carte, eBay, PayPal
+Seuil de rentabilité
+Corriger la quantité ou la date
+et réserver
+Enregistrer une précommande
+Choisissez une image PNG, JPEG ou WebP de 8 Mo maximum
+Essayez une image plus petite
+Icône de l’article
+Changer d’icône
+Choisir ou importer
+Image de l’article
+Impossible de lire cette image
+Chargement
+Importer une image
+Retirer l’icône
+PNG, JPEG ou WebP de 8 Mo maximum. Une vignette carrée est conservée avec votre stock
+Vérifiez le prix et les frais
+Commande mise à jour
+payé
+Réservation initiale
+du lot
+annulées
+Action sur la commande
+Choisir une action
+Expédier les unités reçues
+Enregistrer le paiement intégral
+Annuler le reste de la réservation
+Corriger les détails de la commande
+Total initial
+Frais initiaux
+Date d’effet
+Unités à expédier
+Enregistrer
+encaissés et
+de frais
+Libérer
+Confirmez avoir remboursé
+et récupéré
+Seul le montant des unités expédiées reste dû
+Cet ajustement est enregistré localement
+Confirmer l’annulation
+vendable
+endommagé
+motif
+Corriger le dernier ajustement
+Enregistrer l’ajustement
+Confirmer l’ajustement
+Remplace
+remboursement
+Avoir sur frais
+Le remboursement est enregistré à cette date. Haultick n’envoie pas d’argent
+Ajustement corrigé
+Ajustement enregistré
+Terminez ou annulez les réservations et enregistrez d’abord le paiement. Seules les unités payées et expédiées peuvent être retournées
+Créer un nouvel ajustement
+retournables
+remboursable
+frais récupérables
+Les unités expédiées en premier sont traitées d’abord. Saisissez le remboursement et l’avoir réels. Laissez l’avoir à zéro si les frais sont retenus
+Date de retour et de remboursement
+Traitement
+Remettre en stock
+Passer en perte pour dommages
+Remboursement seul
+Montant du remboursement
+Motif (facultatif
+Vérifier l’ajustement
+Copié
+Copie impossible. Sélectionnez le texte pour le copier manuellement
+Impossible d’ouvrir le navigateur. Copiez le numéro pour suivre le colis manuellement
+Transporteur
+Automatique
+Copier
+Ouvrir
+dans votre navigateur avec
+Suivre le colis
+Pour le suivi, saisissez seulement le numéro. Utilisez les notes pour les autres détails
+Aucune transaction
+thème · Stock faible à
+Catégorie
+Vérification au démarrage
+désactivée
+activée
+Ancienne moyenne
+Moyenne mobile
+Dépenses
+Stock
+En transit
+vente existante
+affectées
+Mois
+avec un changement de bénéfice ou de coût
+Indicateur
+Actuel
+Proposé
+Retirer la vente
+Vérifiez l’espace libre et les autorisations. Choisissez un dossier hors du dossier de données de l’application
+Notes de version
+Nouveautés de la v
+Notes complètes
+Aucun résumé pour cette mise à jour
+Devise d’affichage (symbole seul, sans conversion
+Rechercher une devise (USD, EUR, ILS, JPY
+Aucune devise correspondante
+Mise à jour disponible
+Téléchargement de la mise à jour
+Historique de récupération
+Copies locales sur cet appareil. L’aperçu est en lecture seule. Choisissez Restaurer et vérifiez les deux stocks avant le remplacement
+Impossible de lire l’historique de récupération. Vérifiez le dossier de données
+Lecture des copies locales
+Aucun instantané local pour le moment
+Indisponible · Illisible, trop volumineux ou incompatible
+Aperçu
+Restaurer
+Paramètres mis à jour
+Vérifier le changement de catégorie
+Appliquer
+Déplacer
+De
+À
+Les ventes et achats passés apparaîtront avec
+autre produit
+dans cette catégorie. Les montants restent inchangés. Vous pouvez annuler cette modification
+Saisissez un nom de catégorie unique
+Catégorie renommée
+Catégorie ajoutée
+Vérifier la restauration
+Sauvegarde vérifiée
+Remplacer le stock
+Fichier modifié
+Sélectionné
+Restaurer le format
+empêche les anciennes versions d’ouvrir ce stock
+Toutes les entrées et tous les paramètres seront remplacés, y compris la disposition et les rappels de sauvegarde. L’historique d’annulation sera effacé. Si un profil existe, un point de restauration local sera créé au préalable
+Vérification en lecture seule réussie. Le stock et le rappel de sauvegarde restent inchangés
+Sauvegarde restaurée
+Informations de diagnostic copiées (sans données privées
+Copie des informations de diagnostic impossible
+Impossible d’ouvrir le lien externe
+Démo uniquement. Les modifications disparaissent à la sortie. Les sauvegardes et l’effacement sont désactivés
+Préférences
+Apparence
+Système
+Devise d’affichage réglée sur
+Seuil de stock faible par défaut
+Pour les nouveaux articles
+Utilisez un entier de 0 à 99 999 999
+Suggestions de catégories
+Choisissez un nom pour le modifier. Retirer une suggestion ne modifie ni les produits ni les rapports
+Cliquez pour renommer la catégorie
+Renommer
+Retirer la suggestion
+Suggestion retirée · Produits inchangés
+Renommer la catégorie
+Nouvelle catégorie
+Enregistrer
+Ajouter
+Réaffecter les produits
+Catégorie d’origine
+Choisir une catégorie
+Nouvelle catégorie (laisser vide pour la retirer
+Produits réaffectés
+Vérifier la réaffectation
+Sauvegarde et exportation
+Cela fait
+jours depuis la dernière sauvegarde JSON manuelle
+nouvelles entrées depuis la dernière sauvegarde JSON manuelle
+Pensez à exporter une copie
+Excel et CSV incluent
+mouvements et tout l’historique. Le JSON contient toujours le stock complet
+Exporter en JSON
+Restaurer depuis JSON
+Vérifier la sauvegarde
+La restauration remplace les entrées et paramètres et efface l’historique d’annulation. Exportez d’abord une sauvegarde
+Dernier enregistrement
+Aucune modification
+sur 20 instantanés locaux (rotation automatique
+Dernière exportation JSON manuelle vérifiée
+Aucune enregistrée
+Conservez une copie sur un autre appareil
+À propos et mises à jour
+Portable
+100 % local, sans cloud ni suivi
+Version portable · Consultez GitHub Releases pour les nouvelles versions
+Versions
+Prêt à rechercher des mises à jour
+Télécharger la v
+Redémarrer et installer
+Vérification
+Rechercher des mises à jour
+Téléchargement de la mise à jour
+Recherche automatique de mises à jour activée
+Recherche automatique de mises à jour désactivée
+Rechercher les mises à jour au démarrage (GitHub en lecture seule
+Copier le diagnostic
+Journal des modifications
+Signaler un bug
+Zone de danger
+Effacer toutes les données
+Toutes les données ont été effacées
+Supprimer tous les articles, ventes, paramètres et instantanés locaux
+Saisissez WIPE pour confirmer
+Effacer définitivement les données
+Saisissez un montant avec trois décimales maximum
+Vérifiez les dates de réception et les quantités par rapport à l’achat
+Marquez la dernière réception comme livrée
+Le stock en transit ne peut pas avoir de date de réception finale
+Seulement
+disponibles. Vérifiez les achats et dates de réception
+sans achat associé. Corrigez la quantité ou ajoutez l’achat manquant
+La réservation dépasse l’achat en transit associé. Vérifiez le lot et les dates
+Trop d’unités réservées
+Enregistrez d’abord le paiement et gardez les ajustements par ordre chronologique
+Expédiez ou annulez les réservations en attente avant d’enregistrer un retour
+Vérifiez les unités restantes, le montant remboursable et l’avoir sur frais
+Le paiement doit suivre la commande
+Vérifiez les dates d’expédition
+Seules les unités réservées déjà reçues peuvent être expédiées
+Vérifiez la date de paiement après annulation
+L’annulation précède l’expédition
+L’annulation ne peut pas précéder un paiement enregistré
+Aucune réservation à annuler
+Aucun article associé à la vente
+Solde de commande non valide
+Trop d’unités retournées
+Le montant ou la quantité dépasse la limite autorisée
+Version des données incompatible. Mettez Haultick à jour avant de modifier ce profil
+Électronique
+Vêtements
+Accessoires
+Objets de collection
+Saisissez un montant positif ou nul avec trois décimales maximum
+Sans catégorie
+personnalisée
+Encaissé
+Le stock ne concorde pas
+Les icônes et les achats à trois décimales nécessitent le format 6
+Les variantes, les SKU et les retours nécessitent le format 5
+SKU déjà utilisé par
+Réapprovisionnez cet article ou corrigez le SKU
+Noms ou identifiants en double
+Cette entrée nécessite le schéma 4
+Vérifiez la quantité en transit
+Vérifiez le calcul des coûts avant réception partielle
+entrées
+articles
+lots
+Devise d’affichage
+Disponible dans l’application de bureau
+Les mises à jour automatiques sont disponibles dans l’application de bureau installée
+Stock protégé
+Échec de la vérification du point de restauration
+Limite de points de restauration atteinte. Archivez d’abord les plus anciens
+Dernier instantané valide récupéré. Vérifiez vos dernières modifications
+Données locales illisibles. Restaurez une sauvegarde valide dans les paramètres
+Le stock local a changé. Rouvrez Haultick avant d’enregistrer
+Impossible de supprimer une vente liée à des retours
+Conservez la vente d’origine et les ajustements précédents sans les modifier
+Stock enregistré. Certaines anciennes sauvegardes n’ont pas pu être supprimées. Vérifiez le dossier de données
+Connexion à GitHub impossible. Vérifiez votre connexion Internet et réessayez
+Limite de requêtes GitHub atteinte. Réessayez dans quelques minutes
+Aucun flux de mises à jour publié. Consultez GitHub Releases manuellement
+Échec de la vérification. Téléchargez le dernier programme d’installation depuis GitHub Releases
+Recherche de mises à jour impossible. Réessayez plus tard
+Version portable · Téléchargez les mises à jour manuellement depuis GitHub Releases
+Les mises à jour intégrées sont disponibles dans la version installée pour Windows
+Recherche de mises à jour
+Mise à jour v
+À jour
+Prête à installer
+Instantané tournant
+Avant restauration
+Avant migration
+La sauvegarde occupe
+octets. La limite est de
+octets (25 Mio). Conservez l’original. Réduisez une copie hors ligne ou fermez l’application et copiez son dossier de données
+Choisissez un fichier JSON
+La sauvegarde a changé pendant la lecture. Sélectionnez-la à nouveau
+Sauvegarde non valide. Vérifiez le JSON et les données de stock. Aucune modification
+Échec de la vérification de la sauvegarde. Aucune modification
+Impossible de charger l’historique de récupération
+Le stock a changé depuis la préparation de cet enregistrement
+Impossible d’ouvrir le dossier de données
+Ce mois
+Cette année
+Exportez en dehors du dossier de données de l’application
+Langue
+autres produits
+achats
+mois
+ventes existantes
+alertes
+Impossible d’enregistrer la langue
+date
+Chiffre d’affaires total
+Mensuel
+Dépenses totales
+Total des ventes
+Début
+Prêt
+Enregistrements
+Avant
+Après
+Erreur
+Aide
+en attente de livraison
+Voir les détails
+Paramètres enregistrés
+Choisissez une sauvegarde Haultick à vérifier
+Lot de vente
+Vendre depuis ce lot
+Quantité insuffisante dans ce lot à la date de vente
+Choisissez un lot reçu ou le calcul automatique pour les précommandes
+choix du lot, icônes et prix d’achat à trois décimales
+Les ventes automatiques utilisent les unités disponibles les plus anciennes en premier. Le coût du lot choisi est isolé de la moyenne mobile
+Sélectionnez le lot vendu pour voir le coût et le bénéfice réels
+Choisissez parmi 20 langues dans les paramètres
+Dans Gestion, passez de la vue d’ensemble aux ventes ou au stock

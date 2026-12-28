@@ -1,0 +1,757 @@
+Xem lại
+Tổng quan
+Quản lý
+Cài đặt
+Đóng bảng
+Thao tác nhanh
+Tìm mặt hàng, danh mục, mã vận đơn hoặc thao tác
+Chưa thể hoàn tác. Hãy lưu thay đổi trước
+Không tìm thấy mặt hàng hay thao tác phù hợp
+Thao tác và mặt hàng
+Tổng quan
+Mọi thời điểm
+giao dịch bán
+Bỏ thay đổi
+Tiếp tục sửa
+Các mục chưa lưu sẽ bị mất. Chỉ có thể hoàn tác sau khi lưu
+Dòng này không còn trong danh sách đã lọc. Kiểm tra tìm kiếm hoặc xóa bộ lọc
+Không có bộ nhớ cục bộ. Hãy khởi động lại Haultick
+Phiên bản dữ liệu không được hỗ trợ
+Dữ liệu thuộc phiên bản mới hơn. Cập nhật Haultick trước khi lưu
+Không đọc được dữ liệu cục bộ. Kiểm tra thư mục dữ liệu và khởi động lại
+Dữ liệu cục bộ được bảo vệ. Xem thông báo khôi phục
+Dùng định dạng
+Nâng cấp và tiếp tục
+Định dạng
+bổ sung
+biểu tượng sản phẩm và giá mua ba chữ số thập phân
+biến thể, SKU và hàng trả lại
+Ứng dụng cũ không thể mở kho này. Phương pháp tính giá vốn không đổi
+Nếu đã có tệp kho, Haultick sẽ xác minh điểm khôi phục trước khi lưu. Khôi phục sẽ xóa các thay đổi sau đó
+Sẽ phát sinh đơn vị không khớp. Kiểm tra tồn kho và ngày mua trước
+Xem lại điều chỉnh
+Áp dụng điều chỉnh
+Kho đã thay đổi. Xem lại bản sao lưu trước khi khôi phục
+Bản xem trước đã hết hạn. Xem lại bản sao lưu
+Lưu trữ riêng các điểm khôi phục cũ có tên trong thư mục snapshots rồi thử lại
+Dữ liệu trên đĩa đã thay đổi. Mở lại Haultick
+Đang lưu. Vui lòng thử lại
+Chỉ có thể dùng thử với kho trống
+Bản sao lưu không hợp lệ hoặc không đọc được. Không có thay đổi
+Kiểm tra tên, ngày, số lượng và số tiền
+Lưu thất bại. Kiểm tra dung lượng trống và quyền truy cập
+Dùng ứng dụng máy tính để lưu điểm khôi phục đã xác minh
+Xem lại bình quân di động
+Áp dụng bình quân di động
+Chi phí tính theo ngày nhận và giao hàng. Mã, số tiền, ngày, ghi chú và cài đặt không đổi
+Cùng ngày thì tính hàng nhận trước, sau đó tính giao dịch bán theo mã
+Xác nhận dùng ngày mua làm ngày nhận cho
+đơn vị
+Cần xem lại
+đã bán trước khi nhận hàng sẽ được giữ chỗ. Xác nhận các đơn này đã thanh toán đủ và đang chờ giao
+Điểm khôi phục cục bộ đã xác minh sẽ được lưu trước. Ứng dụng cũ không mở được định dạng này. Hoàn tác hoặc dùng điểm khôi phục để quay lại
+Đã bật bình quân di động
+Đã hoàn tác
+Đã đánh dấu lô hàng đã nhận
+Giao diện sáng
+Giao diện tối
+Đã lưu tệp xuất
+Đã xác minh và lưu bản sao lưu
+Đã xác minh bản sao lưu. Không thể đặt lại lời nhắc
+Không thể kiểm tra cập nhật
+Không thể tải bản cập nhật
+Chờ quá trình lưu hiện tại hoàn tất
+Không thể khởi động lại để cập nhật
+Hãy thêm mặt hàng vào kho trước
+Giữ giao dịch bán gốc. Sửa lần trả hàng gần nhất trước
+Giữ lịch sử thanh toán và giao hàng. Vào quản lý đơn để hủy số lượng còn lại
+Đã xóa
+Giữ các bản ghi liên kết
+Đã hiểu
+Đóng
+Xóa
+sẽ xóa lịch sử mua đang được dùng bởi
+Sửa giao dịch mua hoặc xem các giao dịch bán liên quan trước
+đã giữ chỗ
+Xóa mặt hàng
+Xóa giao dịch mua
+Xóa
+Gỡ
+khỏi kho và chi phí của
+Trả hàng và hoàn tiền
+Sửa mặt hàng
+Sửa giao dịch mua
+Nhập thêm hàng
+Thêm mặt hàng
+Quản lý đơn
+Sửa giao dịch bán
+Nhân bản giao dịch
+Ghi nhận bán hàng
+mặt hàng
+Đến hạn sao lưu
+Hoàn tác thay đổi cuối
+Xuất bản sao JSON
+Đổi giao diện
+Sáng
+Tối
+Hoàn tác
+Bỏ qua
+Đóng thông báo
+Điều hướng chính
+Thoát dùng thử
+Chuyển sang chế độ sáng
+Chuyển sang chế độ tối
+Giao diện đã chọn
+Thu nhỏ
+Phóng to / Khôi phục
+Kho mẫu · Thay đổi sẽ mất khi thoát hoặc đóng Haultick
+Mở cài đặt
+Không thể mở thư mục dữ liệu
+Mở thư mục dữ liệu
+Bình quân toàn kỳ kiểu cũ
+Cần xem lại · Chờ giá vốn
+Bắt đầu bằng một lần mua hoặc khám phá cửa hàng mẫu
+Thu nhập theo ngày giao và trả hàng. Tiền mặt, tồn kho và giữ chỗ là số hiện tại
+Đã lưu bố cục
+Kỳ báo cáo
+đã đặt
+đã giao
+đã trả lại
+ròng · Phí
+Giao và trả hàng
+Xong
+Giá vốn
+Ghi giảm
+Giao hàng
+Ghi giảm
+Xem biến động
+Chi tiêu
+Doanh thu
+Lợi nhuận
+Gia dụng
+Năm nay chưa có giao dịch bán
+Chưa có dữ liệu danh mục
+Ghi nhận bán hàng để xem xu hướng tháng
+Thêm mặt hàng để so sánh danh mục
+Kiểm tra số lượng
+Hết hàng
+Sắp hết
+Lợi nhuận theo ngày giao hàng. Tiền mặt theo thanh toán và mua hàng, kể cả hàng đang về
+Tổng thu
+Đã hoàn
+Phí ghi nhận
+Giá vốn hàng bán
+Đã thu sau hoàn tiền
+Phí đã trả sau khấu trừ
+Giá mua gồm phụ phí
+Hàng tại kho gồm cả hàng giữ chỗ
+Chi phí hàng đang về
+Tiền ứng trước
+Còn phải thu
+Chi phí chưa xác định có thể thay đổi các số này. Xem giao dịch được đánh dấu trước
+Tiền ứng trước được tính vào tiền mặt trước khi giao. Khoản chưa thanh toán được tính khi thu. Phí đã trả và phí ghi nhận có thể khác nhau
+Lợi nhuận trừ giá vốn tồn kho và hàng đang về là tiền mặt ròng
+Chi trong kỳ
+Giá mua gồm vận chuyển, phụ phí và lô đang về
+Doanh thu ghi nhận
+Doanh thu hàng đã giao trước phí
+Lợi nhuận đến nay
+Lợi nhuận kỳ
+Doanh thu trừ phí và giá vốn
+Xem chi tiết
+Phí
+Chi phí
+đã ghi giảm
+Tiền mặt ròng
+Tiền thu sau hoàn tiền, trừ phí bán đã trả và tổng chi
+Biên lợi nhuận
+Lợi nhuận chia tổng doanh số
+Giá trị tồn kho
+Hàng đã nhận theo giá vốn bình quân
+Đang về
+Hàng đã nhận còn lại theo giá vốn bình quân
+Xem
+Bán ròng / Có sẵn
+Đã bán / Có sẵn
+Số lượng đã bán và hàng đã nhận còn lại
+Tổng số đã bán và còn lại
+Hàng sắp hết, hết và bán vượt tồn kho
+cảnh báo
+Bắt đầu theo dõi kho
+Thêm mặt hàng đầu tiên để theo dõi việc mua hàng, hàng đang về, doanh số và lợi nhuận tại một nơi
+Thêm mặt hàng đầu tiên
+Khôi phục bản sao lưu
+Thử kho mẫu
+Khám phá mà không lưu. Chọn Thoát chế độ mẫu để quay lại đây
+có trong kho
+giữ tại kho
+đặt trước từ hàng đang về
+tiền ứng trước
+Tổng hợp theo danh mục
+Kết quả theo tháng
+Bảng
+Cả năm
+Năm hiển thị
+Doanh thu còn lại ước tính
+Dựa trên giá bán trung bình trước đây của
+đơn vị đã nhận, chưa trừ phí
+Không còn hàng có giá
+đơn vị chưa có lịch sử bán bị loại trừ
+Mặt hàng có tổng lợi nhuận cao nhất
+Mặt hàng sẽ được xếp hạng sau lần bán đầu tiên
+đã bán ròng
+Cần chú ý
+Xem tất cả
+Không có cảnh báo tồn kho
+còn lại
+sản phẩm
+Chế độ quản lý
+Tất cả sản phẩm
+đang về
+Quá hạn
+Tất cả đơn hàng
+Sẵn sàng giao
+Đang chờ hàng
+Cần thanh toán
+Đã điều chỉnh
+Bán hàng
+Sửa
+Thao tác khác
+Thêm
+Nhân bản
+Xóa giao dịch bán
+Tìm kiếm
+Đã lọc
+Lọc
+Đặt lại
+Hiển thị thêm
+Mới thêm
+đang chờ
+Hôm qua
+Có sẵn
+Giá trị tồn kho
+Tên
+Tồn kho thấp nhất
+Lợi nhuận cao nhất
+Số dư cao nhất
+Mới nhất
+Cũ nhất
+Giá cao nhất
+Khi nhận hàng
+còn thêm
+đã giữ
+Bộ lọc tồn kho
+Bộ lọc đơn hàng
+Bảng quản lý
+Mặt hàng và chi phí
+Nhật ký bán hàng
+Bỏ lọc bảng điều khiển
+Mặt hàng đã xóa
+Cảnh báo tồn kho
+sản phẩm
+Xóa bộ lọc
+Kho hàng
+mặt hàng hoặc mã vận đơn
+Lọc theo danh mục
+Tất cả danh mục
+Lọc mặt hàng có lô đang về
+Bộ lọc mặt hàng
+Trạng thái
+Mọi trạng thái
+Sắp xếp mặt hàng
+Tổng các mặt hàng đang hiển thị
+Tổng tồn kho đang hiển thị
+Không có chuyến hàng phù hợp
+Xóa các bộ lọc
+Chưa rõ đơn vị vận chuyển
+Chọn chuyến hàng
+Nhận một phần
+Số lượng đã nhận
+Nhận hàng
+Đánh dấu đã giao
+Không có mặt hàng phù hợp
+Kho chưa có hàng
+Đã giao
+Đã mua
+đang về trong
+Đánh dấu lô đang về là đã giao
+Chọn chuyến hàng trong số
+chuyến đã đến
+Nhập thêm
+Bán
+Đổi kích thước bảng
+Kéo để đổi kích thước · Nhấp đúp để đặt lại
+giao dịch, ngày hoặc kênh bán
+Bộ lọc giao dịch bán
+Lọc theo ngày
+Đơn hàng
+Ngày đặt hàng
+Hôm nay
+Ngày kết thúc trước ngày bắt đầu
+Kênh bán
+Mọi kênh bán
+Sắp xếp giao dịch bán
+Hiển thị tất cả đơn hàng
+Hiển thị đơn hàng
+Tổng các giao dịch bán đang hiển thị
+Tổng doanh số đang hiển thị
+đã thu được
+Biên lợi nhuận
+Số lượng ròng
+đơn vị
+Không có biến động phù hợp
+Không có giao dịch phù hợp
+Chưa bán hàng
+Thêm mặt hàng vào kho trước để ghi nhận giao dịch bán
+mỗi đơn vị
+Điều chỉnh
+lần điều chỉnh
+Đã sao chép ghi chú vận đơn
+Không thể sao chép ghi chú vận đơn
+Cảnh báo khi còn
+Bình quân di động khi giao hàng
+chờ xác định giá vốn
+đã bán
+có sẵn
+Tổng chi phí
+Giá vốn trung bình
+Giá bán mỗi đơn vị · Thấp nhất
+Trung bình
+Cao nhất
+Đã trả lại toàn bộ hàng đã giao
+Đã thu hồi vốn
+lãi
+Chưa thu hồi vốn
+đơn vị nữa để hòa vốn
+trung bình sau phí
+Vượt số lượng còn lại
+Thực thu
+Lô hàng mua
+đơn vị đã giao
+Chi phí trung bình
+đơn vị đang về
+giá vốn trung bình dự kiến
+đã phân bổ cho giao dịch bán
+phụ phí
+Tổng
+Dự kiến
+đã nhận
+lô
+đang về · Khi nhận hàng
+Nhận một phần
+Sao chép ghi chú vận đơn
+Đánh dấu lô đã giao
+Xóa lô
+Ẩn
+Hiện
+lô đã hoàn tất
+Lịch sử bán hàng
+cho
+Trực tuyến
+tiền mặt
+Thẻ
+Sàn thương mại điện tử
+Hủy
+Ghi chú
+Nhập tên mặt hàng
+Giao dịch mua đã thay đổi. Mở lại mặt hàng
+Chọn nhập thêm hoặc dùng tên khác
+Đã được dùng bởi
+Sửa hoặc nhập thêm mặt hàng đó, hoặc sửa nhãn và mã SKU
+Đã cập nhật mặt hàng
+Kiểm tra số lượng và số tiền
+Đã cập nhật giao dịch mua
+Đã thêm hàng đang về
+Đã thêm mặt hàng đang về
+Đã nhập thêm hàng
+Đã thêm mặt hàng
+Tên mặt hàng
+Bạn đã mua gì
+đã tồn tại
+giá vốn trung bình
+Chỉ thêm chi tiết mua hàng. Danh mục và cảnh báo tạm thời được giữ cho đến khi bạn rời biểu mẫu
+Giữ giao dịch mua này và chọn cách tiếp tục
+Nhập thêm mặt hàng hiện có
+Tạo biến thể
+Dùng tên khác
+Nhãn biến thể
+hoặc SKU
+Không bắt buộc
+Kích cỡ, màu sắc hoặc tình trạng
+SKU (không bắt buộc
+giao dịch mua
+Thêm lô vào
+Tại
+Số lượng mua
+Đơn giá mua
+Vận chuyển / Phụ phí
+Ngày mua
+Trạng thái giao hàng
+Ngày dự kiến
+Ngày giao hàng
+Mã vận đơn / Ghi chú
+Đơn vị vận chuyển, mã vận đơn hoặc ghi chú
+danh mục
+Chọn hoặc tự nhập
+Ngưỡng cảnh báo sắp hết hàng
+Lưu làm gợi ý
+Các giao dịch mua và bán trước đây của sản phẩm này sẽ chuyển sang danh mục mới trong báo cáo. Số tiền giữ nguyên
+Giá vốn gồm phí
+Bình quân mới
+Tính vào tổng chi · Chưa tính vào hàng tồn cho đến khi nhận
+Lưu thay đổi
+Nhập hàng
+Mặt hàng đã bán
+Tìm trong kho
+Số tiền quá lớn
+Kiểm tra giá và số lượng trước
+Chọn một mặt hàng trong kho
+Kiểm tra số lượng, số tiền và thanh toán
+Đã cập nhật giao dịch bán
+Đã nhân bản giao dịch bán
+Đã ghi nhận giao dịch bán
+Chọn
+phía trên tiêu đề trang trước khi ghi nhận giao dịch bán mới. Vẫn có thể sửa các giao dịch cũ
+Giá trước đây
+Số lượng bán
+Giá bán
+Cách tính giá
+mỗi đơn vị
+giá
+Đơn giá đã làm tròn. Giữ nguyên chính xác
+tổng tiền cho đến khi bạn đổi giá hoặc số lượng
+Phí bán hàng
+Ngày bán
+đã yêu cầu
+để giao ngay
+đã giữ · Lô
+Thanh toán
+Chọn trạng thái thanh toán
+Đã thanh toán đủ
+Chưa thanh toán
+đến hạn
+ứng trước
+Phí khi thanh toán
+ngay
+Dùng
+Đã mua
+Sửa số lượng
+Thanh toán / Kênh bán
+Tiền mặt, thẻ, eBay, PayPal
+Hòa vốn
+Sửa số lượng hoặc ngày
+và đặt trước
+Ghi nhận đơn đặt trước
+Chọn ảnh PNG, JPEG hoặc WebP tối đa 8 MB
+Thử ảnh nhỏ hơn
+Biểu tượng mặt hàng
+Đổi biểu tượng
+Chọn hoặc tải lên
+Ảnh mặt hàng
+Không thể đọc ảnh này
+Đang tải
+Tải ảnh lên
+Xóa biểu tượng
+PNG, JPEG hoặc WebP tối đa 8 MB. Ảnh thu nhỏ hình vuông sẽ được lưu cùng kho hàng
+Kiểm tra giá và phí
+Đã cập nhật đơn hàng
+đã thanh toán
+Đặt trước ban đầu
+từ lô
+đã hủy
+Thao tác với đơn hàng
+Chọn thao tác
+Giao số hàng đã nhận
+Ghi nhận thanh toán đủ
+Hủy phần đặt trước còn lại
+Sửa chi tiết đơn hàng
+Tổng ban đầu
+Phí ban đầu
+Ngày hiệu lực
+Số lượng cần giao
+Ghi nhận
+đã thu và
+tiền phí
+Giải phóng
+Xác nhận bạn đã hoàn trả
+và thu hồi
+Chỉ còn phải thanh toán phần đã giao
+Thao tác này ghi nhận điều chỉnh trên máy
+Xác nhận hủy
+có thể bán
+hư hỏng
+lý do
+Sửa điều chỉnh gần nhất
+Ghi nhận điều chỉnh
+Xác nhận điều chỉnh
+Thay thế
+hoàn tiền
+Phí được hoàn
+Ghi nhận khoản hoàn trả vào ngày đó. Haultick không chuyển tiền
+Đã sửa điều chỉnh
+Đã ghi nhận điều chỉnh
+Hoàn tất hoặc hủy đặt trước và ghi nhận thanh toán trước. Chỉ có thể trả hàng đã giao và thanh toán
+Tạo điều chỉnh mới
+có thể trả
+có thể hoàn tiền
+phí có thể thu hồi
+Ưu tiên hàng giao sớm nhất. Nhập số tiền và phí thực tế được hoàn. Để phí được hoàn bằng 0 nếu không được hoàn phí
+Ngày trả hàng và hoàn tiền
+Cách xử lý
+Nhập lại hàng có thể bán
+Ghi giảm hàng hư hỏng
+Chỉ hoàn tiền
+Số tiền hoàn lại
+Lý do (không bắt buộc
+Xem lại điều chỉnh
+Đã sao chép
+Không thể sao chép. Chọn văn bản để sao chép thủ công
+Không thể mở trình duyệt. Sao chép mã để tự tra cứu
+Đơn vị vận chuyển
+Tự động
+Sao chép
+Mở
+trong trình duyệt bằng
+Theo dõi kiện hàng
+Chỉ nhập mã để theo dõi. Dùng phần Ghi chú cho các chi tiết khác
+Không có giao dịch
+giao diện · Sắp hết hàng khi còn
+Danh mục
+Kiểm tra khi khởi động
+tắt
+bật
+Bình quân cũ
+Bình quân di động
+Chi tiêu
+Hàng tồn
+Đang vận chuyển
+giao dịch bán hiện có
+bị ảnh hưởng
+Tháng
+có lợi nhuận hoặc chi phí thay đổi
+Chỉ số
+Hiện tại
+Đề xuất
+Xóa giao dịch bán
+Kiểm tra dung lượng trống và quyền truy cập tệp. Chọn thư mục ngoài thư mục dữ liệu ứng dụng
+Ghi chú phát hành
+Có gì mới trong phiên bản
+Ghi chú đầy đủ
+Không có tóm tắt cho bản cập nhật này
+Tiền tệ hiển thị (chỉ đổi ký hiệu, không quy đổi tỷ giá
+Tìm tiền tệ (USD, EUR, ILS, JPY
+Không tìm thấy tiền tệ phù hợp
+Có bản cập nhật
+Đang tải bản cập nhật
+Lịch sử khôi phục
+Các bản sao trên thiết bị này. Bản xem trước chỉ để đọc. Chọn Khôi phục và kiểm tra cả hai kho trước khi thay thế
+Không thể đọc lịch sử khôi phục. Kiểm tra thư mục dữ liệu
+Đang đọc bản sao trên máy
+Chưa có bản lưu trên máy
+Không khả dụng · Không đọc được, quá lớn hoặc không tương thích
+Xem trước
+khôi phục
+Đã cập nhật cài đặt
+Xem lại thay đổi danh mục
+Áp dụng thay đổi
+Chuyển
+Từ
+Đến
+Các giao dịch mua và bán trước đây sẽ xuất hiện cùng
+sản phẩm khác
+trong danh mục này. Số tiền giữ nguyên. Bạn có thể hoàn tác thay đổi
+Nhập tên danh mục chưa được dùng
+Đã đổi tên danh mục
+Đã thêm danh mục
+Xem lại khôi phục
+Đã xác minh bản sao lưu
+Thay thế kho hàng
+Tệp đã sửa
+Đã chọn
+Khôi phục định dạng
+nghĩa là các phiên bản cũ hơn không thể mở kho hàng này
+Thao tác này thay thế tất cả dữ liệu và cài đặt, kể cả bố cục và lời nhắc sao lưu. Lịch sử hoàn tác sẽ bị xóa. Nếu đã có hồ sơ, ứng dụng sẽ lưu một bản dự phòng trên máy trước
+Kiểm tra chỉ đọc thành công. Kho hàng và lời nhắc sao lưu không thay đổi
+Đã khôi phục bản sao lưu
+Đã sao chép thông tin gỡ lỗi (không chứa dữ liệu cá nhân
+Không thể sao chép thông tin gỡ lỗi
+Không thể mở liên kết ngoài
+Chỉ là dữ liệu mẫu. Thay đổi sẽ mất khi thoát. Sao lưu và xóa toàn bộ dữ liệu bị tắt
+Tùy chọn
+Giao diện
+hệ thống
+Đơn vị tiền tệ hiển thị đã đặt thành
+Ngưỡng cảnh báo sắp hết hàng mặc định
+Cho mặt hàng mới
+Dùng số nguyên từ 0 đến 99.999.999
+Gợi ý danh mục
+Chọn tên để đổi tên. Xóa gợi ý không làm thay đổi sản phẩm hoặc báo cáo
+Nhấp để đổi tên danh mục
+Đổi tên
+Xóa gợi ý
+Đã xóa gợi ý · Sản phẩm giữ nguyên
+Đổi tên danh mục
+Danh mục mới
+Lưu
+Thêm
+Chuyển danh mục sản phẩm
+Từ danh mục
+Chọn danh mục
+Danh mục mới (để trống để bỏ danh mục
+Đã chuyển danh mục sản phẩm
+Xem lại việc chuyển danh mục
+Sao lưu và xuất
+Đã qua
+ngày kể từ lần sao lưu JSON thủ công gần nhất
+mục mới kể từ lần sao lưu JSON thủ công gần nhất
+Nên xuất một bản sao
+Excel và CSV bao gồm
+biến động và toàn bộ lịch sử. JSON luôn bao gồm toàn bộ kho hàng
+Xuất JSON
+Khôi phục JSON
+Xác minh bản sao lưu
+Khôi phục sẽ thay thế dữ liệu và cài đặt, đồng thời xóa lịch sử hoàn tác. Hãy xuất bản sao lưu trước
+Lưu lần cuối
+Chưa có thay đổi
+trong 20 bản lưu trên máy (tự động luân phiên
+Bản xuất JSON thủ công được xác minh gần nhất
+Chưa ghi nhận
+Giữ một bản sao trên thiết bị khác
+Giới thiệu và cập nhật
+Bản di động
+100% trên máy, không lưu đám mây, không theo dõi
+Bản di động · Kiểm tra GitHub Releases để tìm phiên bản mới
+Các bản phát hành
+Sẵn sàng kiểm tra cập nhật
+Tải phiên bản
+Khởi động lại và cài đặt
+Đang kiểm tra
+Kiểm tra cập nhật
+Tải bản cập nhật
+Đã bật kiểm tra cập nhật tự động
+Đã tắt kiểm tra cập nhật tự động
+Kiểm tra cập nhật khi mở ứng dụng (chỉ đọc trên GitHub
+Sao chép thông tin gỡ lỗi
+Lịch sử thay đổi
+Báo lỗi
+Vùng nguy hiểm
+Xóa toàn bộ dữ liệu
+Đã xóa toàn bộ dữ liệu
+Xóa tất cả mặt hàng, giao dịch bán, cài đặt và bản lưu trên máy
+Nhập WIPE để xác nhận
+Xóa vĩnh viễn dữ liệu
+Nhập số tiền có tối đa ba chữ số thập phân
+Đối chiếu ngày nhận và số lượng với giao dịch mua
+Đánh dấu đợt nhận cuối đã giao
+Hàng đang về không thể có ngày nhận cuối cùng
+Chỉ còn
+có sẵn. Kiểm tra giao dịch mua và ngày nhận
+chưa khớp. Sửa số lượng hoặc ghi nhận giao dịch mua còn thiếu
+Số đặt trước vượt lượng hàng đang về tương ứng. Kiểm tra lô và ngày
+Đặt trước quá nhiều hàng
+Ghi nhận thanh toán trước và giữ các điều chỉnh theo thứ tự ngày
+Giao hoặc hủy phần đặt trước còn lại trước khi ghi nhận trả hàng
+Kiểm tra số lượng còn lại, số tiền có thể hoàn và phí được hoàn
+Thanh toán phải sau khi đặt hàng
+Kiểm tra ngày giao hàng
+Chỉ có thể giao phần hàng đặt trước đã nhận
+Kiểm tra ngày thanh toán sau khi hủy
+Ngày hủy trước ngày giao hàng
+Ngày hủy không thể trước khoản thanh toán đã ghi nhận
+Không có đặt trước để hủy
+Giao dịch bán không có mặt hàng tương ứng
+Số dư đơn hàng không hợp lệ
+Quá nhiều hàng trả lại
+Số tiền hoặc số lượng vượt giới hạn hỗ trợ
+Phiên bản dữ liệu không được hỗ trợ. Cập nhật Haultick trước khi sửa hồ sơ này
+Điện tử
+Quần áo
+Phụ kiện
+Đồ sưu tầm
+Dùng số dương hoặc 0, tối đa ba chữ số thập phân
+Chưa phân loại
+tùy chỉnh
+Đã thu
+Kho hàng không cân đối
+Biểu tượng và giá mua ba chữ số thập phân yêu cầu định dạng 6
+Biến thể, SKU và trả hàng yêu cầu định dạng 5
+SKU đã được dùng bởi
+Nhập thêm hàng đó hoặc sửa SKU
+Trùng tên hoặc mã
+Bản ghi này cần định dạng 4
+Kiểm tra lượng hàng đang về
+Xem lại cách tính giá vốn trước khi nhận một phần
+mục
+mặt hàng
+lô
+Hiển thị tiền tệ
+Có trong ứng dụng máy tính
+Có thể cập nhật tự động trong ứng dụng đã cài trên máy tính
+Kho hàng được bảo vệ
+Không xác minh được bản dự phòng
+Đã đạt giới hạn bản dự phòng. Lưu trữ bớt các bản cũ trước
+Đã khôi phục bản lưu hợp lệ cuối cùng. Kiểm tra các thay đổi gần đây
+Không đọc được dữ liệu trên máy. Khôi phục bản sao lưu hợp lệ trong Cài đặt
+Kho hàng trên máy đã thay đổi. Mở lại Haultick trước khi lưu
+Không thể xóa giao dịch bán có hàng trả lại
+Giữ nguyên giao dịch bán gốc và các điều chỉnh trước đó
+Đã lưu kho hàng. Không thể xóa một số bản sao lưu cũ. Kiểm tra thư mục dữ liệu
+Không kết nối được GitHub. Kiểm tra kết nối Internet và thử lại
+Đã đạt giới hạn yêu cầu GitHub. Thử lại sau vài phút
+Chưa có nguồn cập nhật đã công bố. Kiểm tra GitHub Releases thủ công
+Không xác minh được cập nhật. Tải bộ cài mới nhất từ GitHub Releases
+Hiện không thể kiểm tra cập nhật. Vui lòng thử lại sau
+Bản di động · Tải cập nhật thủ công từ GitHub Releases
+Có thể cập nhật trong ứng dụng ở bản Windows đã cài đặt
+Đang kiểm tra cập nhật
+Cập nhật lên phiên bản
+Đã cập nhật
+Sẵn sàng cài đặt
+Bản lưu luân phiên
+Trước khi khôi phục
+Trước khi chuyển đổi
+Bản sao lưu có
+byte. Giới hạn là
+byte (25 MiB). Giữ bản gốc. Thử thu gọn một bản sao ngoại tuyến hoặc sao chép thư mục dữ liệu khi đã đóng ứng dụng
+Chọn tệp JSON
+Bản sao lưu thay đổi khi đang đọc. Chọn lại tệp
+Bản sao lưu không hợp lệ. Kiểm tra JSON và dữ liệu kho. Không có thay đổi
+Xác minh bản sao lưu thất bại. Không có thay đổi
+Không tải được lịch sử khôi phục
+Kho hàng đã thay đổi kể từ khi chuẩn bị lưu
+Không thể mở thư mục dữ liệu
+Tháng này
+Năm nay
+Xuất ra ngoài thư mục dữ liệu ứng dụng
+Ngôn ngữ
+sản phẩm khác
+giao dịch mua
+tháng
+giao dịch bán hiện có
+cảnh báo
+Không thể lưu ngôn ngữ
+ngày
+Tổng doanh thu
+Hàng tháng
+Tổng chi
+Tổng giá bán
+Bắt đầu
+Sẵn sàng
+Bản ghi
+Trước
+Sau
+Lỗi
+Trợ giúp
+đang chờ giao
+Xem chi tiết
+Đã lưu cài đặt
+Chọn bản sao lưu Haultick để xem lại
+Bán từ
+Bán từ lô này
+Lô này không có đủ hàng vào ngày bán
+Chọn lô đã nhận hoặc dùng giá vốn tự động cho đơn đặt trước
+chọn lô, biểu tượng mặt hàng và giá mua ba chữ số thập phân
+Giao dịch tự động dùng hàng có sẵn lâu nhất trước. Chọn lô sẽ tách giá vốn lô đó khỏi giá bình quân di động
+Chọn lô đã bán để xem giá vốn và lợi nhuận thực tế
+Chọn một trong 20 ngôn ngữ trong Cài đặt
+Chuyển giữa Tổng quan, Bán hàng và Kho hàng trong Quản lý

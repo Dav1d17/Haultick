@@ -1,0 +1,757 @@
+Revisar
+Painel
+Gestão
+Configurações
+Fechar painel
+Ações rápidas
+Buscar item, categoria, código de rastreio ou ação
+Nada para desfazer. Salve uma alteração primeiro
+Nenhum item ou ação corresponde à busca
+Ações e itens
+Visão geral
+Todo o período
+venda
+Descartar alterações
+Continuar editando
+Os dados não salvos serão perdidos. Só é possível desfazer após salvar
+Esta linha não está mais na lista filtrada. Confira a busca ou limpe os filtros
+Armazenamento do aplicativo indisponível. Reinicie o Haultick
+Versão de dados incompatível
+Versão mais recente dos dados detectada. Atualize o Haultick antes de salvar
+Não foi possível ler os dados locais. Confira a pasta de dados e reinicie
+Os dados locais estão protegidos. Consulte a mensagem de recuperação
+Usar formato
+Atualizar e continuar
+Formato
+adiciona
+ícones de itens e preços de compra com três casas decimais
+variantes, SKUs e devoluções
+Versões anteriores não abrem este estoque. O método de custeio não muda
+Se houver um arquivo de estoque, o Haultick verifica um ponto de restauração antes de salvar. Restaurá-lo descarta as alterações posteriores
+Algumas unidades ficariam sem compra associada. Confira o estoque e as datas de compra
+Revisar correção
+Aplicar correção
+O estoque mudou. Confira novamente o backup antes de restaurar
+A prévia expirou. Confira o backup novamente
+Arquive os pontos de restauração antigos com nome na pasta snapshots antes de tentar de novo
+Os dados no disco mudaram. Reabra o Haultick
+Ainda salvando. Tente novamente
+A demonstração requer estoque vazio
+Backup inválido ou ilegível. Nada foi alterado
+Confira nomes, datas, quantidades e valores
+Falha ao salvar. Confira o espaço livre e as permissões
+Use o aplicativo de computador para salvar um ponto de restauração verificado
+Revisar média móvel
+Aplicar média móvel
+Os custos seguem as datas de recebimento e envio. IDs, valores, datas, notas e configurações permanecem iguais
+No mesmo dia, primeiro os recebimentos, depois as vendas por ID
+Confirmar a data de compra como data de recebimento de
+unidade
+Revisão necessária
+vendidas antes do recebimento serão reservadas. Confirme que esses pedidos foram pagos integralmente e ainda aguardam envio
+Um ponto de restauração local verificado será salvo primeiro. Versões anteriores não abrem este formato. Use Desfazer ou restaure esse ponto para voltar
+Média móvel ativada
+Alteração desfeita
+Lote marcado como entregue
+Tema claro
+Tema escuro
+Exportação salva
+Backup verificado e salvo
+Backup verificado. Não foi possível redefinir o lembrete
+Não foi possível verificar atualizações
+Não foi possível baixar a atualização
+Aguarde o término do salvamento
+Não foi possível reiniciar para instalar a atualização
+Adicione um item ao estoque primeiro
+Mantenha a venda original. Corrija primeiro a última devolução
+Mantenha o histórico de pagamentos e envios. Gerencie o pedido para cancelar as unidades pendentes
+Excluído
+Manter registros vinculados
+Entendi
+Fechar
+Excluir este registro de
+removeria o histórico de compras usado por
+Corrija a compra ou revise as vendas vinculadas primeiro
+reservadas
+Excluir item
+Excluir compra
+Excluir
+Remover
+do estoque e dos gastos de
+Devoluções e reembolsos
+Editar item
+Editar compra
+Repor item
+Adicionar item
+Gerenciar pedido
+Editar venda
+Duplicar venda
+Registrar venda
+item
+Backup pendente
+Desfazer última alteração
+Exportar backup JSON
+Alternar tema
+Claro
+Escuro
+Desfazer
+Dispensar
+Fechar notificação
+Navegação principal
+Sair da demonstração
+Usar modo claro
+Usar modo escuro
+Tema selecionado
+Minimizar
+Maximizar / Restaurar
+Estoque de exemplo · As alterações somem ao sair da demonstração ou fechar o Haultick
+Abrir configurações
+Não é possível abrir a pasta de dados
+Abrir pasta de dados
+Média histórica anterior
+Revisar · Custo pendente
+Comece com uma compra ou explore uma loja de exemplo
+Receita por data de envio e devolução. Caixa, estoque e reservas atuais
+Layout salvo
+Período do relatório
+pedidas
+enviadas
+devolvidas
+líquidas · Taxas
+Envios e devoluções
+Concluído
+CMV
+Baixas
+Envio
+Baixa
+Ver movimentações
+Gastos
+Receita
+Lucro
+Casa
+Nenhuma venda neste ano
+Ainda não há dados por categoria
+Registre uma venda para ver as tendências mensais
+Adicione um item para comparar categorias
+Conferir qtd.
+Esgotado
+Estoque baixo
+O lucro acompanha os envios. O caixa acompanha os pagamentos e as compras, inclusive o estoque em trânsito
+Recebimentos brutos
+Reembolsado
+Taxas reconhecidas
+Custo das mercadorias vendidas
+Recebido após reembolsos
+Taxas pagas após créditos
+Compras com adicionais
+Estoque físico com reservas
+Custo em trânsito
+Adiantamentos em caixa
+Saldo a receber
+Custos pendentes podem alterar estes valores. Revise primeiro as vendas sinalizadas
+Os adiantamentos entram no caixa antes do envio. Os saldos em aberto entram no recebimento. As taxas pagas e reconhecidas podem diferir
+O lucro menos os custos do estoque disponível e em trânsito resulta no caixa líquido
+Gastos do período
+Compras com frete, adicionais e lotes em trânsito
+Receita reconhecida
+Receita das unidades enviadas antes das taxas
+Lucro acumulado
+Lucro do período
+Receita menos taxas e custo das mercadorias vendidas
+Ver detalhes
+Taxas
+Custo
+em baixas
+Caixa líquido
+Recebimentos após reembolsos menos taxas de venda pagas e gastos totais
+Margem de lucro
+Lucro dividido pelas vendas brutas
+Valor restante
+Estoque recebido a custo ponderado
+Em trânsito
+Estoque recebido restante a custo ponderado
+Ver
+Venda líquida | Disponível
+Vendido | Disponível
+Unidades vendidas e estoque recebido restante
+Unidades vendidas e restantes de todos os itens
+Itens com estoque baixo, esgotados ou vendidos em excesso
+alerta
+Comece a controlar seu estoque
+Adicione o primeiro item para acompanhar compras, entregas em trânsito, vendas e lucros em um só lugar
+Adicionar primeiro item
+Restaurar backup
+Testar estoque de exemplo
+Explore sem salvar. Selecione Sair da demonstração para voltar aqui
+em estoque
+reservadas aqui
+em trânsito reservadas
+adiantamentos
+Resumo por categoria
+Desempenho mensal
+Tabela
+Ano completo
+Ano do gráfico
+Vendas restantes estimadas
+Com base nas médias unitárias anteriores de
+unidades recebidas, antes das taxas
+Não há estoque restante com preço
+unidades sem histórico de vendas excluídas
+Itens com maior lucro total
+A classificação aparecerá aqui após a primeira venda
+vendas líquidas
+Requer atenção
+Ver tudo
+Sem alertas de estoque
+restantes
+produto
+Visões de gestão
+Todos os produtos
+A caminho
+Em atraso
+Todos os pedidos
+Prontos para envio
+Aguardando estoque
+A receber
+Ajustados
+Vendas
+Editar
+Mais ações
+Mais
+Duplicar
+Excluir venda
+Buscar
+Filtrado
+Filtrar
+Redefinir
+Mostrar mais
+Adicionados recentemente
+em espera
+Ontem
+Em estoque
+Valor do estoque
+Nome
+Menor estoque
+Maior lucro
+Maior saldo
+Mais recentes
+Mais antigos
+Maior preço
+No recebimento
+a mais disponíveis
+retidas
+Filtros de estoque
+Filtros de pedidos
+Painel de gestão
+Itens e custos
+Registro de vendas
+Limpar filtro do painel
+Item excluído
+Alertas de estoque
+produtos
+Limpar filtro
+Estoque
+itens ou rastreio
+Filtrar por categoria
+Todas as categorias
+Filtrar itens com lotes em trânsito
+Filtros de itens
+Status
+Todos os status
+Ordenar itens
+Totais dos itens visíveis
+Totais do estoque visível
+Nenhum envio encontrado
+Limpar filtros
+Transportadora desconhecida
+Escolher envio
+Recebimento parcial
+Unidades recebidas
+Receber
+Marcar como entregue
+Nenhum item encontrado
+Estoque vazio
+Entregues
+Compradas
+em trânsito em
+Marcar lote em trânsito como entregue
+Escolha quais dos
+envios chegaram
+Repor
+Vender
+Redimensionar painéis
+Arraste para ajustar · Clique duas vezes para redefinir
+vendas, datas ou canais
+Filtros de vendas
+Data de referência
+Pedido
+Data do pedido
+Hoje
+A data final é anterior à inicial
+Canal
+Todos os canais
+Ordenar vendas
+Mostrar todos os pedidos
+Mostrar pedidos
+Totais das vendas exibidas
+Totais das vendas visíveis
+Receita
+Margem
+Unidades líquidas
+unidades
+Nenhuma movimentação encontrada
+Nenhuma venda encontrada
+Ainda não há vendas
+Adicione um item ao estoque para ativar Registrar venda
+cada
+Ajuste
+ajustes
+Nota de rastreio copiada
+Não foi possível copiar a nota de rastreio
+Alerta com
+Média móvel no envio
+custo pendente
+vendidas
+disponíveis
+Custo total
+Custo médio unitário
+Preço por unidade · Mín.
+Média
+Máx.
+Todas as unidades enviadas foram devolvidas
+Custos cobertos
+de excedente
+Custos ainda não recuperados
+unidades a mais para cobrir os custos
+em média após taxas
+Excede o estoque restante
+Recebimentos líquidos
+Lotes de compra
+unidades recebidas
+Custo médio
+unidades em trânsito
+custo médio est.
+atribuído às vendas
+extra
+Total
+Previsto
+recebidas
+lote
+em trânsito · No recebimento
+Receber parte
+Copiar nota de rastreio
+Marcar lote como entregue
+Excluir lote
+Ocultar
+Mostrar
+lotes concluídos
+Histórico de vendas
+por
+Online
+Dinheiro
+Cartão
+Marketplace
+Cancelar
+Notas
+Digite o nome do item
+Esta compra mudou. Reabra o item
+Escolha repor ou use outro nome
+Já usado por
+Edite ou reponha esse item ou corrija o rótulo e o SKU
+Item atualizado
+Confira a quantidade e os valores
+Compra atualizada
+Estoque em trânsito adicionado
+Item em trânsito adicionado
+Estoque adicionado
+Item adicionado
+Nome do item
+O que você comprou
+já existe
+custo médio
+Só os dados da compra serão adicionados. A categoria e o alerta do rascunho ficam salvos até você sair do formulário
+Mantenha esta compra e escolha como continuar
+Repor item existente
+Criar variante
+Usar outro nome
+Rótulo da variante
+ou SKU
+Opcional
+Tamanho, cor ou estado
+SKU (opcional
+compra
+Adicionando lote a
+a
+Qtd. comprada
+Custo unitário
+Frete / Adicional
+Data de compra
+Status da entrega
+Data prevista
+Data de entrega
+Rastreio / Nota
+Transportadora, código de rastreio ou nota
+categorias
+Escolha ou digite uma opção
+Limite de estoque baixo
+Salvar como sugestão
+As compras e vendas anteriores deste produto passarão para a nova categoria nos relatórios. Os valores não mudam
+Custo unitário final
+Nova média
+Incluído nos gastos totais · Fora do estoque restante até a entrega
+Salvar alterações
+Adicionar estoque
+Item vendido
+Buscar no estoque
+Valor muito alto
+Confira primeiro o preço e a quantidade
+Escolha um item do estoque
+Confira a quantidade, os valores e o pagamento
+Venda atualizada
+Venda duplicada
+Venda registrada
+Escolha
+acima do título da página antes de registrar novas vendas. Os registros existentes continuam disponíveis para correção
+Preços anteriores
+Qtd. vendida
+Preço de venda
+Modo de preço
+por unidade
+preço
+Preço unitário arredondado. Mantemos o total exato de
+até você alterar o preço ou a quantidade
+Taxas de venda
+Data da venda
+solicitadas
+para enviar agora
+reservadas · Lote
+Pagamento
+Escolha o status do pagamento
+Pago integralmente
+Não pago
+a receber
+adiantamento
+Taxas no pagamento
+agora
+Usar
+Compradas
+Corrigir quantidade
+Pagamento / Canal
+Dinheiro, cartão, eBay, PayPal
+Ponto de equilíbrio
+Corrigir quantidade ou data
+e reservar
+Registrar pré-venda
+Escolha uma imagem PNG, JPEG ou WebP de até 8 MB
+Tente uma imagem menor
+Ícone do item
+Trocar ícone
+Escolher ou enviar
+Imagem do item
+Não foi possível ler esta imagem
+Carregando
+Enviar imagem
+Remover ícone
+PNG, JPEG ou WebP de até 8 MB. Uma miniatura quadrada fica salva no estoque
+Confira o preço e as taxas
+Pedido atualizado
+pago
+Reserva original
+do lote
+canceladas
+Ação do pedido
+Escolher uma ação
+Enviar unidades recebidas
+Registrar pagamento integral
+Cancelar reserva restante
+Corrigir dados do pedido
+Total original
+Taxas originais
+Data efetiva
+Unidades a enviar
+Registrar
+recebidos e
+em taxas
+Liberar
+Confirme que reembolsou
+e recuperou
+Só resta pagar o valor das unidades enviadas
+O ajuste é registrado localmente
+Confirmar cancelamento
+para revenda
+danificado
+motivo
+Corrigir último ajuste
+Registrar ajuste
+Confirmar ajuste
+Substituindo
+reembolso
+Crédito de taxas
+O reembolso é registrado nessa data. O Haultick não envia dinheiro
+Ajuste corrigido
+Ajuste registrado
+Conclua ou cancele as reservas e registre o pagamento primeiro. Só é possível devolver unidades pagas e enviadas
+Iniciar novo ajuste
+podem ser devolvidas
+reembolsável
+taxas recuperáveis
+Primeiro as unidades enviadas há mais tempo. Informe o reembolso e o crédito reais. Deixe o crédito em zero se as taxas foram retidas
+Data da devolução e do reembolso
+Destino
+Repor unidades para revenda
+Dar baixa por danos
+Apenas reembolso
+Valor do reembolso
+Motivo (opcional
+Revisar ajuste
+Copiado
+Não foi possível copiar. Selecione o texto para copiá-lo manualmente
+Não foi possível abrir o navegador. Copie o código para rastrear manualmente
+Transportadora
+Automático
+Copiar
+Abrir
+no navegador com
+Rastrear pacote
+Para rastrear, digite apenas o código. Use Notas para outros detalhes
+Sem transações
+tema · Estoque baixo com
+Categoria
+Verificar atualizações ao iniciar
+desativado
+ativado
+Média anterior
+Média móvel
+Gastos
+Estoque
+Em trânsito
+venda existente
+afetadas
+Mês
+com alterações de lucro ou custo
+Indicador
+Atual
+Proposto
+Remover venda
+Confira o espaço livre e as permissões. Escolha uma pasta fora da pasta de dados do aplicativo
+Notas da versão
+Novidades da v
+Notas completas
+Não há resumo desta atualização
+Moeda de exibição (apenas símbolo, sem conversão
+Buscar moeda (USD, EUR, ILS, JPY
+Nenhuma moeda encontrada
+Atualização disponível
+Baixando atualização
+Histórico de recuperação
+Cópias locais neste dispositivo. A prévia é somente leitura. Escolha Restaurar e confira os dois estoques antes de substituir
+Não é possível ler o histórico de recuperação. Confira a pasta de dados
+Lendo cópias locais
+Ainda não há cópias locais
+Indisponível · Ilegível, muito grande ou incompatível
+Prévia
+Restaurar
+Configurações atualizadas
+Revisar mudança de categoria
+Aplicar alteração
+Mover
+De
+Para
+As vendas e compras anteriores aparecerão junto com
+outro produto
+nesta categoria. Os valores não mudam. Você pode desfazer essa alteração
+Digite um nome de categoria exclusivo
+Categoria renomeada
+Categoria adicionada
+Revisar restauração
+Backup verificado
+Substituir estoque
+Arquivo modificado
+Selecionado
+Restaurar o formato
+impede que versões anteriores abram este estoque
+Todos os registros e configurações serão substituídos, inclusive layout e lembretes de backup. O histórico de desfazer será apagado. Se houver um perfil, salvaremos antes um ponto de restauração local
+Verificação somente leitura concluída. O estoque e o lembrete de backup não mudaram
+Backup restaurado
+Dados de diagnóstico copiados (sem dados privados
+Não foi possível copiar os dados de diagnóstico
+Não foi possível abrir o link externo
+Apenas demonstração. As alterações somem ao sair. Backups e exclusão total estão desativados
+Preferências
+Aparência
+Sistema
+Moeda de exibição definida como
+Alerta padrão de estoque baixo
+Para novos itens
+Use um número inteiro de 0 a 99.999.999
+Sugestões de categorias
+Selecione um nome para renomeá-lo. Remover uma sugestão não altera produtos nem relatórios
+Clique para renomear a categoria
+Renomear
+Remover sugestão
+Sugestão removida · Produtos inalterados
+Renomear categoria
+Nova categoria
+Salvar
+Adicionar
+Reatribuir produtos
+Categoria de origem
+Escolher categoria
+Nova categoria (deixe em branco para remover
+Produtos reatribuídos
+Revisar reatribuição
+Backup e exportação
+Já se passaram
+dias desde o último backup manual em JSON
+novos registros desde o último backup manual em JSON
+Considere exportar uma cópia
+Excel e CSV incluem
+movimentações e todo o histórico. O JSON sempre inclui o estoque completo
+Exportar JSON
+Restaurar JSON
+Verificar backup
+A restauração substitui registros e configurações e limpa o histórico de desfazer. Exporte um backup primeiro
+Último salvamento
+Nenhuma alteração ainda
+de 20 cópias locais (rotação automática
+Última exportação manual em JSON verificada
+Nenhuma registrada
+Mantenha uma cópia em outro dispositivo
+Sobre e atualizações
+Portátil
+100% local, sem nuvem nem rastreamento
+Versão portátil · Consulte o GitHub Releases para ver novas versões
+Versões
+Pronto para verificar atualizações
+Baixar v
+Reiniciar e instalar
+Verificando
+Verificar atualizações
+Download da atualização
+Verificação automática de atualizações ativada
+Verificação automática de atualizações desativada
+Verificar atualizações ao iniciar (consulta ao GitHub somente leitura
+Copiar diagnóstico
+Histórico de alterações
+Relatar erro
+Zona de risco
+Apagar todos os dados
+Todos os dados apagados
+Excluir todos os itens, vendas, configurações e cópias locais
+Digite WIPE para confirmar
+Apagar dados permanentemente
+Digite um valor com até três casas decimais
+Compare as datas e quantidades recebidas com a compra
+Marque o recebimento final como entregue
+O estoque em trânsito não pode ter data final de recebimento
+Apenas
+disponíveis. Confira as compras e datas de recebimento
+sem compra associada. Corrija a quantidade ou registre a compra que falta
+A reserva excede a compra em trânsito associada. Confira o lote e as datas
+Unidades reservadas em excesso
+Registre o pagamento primeiro e mantenha os ajustes em ordem cronológica
+Atenda ou cancele as reservas pendentes antes de registrar uma devolução
+Confira as unidades restantes, o valor reembolsável e o crédito de taxas
+O pagamento deve ocorrer após o pedido
+Confira as datas de envio
+Só é possível enviar unidades reservadas já recebidas
+Confira a data de pagamento após o cancelamento
+O cancelamento é anterior ao envio
+O cancelamento não pode ser anterior a um pagamento registrado
+Nenhuma reserva para cancelar
+A venda não tem item associado
+Saldo do pedido inválido
+Unidades devolvidas em excesso
+O valor ou a quantidade excede o limite permitido
+Versão de dados incompatível. Atualize o Haultick antes de alterar este perfil
+Eletrônicos
+Roupas
+Acessórios
+Colecionáveis
+Use um valor positivo ou zero com até três casas decimais
+Sem categoria
+personalizada
+Recebido
+O estoque não confere
+Ícones e compras com três casas decimais exigem o formato 6
+Variantes, SKUs e devoluções exigem o formato 5
+SKU já usado por
+Reponha o item ou corrija o SKU
+Nomes ou IDs duplicados
+Este registro exige o esquema 4
+Confira a quantidade em trânsito
+Revise o custeio antes do recebimento parcial
+registros
+itens
+lotes
+Moeda de exibição
+Disponível no aplicativo de computador
+As atualizações automáticas estão disponíveis no aplicativo de computador instalado
+Estoque protegido
+Falha ao verificar o ponto de restauração
+Limite de pontos de restauração atingido. Arquive os mais antigos primeiro
+Última cópia válida recuperada. Confira as alterações recentes
+Dados locais ilegíveis. Restaure um backup válido nas configurações
+O estoque local mudou. Reabra o Haultick antes de salvar
+Não é possível excluir uma venda com devoluções vinculadas
+Mantenha a venda original e os ajustes anteriores intactos
+Estoque salvo. Não foi possível remover alguns backups antigos. Confira a pasta de dados
+Não foi possível acessar o GitHub. Confira sua conexão com a internet e tente novamente
+Limite de solicitações do GitHub atingido. Tente de novo em alguns minutos
+Nenhum canal de atualização publicado. Confira o GitHub Releases manualmente
+Falha na verificação da atualização. Baixe o instalador mais recente no GitHub Releases
+Não foi possível verificar se há atualizações agora. Tente novamente mais tarde
+Versão portátil · Baixe as atualizações manualmente no GitHub Releases
+As atualizações pelo aplicativo estão disponíveis na versão instalada para Windows
+Verificando atualizações
+Atualização v
+Atualizado
+Pronta para instalar
+Cópia rotativa
+Antes da restauração
+Antes da migração
+O backup tem
+bytes. O limite é de
+bytes (25 MiB). Guarde o original. Compacte uma cópia offline ou feche o aplicativo e copie a pasta de dados
+Escolha um arquivo JSON
+O backup mudou durante a leitura. Selecione-o novamente
+Backup inválido. Confira o JSON e os registros de estoque. Nada foi alterado
+Falha ao verificar o backup. Nada foi alterado
+Não foi possível carregar o histórico de recuperação
+O estoque mudou após a preparação deste salvamento
+Não foi possível abrir a pasta de dados
+Este mês
+Este ano
+Exporte para fora da pasta de dados do aplicativo
+Idioma
+outros produtos
+compras
+meses
+vendas existentes
+alertas
+Não foi possível salvar o idioma
+data
+Receita total
+Mensal
+Total gasto
+Total vendido
+Início
+Pronto
+Registros
+Antes
+Depois
+Erro
+Ajuda
+aguardando entrega
+Ver detalhes
+Configurações salvas
+Escolha um backup do Haultick para revisar
+Vender de
+Vender deste lote
+Unidades insuficientes neste lote na data da venda
+Escolha um lote recebido ou use o custo automático para pré-vendas
+seleção de lotes, ícones e preços de compra com três casas decimais
+As vendas automáticas usam as unidades disponíveis mais antigas primeiro. Escolher um lote separa seu custo da média móvel
+Escolha o lote vendido para ver o custo e o lucro reais
+Escolha entre 20 idiomas nas configurações
+Na gestão, alterne entre visão geral, vendas e estoque

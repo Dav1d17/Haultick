@@ -170,6 +170,11 @@ try {
       win.webContents.setZoomFactor(factor)
     }, factor)
     await shot('narrow-' + factor)
+    await press('Inventory')
+    await shot('inventory-' + factor)
+    await press('Sales')
+    await shot('sales-' + factor)
+    await press('Overview')
     if (factor === 1.5) {
       await button('Sales Log · 0').press('Enter')
       await shot('narrow-sales')

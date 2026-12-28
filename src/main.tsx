@@ -1,3 +1,5 @@
+import { categoryText, tr, translatedMessage } from './i18n'
+import { language, rtl, setLanguage, type Language } from './language'
 import { useLayoutEffect, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -17,12 +19,13 @@ import {
   TriangleAlert,
   FolderOpen,
 } from 'lucide-react'
-import { blank, demo, categoryLabel, money, batchCost, calculate, markBatchDelivered, needsBackupNudge, norm, today } from './model'
+import { blank, needsFormat6, demo, categoryLabel, money, batchCost, calculate, markBatchDelivered, needsBackupNudge, norm, today } from './model'
 import { conversion } from './ledger'
 import { trackingMatches } from './tracking'
 import { changes, count, Review, Impact, backupError, type Question, type Ask } from './Review'
 import { periodReport, periods, type Period } from './reporting'
 import { Dashboard } from './Dashboard'
+import { ManagementViews, type ManagementView } from './ManagementViews'
 import { Management, Details, type Panel, type Remove, type Scope } from './Management'
 import { ReturnForm } from './ReturnForm'
 import { OrderForm } from './OrderForm'
@@ -85,7 +88,7 @@ function Modal({
         <h2 dir="auto" title={title} className="dialogTitle selectable">
           {title}
         </h2>
-        <button title="Close panel" aria-label="Close panel" className="icon" onClick={close}>
+        <button title={tr("Close panel")} aria-label={tr("Close panel")} className="icon" onClick={close}>
           <X />
         </button>
       </div>
@@ -122,10 +125,10 @@ function Commands({ actions, items }: { actions: Choice[]; items: Choice[] }) {
       <div className="commandsSearch">
         <input
           dir="auto"
-          role="combobox" aria-label="Quick actions" aria-controls="command-list"
+          role="combobox" aria-label={tr("Quick actions")} aria-controls="command-list"
           aria-expanded="true" aria-autocomplete="list"
           aria-activedescendant={matches[index] ? 'command-' + index : undefined}
-          placeholder="Find an item, category, tracking #, or action…"
+          placeholder={tr("Find an item, category, tracking #, or action…")}
           value={query}
           onChange={(e) => {
             search(e.target.value)
@@ -148,9 +151,9 @@ function Commands({ actions, items }: { actions: Choice[]; items: Choice[] }) {
           }}
         />
       </div>
-      {!matches.length && <p>{q.includes('undo')
-        ? 'Nothing to undo. Save a change first.' : 'No items or actions match your search.'}</p>}
-      <div id="command-list" role="listbox" aria-label="Actions and items">
+      {!matches.length && <p>{q.includes(norm(tr('undo')))
+        ? tr('Nothing to undo. Save a change first.') : tr('No items or actions match your search.')}</p>}
+      <div id="command-list" role="listbox" aria-label={tr("Actions and items")}>
       {matches.map(({ label, run, hint, tag }, j) => (
         <button role="option" tabIndex={-1} aria-selected={j === index} onMouseDown={e => e.preventDefault()} id={'command-' + j} key={j} className={j === index ? 'selected' : ''} onClick={run}>
           <bdi className="truncate">{label}</bdi>
@@ -163,6 +166,11 @@ function Commands({ actions, items }: { actions: Choice[]; items: Choice[] }) {
 }
 
 function App() {
+  const [selectedLanguage, selectLanguage] = useState(language)
+  useLayoutEffect(() => {
+    document.documentElement.lang = selectedLanguage
+    document.documentElement.dir = rtl() ? 'rtl' : 'ltr'
+  }, [selectedLanguage])
   const session = useRef<InventorySession | null>(null)
   const [state, syncState] = useState<State>(() => ({
     data: blank(),
@@ -178,6 +186,7 @@ function App() {
   const [ready, start] = useState(false)
   const [appInfo, setAppInfo] = useState<AppInfo | null>(null)
   const [updateState, setUpdateState] = useState<UpdateState | null>(null)
+  const [view, setView] = useState<ManagementView>('Overview')
   const [page, navigate] = useState(0),
     [panel, open] = useState<Panel | null>(null),
     [scope, setScope] = useState<Scope>({})
@@ -221,8 +230,8 @@ function App() {
     if (writing.current) return
     const dirty = recording && !!document.querySelector('dialog[data-recording]') && initial.current !== draftState()
     if (dirty && !await ask({
-      title: 'Discard changes?', cancel: 'Keep editing', accept: 'Discard changes',
-      content: 'Your unsaved entries will be lost. Undo only works after saving.',
+      title: tr('Discard changes?'), cancel: tr('Keep editing'), accept: tr('Discard changes'),
+      content: tr('Your unsaved entries will be lost. Undo only works after saving.'),
     })) {
       requestAnimationFrame(() => lastField.current?.focus({ preventScroll: true }))
       return
@@ -237,8 +246,9 @@ function App() {
     if (!panel) {
       if (origin.current && !origin.current.isConnected && page) {
         if (origin.current.classList.contains('entryMain'))
-          message({ text: 'This row is no longer in the filtered list. Check the search or clear filters.' })
-        document.getElementById('inventorySearch')?.focus()
+          message({ text: tr('This row is no longer in the filtered list. Check the search or clear filters.') })
+        const searches = document.querySelectorAll<HTMLInputElement>('.management input[type=search]')
+        Array.from(searches).find(input => input.getClientRects().length)?.focus()
       } else origin.current?.focus({ preventScroll: true })
       origin.current = null
     }
@@ -257,7 +267,8 @@ function App() {
   const notify = (text: string, issue = false) => message({ text, issue })
   const add = () => open({ kind: 'item' })
   const sell = () => open({ kind: 'sale' })
-  const go = (n: number, initial: Scope = {}) => {
+  const go = (n: number, initial: Scope = {}, next: ManagementView = 'Overview') => {
+    setView(next)
     navigate(n)
     setScope(initial)
     close()
@@ -273,7 +284,7 @@ function App() {
       if (d.items.length || d.sales.length) return
       real.current = session.current
       session.current = new InventorySession({
-        data: demo({ ...blank(), theme: d.theme, currency: d.currency }),
+        data: demo({ ...blank(), schemaVersion: 6, theme: d.theme, currency: d.currency }),
         revision: 'sample', warning: '', saved: 0, snapshots: 0,
       }, {
         restore: async () => null,
@@ -308,7 +319,7 @@ function App() {
     const warn = (w: string) => syncState((old) => ({ ...old, warning: w }))
     let unsubscribeUpdater: (() => void) | undefined
     if (!api) {
-      warn('Desktop storage unavailable. Restart Haultick.')
+      warn(tr('Desktop storage unavailable. Restart Haultick.'))
       start(true)
     } else {
       api
@@ -329,8 +340,8 @@ function App() {
         .catch((e) => {
           warn(
             String(e).includes('Unsupported data version')
-              ? 'Newer data version detected. Update Haultick before saving.'
-              : 'Could not read local data. Check the data folder and restart.',
+              ? tr('Newer data version detected. Update Haultick before saving.')
+              : tr('Could not read local data. Check the data folder and restart.'),
           )
         })
         .finally(() => start(true))
@@ -359,18 +370,22 @@ function App() {
     if (renderedSession !== session.current) return false
     if (sample && ['meta', 'restore', 'wipe', 'demo'].includes(mode)) return false
     if (!session.current || (blocked && mode !== 'wipe' && mode !== 'restore')) {
-      notify('Local data is protected. Check the recovery message.', true)
+      notify(tr('Local data is protected. Check the recovery message.'), true)
       return false
     }
-    if (mode === 'edit' && d.schemaVersion === 4 &&
-        (next.sales.some(s => s.returns) || next.items.some(i => i.sku || i.variant))) {
-      next = {...next,schemaVersion:5}
+    const upgradeFormat = mode === 'edit' && d.schemaVersion < 6 && needsFormat6(next)
+    if (upgradeFormat || (mode === 'edit' && d.schemaVersion === 4 &&
+        (next.sales.some(s => s.returns) || next.items.some(i => i.sku || i.variant)))) {
+      next = upgradeFormat
+        ? { ...next, schemaVersion: 6, ...(r.legacy ? { legacyCosting: true as const } : {}) }
+        : { ...next, schemaVersion: 5 }
       let proposed
       try { proposed = calculate(next) }
-      catch (e) { notify((e as Error).message,true); return false }
-      if (!await ask({title:'Use format 5?', accept:'Upgrade and continue',content:<>
-        <p>Format 4 → 5 adds variants, SKUs and returns. Older apps cannot open this inventory. Moving-average costing stays the same.</p>
-        <p>Haultick verifies a checkpoint of the original file before saving. Restore it to roll back and lose subsequent changes.</p>
+      catch (e) { notify(translatedMessage((e as Error).message),true); return false }
+      if (!sample && !await ask({title:tr('Use format ') + next.schemaVersion + '?', accept:tr('Upgrade and continue'),content:<>
+        <p>{tr("Format ")}{d.schemaVersion} → {next.schemaVersion}{tr(" adds ")}{upgradeFormat
+          ? tr('batch selection, item icons and three-decimal purchase prices') : tr('variants, SKUs and returns')}{tr(". Older apps cannot open this inventory. Your costing method stays the same.")}</p>
+        <p>{tr("If an inventory file exists, Haultick verifies a checkpoint before saving. Restoring it discards subsequent changes.")}</p>
         <Impact before={r} after={proposed} /></>})) return false
     }
     if (panel?.kind !== 'return' && (mode === 'edit' || mode === 'stay') && (d.sales.length || panel?.kind === 'item' && panel.batch)) {
@@ -378,17 +393,17 @@ function App() {
         const proposed = calculate(next)
         if (r.legacy && proposed.items.some(i => i.unmatched >
           (r.items.find(old => old.id === i.id)?.unmatched ?? 0))) {
-          notify('This would add unmatched units. Review stock and purchase dates first.', true)
+          notify(tr('This would add unmatched units. Review stock and purchase dates first.'), true)
           return false
         }
         const purchase = panel?.kind === 'item' && panel.batch
         const corrected = purchase && (proposed.spent !== r.spent || proposed.left !== r.left ||
           proposed.onTheWay !== r.onTheWay || proposed.stock !== r.stock)
         if ((corrected || changes(r, proposed).affected.length) &&
-            !await ask({ title: 'Review correction', accept: 'Apply correction',
+            !await ask({ title: tr('Review correction'), accept: tr('Apply correction'),
               content: <Impact before={r} after={proposed} /> })) return false
       } catch (e) {
-        notify((e as Error).message, true)
+        notify(translatedMessage((e as Error).message), true)
         return false
       }
     }
@@ -397,7 +412,7 @@ function App() {
       if (renderedSession !== session.current) return false
       const result = await session.current.save(generation, next, mode)
       if (!result) {
-        if (mode === 'restore') notify('Inventory changed. Review the backup again before restoring.', true)
+        if (mode === 'restore') notify(tr('Inventory changed. Review the backup again before restoring.'), true)
         return false
       }
       // The main process can deliver a close request between the IPC receipt
@@ -423,16 +438,16 @@ function App() {
       return true
     } catch (e) {
       const reason = String(e)
-      if (reason.includes('Preview changed')) notify('The preview expired. Review the backup again.', true)
-      else if (reason.includes('Checkpoint limit')) notify('Archive older named checkpoints in the snapshots folder before retrying.', true)
-      else if (reason.includes('changed')) notify('Data changed on disk. Reopen Haultick.', true)
-      else if (reason.includes('Still saving')) notify('Still saving. Please retry.', true)
-      else if (reason.includes('Inventory is not empty')) notify('Demo requires empty inventory.', true)
+      if (reason.includes('Preview changed')) notify(tr('The preview expired. Review the backup again.'), true)
+      else if (reason.includes('Checkpoint limit')) notify(tr('Archive older named checkpoints in the snapshots folder before retrying.'), true)
+      else if (reason.includes('changed')) notify(tr('Data changed on disk. Reopen Haultick.'), true)
+      else if (reason.includes('Still saving')) notify(tr('Still saving. Please retry.'), true)
+      else if (reason.includes('Inventory is not empty')) notify(tr('Demo requires empty inventory.'), true)
       else if (reason.includes('Invalid backup'))
-        notify('Invalid or unreadable backup. No changes made.', true)
+        notify(tr('Invalid or unreadable backup. No changes made.'), true)
       else if (reason.includes('Invalid inventory'))
-        notify('Check names, dates, quantities and amounts.', true)
-      else notify('Save failed. Check free space and permissions.', true)
+        notify(tr('Check names, dates, quantities and amounts.'), true)
+      else notify(tr('Save failed. Check free space and permissions.'), true)
       return false
     } finally {
       writing.current--
@@ -440,49 +455,47 @@ function App() {
   }
 
   const upgrade = async () => {
-    if (!window.haultick) return notify('Use the desktop app to save a verified checkpoint.', true)
+    if (!window.haultick) return notify(tr('Use the desktop app to save a verified checkpoint.'), true)
     try {
       const next = conversion(d)
       const proposed = calculate(next)
       const undated = d.items.flatMap(i => i.batches).filter(b => b.deliveryStatus === 'in_stock' && !b.deliveredDate)
       if (await ask({
-        title: 'Review moving average', accept: 'Apply moving average',
+        title: tr('Review moving average'), accept: tr('Apply moving average'),
         content: <>
-          <p>Costs follow receipt and fulfillment dates. IDs, entered amounts, dates, notes and settings stay unchanged.</p>
-          <p>Same-day receipts come first, then sales by ID.</p>
+          <p>{tr("Costs follow receipt and fulfillment dates. IDs, entered amounts, dates, notes and settings stay unchanged.")}</p>
+          <p>{tr("Same-day receipts come first, then sales by ID.")}</p>
           {!!undated.length && <details>
-            <summary>Confirm purchase date as receipt date for {count(undated.length, 'batch', 'batches')}</summary>
+            <summary>{tr("Confirm purchase date as receipt date for ")}{count(undated.length, 'batch', 'batches')}</summary>
             {d.items.map(i => i.batches.filter(b => b.deliveryStatus === 'in_stock' && !b.deliveredDate)
               .map(b => <p key={b.id}><bdi>{i.name}</bdi> · {b.date} · {count(b.qty, 'unit')}</p>))}
           </details>}
-          {!!proposed.reserved && <p className="warning">Needs review · {count(proposed.reserved, 'unit')} sold before receipt will be reserved.
-            Confirm these orders were paid in full and still await fulfillment.</p>}
+          {!!proposed.reserved && <p className="warning">{tr("Needs review · ")}{count(proposed.reserved, 'unit')}{tr(" sold before receipt will be reserved. Confirm these orders were paid in full and still await fulfillment.")}</p>}
           <Impact before={r} after={proposed} />
-          <p>A verified local checkpoint will be saved first. Older apps cannot open this format.
-            Use Undo or restore the checkpoint to roll back.</p>
+          <p>{tr("A verified local checkpoint will be saved first. Older apps cannot open this format. Use Undo or restore the checkpoint to roll back.")}</p>
         </>,
-      })) await commit(next, 'Moving average enabled', 'upgrade')
+      })) await commit(next, tr('Moving average enabled'), 'upgrade')
     } catch (e) {
-      notify('Needs review · ' + (e as Error).message, true)
+      notify(tr('Needs review · ') + translatedMessage((e as Error).message), true)
     }
   }
 
   const undo = () => {
-    if (session.current?.canUndo) void commit(d, 'Change undone', 'undo')
+    if (session.current?.canUndo) void commit(d, tr('Change undone'), 'undo')
   }
   const deliver = (itemId: string, batchId: string, qty?: number) => {
     const next = markBatchDelivered(d, itemId, batchId, date, qty)
-    void commit(next, 'Batch marked delivered', panel?.kind === 'detail' ? 'stay' : 'edit')
+    void commit(next, tr('Batch marked delivered'), panel?.kind === 'detail' ? 'stay' : 'edit')
   }
   const changeTheme = () =>
-    commit({ ...d, theme: dark ? 'light' : 'dark' }, dark ? 'Light theme' : 'Dark theme', 'pref')
+    commit({ ...d, theme: dark ? 'light' : 'dark' }, dark ? tr('Light theme') : tr('Dark theme'), 'pref')
   const backup = async () => {
     close()
     try {
       if (await api!.download(d, 'json')) {
-        if (await commit({ ...d, lastBackupAt: Date.now(), entriesSinceBackup: 0 }, 'Export saved', 'meta'))
-          notify('Backup verified and saved')
-        else notify('Backup verified. The reminder could not be reset.', true)
+        if (await commit({ ...d, lastBackupAt: Date.now(), entriesSinceBackup: 0 }, tr('Export saved'), 'meta'))
+          notify(tr('Backup verified and saved'))
+        else notify(tr('Backup verified. The reminder could not be reset.'), true)
       }
     } catch (e) {
       notify(backupError(e), true)
@@ -492,17 +505,17 @@ function App() {
     void api
       ?.checkUpdates()
       .then(setUpdateState)
-      .catch(() => notify('Could not check for updates.', true))
+      .catch(() => notify(tr('Could not check for updates.'), true))
   }
   const handleDownloadUpdate = () => {
     void api
       ?.downloadUpdate()
       .then(setUpdateState)
-      .catch(() => notify('Could not download update.', true))
+      .catch(() => notify(tr('Could not download update.'), true))
   }
   const handleInstallUpdate = () => {
-    if (writing.current) return notify('Wait for the current save to finish.', true)
-    void api?.installUpdate().catch(() => notify('Could not restart to install update.', true))
+    if (writing.current) return notify(tr('Wait for the current save to finish.'), true)
+    void api?.installUpdate().catch(() => notify(tr('Could not restart to install update.'), true))
   }
 
   useEffect(() => {
@@ -538,15 +551,15 @@ function App() {
       if ((ctrl && e.code === 'KeyJ') || (!isMac && e.altKey && e.code === 'KeyS')) {
         e.preventDefault()
         if (d.items.length) sell()
-        else notify('Add an inventory item first.')
+        else notify(tr('Add an inventory item first.'))
       }
       if (e.key === '/' && !typing && !ctrl && !e.altKey) {
         e.preventDefault()
         if (!page) go(1)
-        else if (!document.getElementById('inventorySearch')?.getClientRects().length)
+        else if (view === 'Overview' && !document.getElementById('inventorySearch')?.getClientRects().length)
           document.getElementById('showInventory')?.click()
         requestAnimationFrame(() => {
-          const input = document.getElementById('inventorySearch') as HTMLInputElement
+          const input = document.getElementById(page && view === 'Sales' ? 'salesSearch' : 'inventorySearch') as HTMLInputElement
           input?.focus()
           input?.select()
         })
@@ -562,81 +575,83 @@ function App() {
     if (kind === 'sale') {
       const s = r.sales.find(s => s.id === id)
       if (!s) return
-      if (s.returns) return notify('Keep the original sale. Correct its latest return first.',true)
-      if (s.order) return notify('Keep this order’s payment and fulfillment history. Manage the order to cancel outstanding units.', true)
+      if (s.returns) return notify(tr('Keep the original sale. Correct its latest return first.'),true)
+      if (s.order) return notify(tr('Keep this order’s payment and fulfillment history. Manage the order to cancel outstanding units.'), true)
       await commit({ ...d, sales: d.sales.filter(s => s.id !== id) },
-        'Deleted ' + s.name + ' sale · ' + fmt(s.total) + ' · ' + s.date, mode)
+        tr('Deleted ') + s.name + tr(' sale · ') + fmt(s.total) + ' · ' + s.date, mode)
       return
     }
     const item = r.items.find(i => kind === 'item' ? i.id === id : i.batches.some(b => b.id === id))
     if (!item) return
     const linked = r.sales.filter(s => s.itemId === item.id &&
-      (kind === 'item' || s.returns || s.order?.holds.some(h => h.batchId === id)))
+      (kind === 'item' || s.returns || s.batchId === id || s.order?.holds.some(h => h.batchId === id)))
     if (linked.length) {
-      await ask({ title: 'Keep linked records', accept: 'Got it', cancel: 'Close', content: <>
-        <p>Deleting this {kind} would remove purchase history used by {count(linked.length, 'sale')}. Correct the purchase or review the linked sales first.</p>
-        {linked.map(s => <p key={s.id}><bdi>{s.name}</bdi> · {s.date} · {s.qty} units · {fmt(s.total)} · {s.reserved} reserved</p>)}
+      await ask({ title: tr('Keep linked records'), accept: tr('Got it'), cancel: tr('Close'), content: <>
+        <p>{tr("Deleting this ")}{tr(kind)}{tr(" would remove purchase history used by ")}{count(linked.length, 'sale')}{tr(". Correct the purchase or review the linked sales first.")}</p>
+        {linked.map(s => <p key={s.id}><bdi>{s.name}</bdi> · {s.date} · {s.qty}{tr(" units · ")}{fmt(s.total)} · {s.reserved}{tr(" reserved")}</p>)}
       </> })
       return
     }
     const batches = item.batches.filter(b => kind === 'item' || b.id === id)
-    if (!await ask({ title: kind === 'item' ? 'Delete item?' : 'Delete purchase?', accept: 'Delete',
-      content: <><p>Remove {count(batches.length, 'purchase')} from stock and spending for <bdi>{item.name}</bdi>?</p>
+    if (!await ask({ title: kind === 'item' ? tr('Delete item?') : tr('Delete purchase?'), accept: tr('Delete'),
+      content: <><p>{tr("Remove ")}{count(batches.length, 'purchase')}{tr(" from stock and spending for ")}<bdi>{item.name}</bdi>?</p>
         {batches.map(b => <p key={b.id}>{b.date} · {count(b.qty, 'unit')} · {fmt(batchCost(b))}</p>)}</> })) return
     if (kind === 'item') await commit({ ...d, items: d.items.filter(i => i.id !== id) },
-      'Deleted ' + item.name + ' · ' + fmt(item.spent))
+      tr('Deleted ') + item.name + ' · ' + fmt(item.spent))
     else await commit({ ...d, items: d.items.map(i => i.id !== item.id ? i :
       { ...i, batches: i.batches.filter(b => b.id !== id) }) },
-      'Deleted ' + item.name + ' purchase · ' + fmt(batchCost(batches[0])) + ' · ' + batches[0].date, mode)
+      tr('Deleted ') + item.name + tr(' purchase · ') + fmt(batchCost(batches[0])) + ' · ' + batches[0].date, mode)
   }
 
   const title =
-    panel?.kind === 'return' ? 'Returns & refunds' :
-    panel?.kind === 'metadata' ? 'Edit item' :
+    panel?.kind === 'return' ? tr('Returns & refunds') :
+    panel?.kind === 'metadata' ? tr('Edit item') :
     panel?.kind === 'item'
       ? panel.batch
-        ? 'Edit purchase · ' + panel.batch.date + ' · ' + count(panel.batch.qty, 'unit')
+        ? tr('Edit purchase · ') + panel.batch.date + ' · ' + count(panel.batch.qty, 'unit')
         : panel.id
-          ? 'Restock item'
-          : 'Add item'
+          ? tr('Restock item')
+          : tr('Add item')
       : panel?.kind === 'sale'
         ? panel.sale
-          ? panel.sale.order ? 'Manage order' : 'Edit sale'
+          ? panel.sale.order ? tr('Manage order') : tr('Edit sale')
           : panel.copy
-            ? 'Duplicate sale'
-            : 'Record sale'
+            ? tr('Duplicate sale')
+            : tr('Record sale')
         : panel?.kind === 'detail'
-          ? (r.items.find((i) => i.id === panel.id)?.name ?? 'Item')
+          ? (r.items.find((i) => i.id === panel.id)?.name ?? tr('Item'))
           : panel?.kind === 'settings'
-            ? 'Settings'
-            : 'Quick actions'
+            ? tr('Settings')
+            : tr('Quick actions')
   const props = { data: d, r, commit, close: () => void dismiss() }
   const empty = !d.items.length && !d.sales.length
   const backupNeeded = useMemo(() => needsBackupNudge(d).needed, [d])
   const update = updateLabel(updateState)
   const gearBadge = (!sample && backupNeeded) || !!update
-  const gearName = ['Settings', update, !sample && backupNeeded && 'Backup due'].filter(Boolean).join(' · ')
+  const gearName = [tr('Settings'), update, !sample && backupNeeded && tr('Backup due')].filter(Boolean).join(' · ')
   const actions: Choice[] = [
-    { label: 'Add item', run: add, hint: modKey + 'I' },
-    ...(empty ? [] : [{ label: 'Record sale', run: sell, hint: modKey + 'J' }]),
-    ...(previous ? [{ label: 'Undo last change', run: undo, hint: modKey + 'Z' }] : []),
-    ...(sample ? [] : [{ label: 'Export JSON backup', run: backup }]),
-    { label: 'Toggle theme · ' + (dark ? 'Light' : 'Dark'), run: changeTheme },
-    { label: 'Dashboard', run: () => go(0) },
-    { label: 'Management', run: () => go(1) },
-    { label: 'Settings', run: settings },
+    { label: tr('Add item'), run: add, hint: modKey + 'I' },
+    ...(empty ? [] : [{ label: tr('Record sale'), run: sell, hint: modKey + 'J' }]),
+    ...(previous ? [{ label: tr('Undo last change'), run: undo, hint: modKey + 'Z' }] : []),
+    ...(sample ? [] : [{ label: tr('Export JSON backup'), run: backup }]),
+    { label: tr('Toggle theme · ') + (dark ? tr('Light') : tr('Dark')), run: changeTheme },
+    { label: tr('Dashboard'), run: () => go(0) },
+    { label: tr('Management'), search: tr('Overview'), run: () => go(1) },
+    { label: tr('Sales'), run: () => go(1, {}, 'Sales') },
+    { label: tr('Inventory'), run: () => go(1, {}, 'Inventory') },
+    { label: tr('Settings'), run: settings },
   ]
   const notice = toast && (
     <div className="toast" role="status">
       {toast.issue ? <TriangleAlert size={17} /> : <CheckCircle2 size={17} />}
       {toast.text}
       {toast.undo && previous && (
-        <button onClick={undo} title={`Undo (${modKey}Z)`}>
+        <button onClick={undo} title={tr("Undo (") + (modKey) + "Z)"}>
           <Undo2 />
-          Undo
+          {tr("Undo")}
         </button>
       )}
-      <button title="Dismiss" aria-label="Dismiss notification" onClick={() => message(null)}>
+      <button title={tr("Dismiss")} aria-label={tr("Dismiss notification")} onClick={() => message(null)}>
         <X />
       </button>
     </div>
@@ -653,26 +668,26 @@ function App() {
           <img src={logo} alt="" />
           Haultick
         </div>
-        <nav aria-label="Main navigation">
+        <nav aria-label={tr("Main navigation")}>
           {[LayoutDashboard, Package].map((Icon, k) => (
             <button key={k} aria-current={page === k ? "page" : undefined} className={page === k ? 'current' : ''} onClick={() => go(k)}>
               <Icon />
-              {k ? 'Management' : 'Dashboard'}
+              {k ? tr('Management') : tr('Dashboard')}
             </button>
           ))}
         </nav>
         <div className="drag" />
         <span role="status" className="sr-only">{update || updateState?.status}</span>
-        {sample && <button className="sampleExit" onClick={toggleSample}>Exit sample</button>}
-        <button disabled={blocked} className="quick" aria-label="Quick actions" onClick={quick} title="Quick actions">
+        {sample && <button className="sampleExit" onClick={toggleSample}>{tr("Exit sample")}</button>}
+        <button disabled={blocked} className="quick" aria-label={tr("Quick actions")} onClick={quick} title={tr("Quick actions")}>
           <Search />
-          <span className="quickLabel">Quick actions</span> <kbd>{modKey}K</kbd>
+          <span className="quickLabel">{tr("Quick actions")}</span> <kbd>{modKey}K</kbd>
         </button>
         <button
           className="icon theme"
-          title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-          aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-          aria-description={'Selected theme · ' + d.theme}
+          title={dark ? tr('Switch to light mode') : tr('Switch to dark mode')}
+          aria-label={dark ? tr('Switch to light mode') : tr('Switch to dark mode')}
+          aria-description={tr('Selected theme · ') + tr(d.theme)}
           onClick={changeTheme}
         >
           {dark ? <Sun /> : <Moon />}
@@ -688,7 +703,7 @@ function App() {
         </button>
         <div className="window">
           {[Minus, Square, X].map((Icon, k) => {
-            const label = ['Minimize', 'Maximize / Restore', 'Close'][k]
+            const label = tr(['Minimize', 'Maximize / Restore', 'Close'][k])
             return (
               <button
                 key={k}
@@ -704,19 +719,19 @@ function App() {
       </header>
       <main className={'scroll' + (page ? ' managePage' : '')} key={page + '-' + inventoryKey}>
         <div className="content">
-          {sample && <p className="policy">Sample inventory · Changes disappear when you exit or close Haultick.</p>}
-          {warning && <div className="warning">{warning}</div>}
+          {sample && <p className="policy">{tr("Sample inventory · Changes disappear when you exit or close Haultick.")}</p>}
+          {warning && <div className="warning">{translatedMessage(warning)}</div>}
           {blocked && ready && (
             <div className="flex gap-2.5 flex-wrap">
-              {session.current && <button onClick={settings}>Open Settings</button>}
+              {session.current && <button onClick={settings}>{tr("Open Settings")}</button>}
               {api && (
                 <button
                   onClick={() =>
-                    api?.action('folder').catch(() => notify('Cannot open data folder.', true))
+                    api?.action('folder').catch(() => notify(tr('Cannot open data folder.'), true))
                   }
                 >
                   <FolderOpen />
-                  Open data folder
+                  {tr("Open data folder")}
                 </button>
               )}
             </div>
@@ -724,27 +739,25 @@ function App() {
           {ready && !blocked && (
             <>
               {r.legacy && <div className="policy">
-                <span>Legacy lifetime average{r.sales.some(s => s.review) && ' · Needs review · Pending cost'}</span>
-                <button onClick={upgrade}>Review moving average</button>
+                <span>{tr("Legacy lifetime average")}{r.sales.some(s => s.review) && tr(' · Needs review · Pending cost')}</span>
+                <button onClick={upgrade}>{tr("Review moving average")}</button>
               </div>}
               <div className="heading">
                 <div>
-                  <h1>{page ? 'Management' : 'Dashboard'}</h1>
-                  <p>
-                    {page
-                      ? 'Manage purchases, restocks, and individual sales.'
-                      : empty ? 'Start with a purchase or explore a sample shop.' : period + ' · Earnings by fulfillment and return date. Cash, stock and holds are current.'}
-                  </p>
+                  <h1>{page ? tr('Management') : tr('Dashboard')}</h1>
+                  {!page && <p>{empty ? tr('Start with a purchase or explore a sample shop.')
+                    : tr(period) + tr(' · Earnings by fulfillment and return date. Cash, stock and holds are current.')}</p>}
                 </div>
+                {!!page && <ManagementViews view={view} change={setView} />}
                 {!(empty && !page) && (
                   <div className="flex gap-2.5">
                     <button onClick={add}>
                       <Plus />
-                      Add item
+                      {tr("Add item")}
                     </button>
                     <button className="primary" disabled={empty} onClick={sell}>
                       <Plus />
-                      Record sale
+                      {tr("Record sale")}
                     </button>
                   </div>
                 )}
@@ -752,6 +765,7 @@ function App() {
               {page ? (
                 <Management
                   key={JSON.stringify(scope)}
+                  view={view}
                   r={r}
                   open={open}
                   remove={remove}
@@ -759,22 +773,22 @@ function App() {
                   date={date}
                   report={report} initial={scope}
                   split={d.split}
-                  setSplit={(v) => commit({ ...d, split: v }, 'Layout saved', 'layout')}
+                  setSplit={(v) => commit({ ...d, split: v }, tr('Layout saved'), 'layout')}
                 />
               ) : (
                 <>
                 {!empty && <div className="periodBar">
-                  <select aria-label="Reporting period" value={period} onChange={e => setPeriod(e.target.value as Period)}>
-                    {periods.map(p => <option key={p}>{p}</option>)}
+                  <select aria-label={tr("Reporting period")} value={period} onChange={e => setPeriod(e.target.value as Period)}>
+                    {periods.map(p => <option key={p} value={p}>{tr(p)}</option>)}
                   </select>
-                  <span>{report.prefix && report.prefix + ' · '}{report.ordered} ordered · {report.sold + report.returned} fulfilled · {report.returned} returned · {report.sold} net · Fees {fmt(report.fees)}</span>
-                  <button className="link" onClick={() => ask({title:period + ' · Fulfillments and returns',accept:'Done',informational:true,
-                    content:<><p>{report.prefix} · Revenue {fmt(report.revenue)} · Fees {fmt(report.fees)} · COGS {fmt(report.cogs)} · Write-offs {fmt(report.writeOff)} · Profit {fmt(report.profit)}</p>
+                  <span>{report.prefix && report.prefix + ' · '}{report.ordered}{tr(" ordered · ")}{report.sold + report.returned}{tr(" fulfilled · ")}{report.returned}{tr(" returned · ")}{report.sold}{tr(" net · Fees ")}{fmt(report.fees)}</span>
+                  <button className="link" onClick={() => ask({title:tr(period) + tr(' · Fulfillments and returns'),accept:tr('Done'),informational:true,
+                    content:<><p>{report.prefix}{tr(" · Revenue ")}{fmt(report.revenue)}{tr(" · Fees ")}{fmt(report.fees)}{tr(" · COGS ")}{fmt(report.cogs)}{tr(" · Write-offs ")}{fmt(report.writeOff)}{tr(" · Profit ")}{fmt(report.profit)}</p>
                     {report.movements.map((m,k) => <div className="reviewBlock" key={k}>
-                      <bdi>{m.name}</bdi> · {m.date} · {m.adjustment ? 'Adjustment' : 'Fulfillment'} · {m.qty} units
-                      <p>Order {m.sale} · {m.orderDate}</p>
-                      <p>Revenue {fmt(m.revenue)} · Fees {fmt(m.fees)} · Cost {fmt(m.cogs)} · Write-off {fmt(m.writeOff ?? 0)} · Profit {fmt(m.profit)}</p>
-                    </div>)}</>})}>View movements</button>
+                      <bdi>{m.name}</bdi> · {m.date} · {m.adjustment ? tr('Adjustment') : tr('Fulfillment')} · {m.qty}{tr(" units")}
+                      <p>{tr("Order ")}{m.sale} · {m.orderDate}</p>
+                      <p>{tr("Revenue ")}{fmt(m.revenue)}{tr(" · Fees ")}{fmt(m.fees)}{tr(" · Cost ")}{fmt(m.cogs)}{tr(" · Write-off ")}{fmt(m.writeOff ?? 0)}{tr(" · Profit ")}{fmt(m.profit)}</p>
+                    </div>)}</>})}>{tr("View movements")}</button>
                 </div>}
                 <Dashboard
                   r={report} full={r} period={period}
@@ -792,7 +806,7 @@ function App() {
         </div>
       </main>
       {detailId && (
-        <Modal title={r.items.find(i => i.id === detailId)?.name ?? 'Item'} drawer
+        <Modal title={r.items.find(i => i.id === detailId)?.name ?? tr('Item')} drawer
           close={() => void dismiss()} recording={false}>
           <Details r={r} id={detailId}
             open={child => { setParent(detailId); open(child) }}
@@ -813,10 +827,17 @@ function App() {
           {panel.kind === 'item' && <ItemForm {...props} itemId={panel.id} batch={panel.batch} />}
           {panel.kind === 'sale' && (
             panel.sale?.order ? <OrderForm {...props} id={panel.sale.id} /> :
-              <SaleForm {...props} itemId={panel.id} sale={panel.sale} copy={panel.copy} />
+              <SaleForm {...props} itemId={panel.id} batchId={panel.batchId} sale={panel.sale} copy={panel.copy} />
           )}
           {panel.kind === 'settings' && (
             <Settings
+              changeLanguage={(code: Language) => {
+                try {
+                  setLanguage(code)
+                  selectLanguage(code)
+                  message(null)
+                } catch { notify(tr('Could not save language'), true) }
+              }}
               ask={ask}
               sample={sample}
               period={period} startRestore={!!panel.restore}
@@ -837,9 +858,9 @@ function App() {
               actions={actions}
               items={r.items.map((i) => ({
                 label: i.name,
-                search: categoryLabel(i.groupName),
+                search: categoryText(categoryLabel(i.groupName)),
                 batches: i.batches,
-                tag: i.left + ' available · ' + money(i.unit, d.currency),
+                tag: i.left + tr(' available · ') + money(i.unit, d.currency),
                 run: () => open({ kind: 'detail', id: i.id }),
               }))}
             />

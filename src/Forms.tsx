@@ -1,3 +1,6 @@
+import { tr, translatedMessage } from './i18n'
+import { IconPicker, ItemIcon } from './ItemIcon'
+import { moneyInput } from './moneyInput'
 import { useRef, useState, useMemo, type FormEvent } from 'react'
 import { ChevronDown, Check, Truck, PackageCheck } from 'lucide-react'
 import type { Commit } from './session'
@@ -19,6 +22,9 @@ import {
   allocate,
   safe,
   parseMoney,
+  purchaseAmounts,
+  saleUnitPrice,
+  batchCost,
   decimal,
   money,
   percent,
@@ -29,9 +35,9 @@ import {
 type Props = { r: Report; data: Data; commit: Commit; close: () => void }
 const qtyProps = { type: 'number', min: 1, max: 99999999, required: true }
 const validQty = (s: string) => Number.isInteger(+s) && +s > 0 && +s <= 99999999
-const amount = (s: string) => {
+const amount = (s: string, quantity = 1) => {
   try {
-    return parseMoney(s || '0')
+    return parseMoney(s || '0', quantity)
   } catch {
     return null
   }
@@ -49,7 +55,7 @@ function Submit({ close, label, error, disabled }: { disabled?: boolean; close: 
       )}
       <footer>
         <button type="button" onClick={close}>
-          Cancel
+          {tr("Cancel")}
         </button>
         <button className="primary" type="submit" disabled={disabled}>
           <Check />
@@ -63,14 +69,14 @@ function Submit({ close, label, error, disabled }: { disabled?: boolean; close: 
 function Notes({ initial = '' }: { initial?: string }) {
   return (
     <label className="full">
-      Notes
+      {tr("Notes")}
       <textarea
         dir="auto"
         name="notes"
         rows={2}
         defaultValue={initial}
         maxLength={5000}
-        placeholder="Optional"
+        placeholder={tr("Optional")}
       />
     </label>
   )
@@ -104,18 +110,13 @@ export function ItemForm({
 }: Props & { itemId?: string; batch?: Batch; metadata?: boolean }) {
   const sym = currencySymbol(data.currency)
   const fmt = (n: number) => money(n, data.currency)
-  const amountProps = {
-    inputMode: 'decimal',
-    pattern: '([0-9]+([.][0-9]{0,2})?|[.][0-9]{1,2})',
-    placeholder: '0.00',
-    title: `Amount in ${data.currency} (${sym}), up to two decimal places`,
-    maxLength: 17,
-  } as const
   const item = r.items.find((i) => i.id === itemId)
+  const [icon, setIcon] = useState(item?.icon ?? '')
+  const [busy, setBusy] = useState(false)
   const [name, setName] = useState(item?.baseName ?? '')
   const [qty, setQty] = useState(String(batch?.qty ?? 1))
-  const [cost, setCost] = useState(batch ? decimal(batch.cost) : '')
-  const [extra, setExtra] = useState(batch ? decimal(batch.extra) : '')
+  const [cost, setCost] = useState(batch ? decimal(batch.cost, batch.costDigit) : '')
+  const [extra, setExtra] = useState(batch ? decimal(batch.extra, batch.extraDigit) : '')
   const [deliveryStatus, setDeliveryStatus] = useState<DeliveryStatus>(
     batch?.deliveryStatus ?? 'in_stock',
   )
@@ -138,9 +139,16 @@ export function ItemForm({
   const conflict = !item && match && !restock && !creating
   const canSuggest = !!category.trim() && !data.categories.some(c => categoryKey(c) === categoryKey(category))
   const categories = suggest && canSuggest && !restock ? [...data.categories, categoryName(category)] : data.categories
-  const unit = amount(cost),
-    shipping = amount(extra)
-  const total = validQty(qty) && unit !== null && shipping !== null ? unit * +qty + shipping : NaN
+  const purchase = useMemo(() => {
+    if (!validQty(qty)) return null
+    try {
+      const amounts = purchaseAmounts(cost, extra)
+      return { amounts, total: batchCost({ ...amounts, qty: +qty }) }
+    } catch {
+      return null
+    }
+  }, [cost, extra, qty])
+  const total = purchase?.total ?? NaN
   const batchUnitLanded =
     Number.isSafeInteger(total) && validQty(qty) ? allocate(total, 1, +qty) : null
   const projectedAvg = useMemo(() => {
@@ -160,30 +168,31 @@ export function ItemForm({
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (!name.trim()) return setError('Enter an item name.')
+    if (busy) return
+    if (!name.trim()) return setError(tr('Enter an item name.'))
     if (itemId && (!item || (batch && !item.batches.some(b => b.id === batch.id))))
-      return setError('This purchase changed. Reopen the item.')
-    if (conflict) return setError('Choose restock or use another name.')
+      return setError(tr('This purchase changed. Reopen the item.'))
+    if (conflict) return setError(tr('Choose restock or use another name.'))
     if (!restock && !batch) {
       const duplicate = matches.find(i => i.id !== itemId && norm(i.variant ?? '') === norm(variant)
         && (variant.trim() || (!sku.trim() && !i.sku)))
       const collision = r.items.find(i => i.id !== itemId && sku.trim() && norm(i.sku ?? '') === norm(sku))
       const conflictItem = duplicate ?? collision
-      if (conflictItem) return setError('Already used by ' + conflictItem.name +
-        '. Edit or restock that item, or correct the label and SKU.')
+      if (conflictItem) return setError(tr('Already used by ') + conflictItem.name +
+        tr('. Edit or restock that item, or correct the label and SKU.'))
     }
-    const values = { name: name.trim(), category: categoryName(category), low: Number(low),
+    const values = { ...(icon ? {icon} : {}), name: name.trim(), category: categoryName(category), low: Number(low),
       ...(variant.trim() ? {variant:variant.trim()} : {}), ...(sku.trim() ? {sku:sku.trim()} : {}) }
     if (metadata) {
       const items = data.items.map(i => {
         if (i.id !== itemId) return i
-        const {variant:oldLabel,sku:oldSku,...base} = i
+        const {icon:oldIcon,variant:oldLabel,sku:oldSku,...base} = i
         return {...base,...values}
       })
-      void commit({ ...data, items, categories }, 'Item updated')
+      void commit({ ...data, items, categories }, tr('Item updated'))
       return
     }
-    if (!Number.isSafeInteger(total)) return setError('Check the quantity and amounts.')
+    if (!purchase) return setError(tr('Check the quantity and amounts.'))
     const form = new FormData(e.currentTarget)
     const exp = expectedDate.trim()
     const trk = trackingNote.trim()
@@ -199,8 +208,7 @@ export function ItemForm({
       ...(!r.legacy && (!batch || batch.deliveryStatus !== deliveryStatus)
         ? { sequence:nextSequence(data) } : batch?.sequence ? {sequence:batch.sequence} : {}),
       qty: +qty,
-      cost: unit!,
-      extra: shipping!,
+      ...purchase.amounts,
       date: String(form.get('date') || today()),
       notes: String(form.get('notes') || ''),
       deliveryStatus,
@@ -221,21 +229,21 @@ export function ItemForm({
     void commit(
       { ...data, items, categories, ...(entriesSinceBackup !== undefined ? { entriesSinceBackup } : {}) },
       batch
-        ? 'Purchase updated'
+        ? tr('Purchase updated')
         : deliveryStatus === 'on_the_way'
           ? restock
-            ? 'Incoming stock added'
-            : 'Incoming item added'
+            ? tr('Incoming stock added')
+            : tr('Incoming item added')
           : restock
-            ? 'Stock added'
-            : 'Item added',
+            ? tr('Stock added')
+            : tr('Item added'),
     )
   }
   return (
-    <form onSubmit={submit} data-state={JSON.stringify([expectedDate, deliveredDateInput, trackingNote, category, low, suggest, restockId])}>
+    <form onSubmit={submit} data-state={JSON.stringify([expectedDate, deliveredDateInput, trackingNote, category, low, suggest, restockId, icon])}>
       <div className="formGrid">
         <label className="full">
-          Item name
+          {tr("Item name")}
           <input
             dir="auto"
             ref={nameField}
@@ -244,41 +252,43 @@ export function ItemForm({
             value={name}
             maxLength={120}
             required
-            placeholder="What did you buy?"
+            placeholder={tr("What did you buy?")}
             onChange={e => { setName(e.target.value); choose(''); create(false); setError('') }}
           />
         </label>
         {!item && match && <div className="full reviewBlock">
-          <bdi>{match.name}</bdi> already exists · {match.left} available · {fmt(match.unit)} average cost
-          <p>{restock ? 'Only purchase details will be added. Your draft category and alert are saved until you leave this form.' : 'Keep this purchase and choose how to continue.'}</p>
+          <bdi>{match.name}</bdi>{tr(" already exists · ")}{match.left}{tr(" available · ")}{fmt(match.unit)}{tr(" average cost")}
+          <p>{restock ? tr('Only purchase details will be added. Your draft category and alert are saved until you leave this form.') : tr('Keep this purchase and choose how to continue.')}</p>
           <div className="flex flex-wrap gap-2">
             {!restock && matches.map(i => <button type="button" key={i.id} onClick={() => { choose(i.id); create(false) }}>
-              Restock existing item{matches.length > 1 && <bdi> · {i.name}</bdi>}</button>)}
-            {!r.legacy && !creating && <button type="button" onClick={() => { create(true); choose('') }}>Create variant</button>}
+              {tr("Restock existing item")}{matches.length > 1 && <bdi> · {i.name}</bdi>}</button>)}
+            {!r.legacy && !creating && <button type="button" onClick={() => { create(true); choose('') }}>{tr("Create variant")}</button>}
             <button type="button" onClick={() => {
               choose('')
               nameField.current?.focus()
               nameField.current?.select()
-            }}>Use a different name</button>
+            }}>{tr("Use a different name")}</button>
           </div>
         </div>}
+        {!restock && !batch && !conflict && <IconPicker name={name} icon={icon} change={setIcon}
+          busy={busy} setBusy={setBusy} />}
         {!r.legacy && !restock && !batch && (!conflict || metadata) && <>
-          <label>Variant label{creating ? ' or SKU' : ' (optional)'}
-            <input dir="auto" value={variant} required={creating && !sku.trim()} maxLength={120} placeholder="Size, color or condition" onChange={e => setVariant(e.target.value)} />
+          <label>{tr("Variant label")}{creating ? tr(' or SKU') : tr(' (optional)')}
+            <input dir="auto" value={variant} required={creating && !sku.trim()} maxLength={120} placeholder={tr("Size, color or condition")} onChange={e => setVariant(e.target.value)} />
           </label>
-          <label>SKU (optional)<input dir="auto" value={sku} maxLength={120} onChange={e => setSku(e.target.value)} /></label>
+          <label>{tr("SKU (optional)")}<input dir="auto" value={sku} maxLength={120} onChange={e => setSku(e.target.value)} /></label>
         </>}
-        {batch && item && <p className="full hint"><bdi>{item.name}</bdi> · Purchase {batch.id}</p>}
+        {batch && item && <p className="full hint"><bdi>{item.name}</bdi>{tr(" · Purchase ")}{batch.id}</p>}
         {restock && (
           <p className="full hint">
-            Adding a batch to <bdi>{existing.name}</bdi> · {existing.left} available
-            {existing.onTheWay > 0 ? ` · +${existing.onTheWay} on the way` : ''} at{' '}
-            <span className="num">{fmt(existing.unit)}</span> avg cost
+            {tr("Adding a batch to ")}<bdi>{existing.name}</bdi> · {existing.left}{tr(" available")}
+            {existing.onTheWay > 0 ? " · +" + (existing.onTheWay) + tr(" on the way") : ''}{tr(" at")}{' '}
+            <span className="num">{fmt(existing.unit)}</span>{tr(" avg cost")}
           </p>
         )}
         {!metadata && <>
           <label>
-            Qty bought
+            {tr("Qty bought")}
             <input
               autoFocus={!!itemId}
               {...qtyProps}
@@ -288,17 +298,17 @@ export function ItemForm({
             />
           </label>
           <label>
-            Cost each ({sym})
-            <input {...amountProps} required value={cost} onChange={(e) => setCost(e.target.value)} />
+            {tr("Cost each (")}{sym})
+            <input {...moneyInput} required value={cost} onChange={(e) => setCost(e.target.value)} />
           </label>
           <label>
-            Shipping / Extra ({sym})
-            <input {...amountProps} value={extra} onChange={(e) => setExtra(e.target.value)} />
+            {tr("Shipping / Extra (")}{sym})
+            <input {...moneyInput} value={extra} onChange={(e) => setExtra(e.target.value)} />
           </label>
-          <DateField initial={batch?.date} label="Purchase date" />
+          <DateField initial={batch?.date} label={tr("Purchase date")} />
           <div className="full statusField">
-            <span className="fieldLabel">Delivery status</span>
-            <div className="toggle" role="group" aria-label="Delivery status">
+            <span className="fieldLabel">{tr("Delivery status")}</span>
+            <div className="toggle" role="group" aria-label={tr("Delivery status")}>
               <button
                 type="button"
                 aria-pressed={deliveryStatus === 'in_stock'}
@@ -306,7 +316,7 @@ export function ItemForm({
                 onClick={() => setDeliveryStatus('in_stock')}
               >
                 <PackageCheck />
-                In Stock
+                {tr("In Stock")}
               </button>
               <button
                 type="button"
@@ -315,13 +325,13 @@ export function ItemForm({
                 onClick={() => setDeliveryStatus('on_the_way')}
               >
                 <Truck />
-                On the Way
+                {tr("On the Way")}
               </button>
             </div>
           </div>
           {deliveryStatus === 'on_the_way' && (
             <label>
-              Expected date
+              {tr("Expected date")}
               <input
                 type="date"
                 name="expectedDate"
@@ -334,7 +344,7 @@ export function ItemForm({
           )}
           {showDeliveredDateField && (
             <label>
-              Delivered date
+              {tr("Delivered date")}
               <input
                 type="date"
                 name="deliveredDate"
@@ -347,13 +357,13 @@ export function ItemForm({
           )}
           {showTrackingField && (
             <label className={deliveryStatus === 'in_stock' && !showDeliveredDateField ? 'full' : ''}>
-              Tracking / Note
+              {tr("Tracking / Note")}
               <input
                 dir="auto"
                 name="trackingNote"
                 value={trackingNote}
                 maxLength={200}
-                placeholder="Carrier, tracking #, or note"
+                placeholder={tr("Carrier, tracking #, or note")}
                 onChange={(e) => setTrackingNote(e.target.value)}
               />
             </label>
@@ -365,7 +375,7 @@ export function ItemForm({
         {!restock && !batch && (
           <>
             <label>
-              Category
+              {tr("Category")}
               <input
                 dir="auto"
                 list="categories"
@@ -373,53 +383,53 @@ export function ItemForm({
                 value={category}
                 onChange={e => setCategory(e.target.value)}
                 maxLength={120}
-                placeholder="Choose or type your own"
+                placeholder={tr("Choose or type your own")}
               />
             </label>
             <datalist id="categories">
-              {data.categories.map((c) => (
+              {Array.from(new Set([...data.categories, ...r.items.map(i => i.groupName).filter(Boolean)])).map((c) => (
                 <option dir="auto" key={c}>
                   {c}
                 </option>
               ))}
             </datalist>
             <label>
-              Low stock alert qty
+              {tr("Low stock alert qty")}
               <input {...qtyProps} min={0} name="low" value={low} onChange={e => setLow(e.target.value)} />
             </label>
             {canSuggest && <label className="full autoCheckToggle">
               <input type="checkbox" checked={suggest} onChange={e => setSuggest(e.target.checked)} />
-              Save as suggestion
+              {tr("Save as suggestion")}
             </label>}
             {metadata && item && categoryKey(category) !== categoryKey(item.category) &&
-              <p className="full">Past purchases and sales for this product will move to the new category in reports. Amounts stay the same.</p>}
+              <p className="full">{tr("Past purchases and sales for this product will move to the new category in reports. Amounts stay the same.")}</p>}
           </>
         )}
         {!metadata && <Notes initial={batch?.notes} />}
       </div>
       {!metadata && <div className="preview flex-wrap">
         <span>
-          Total cost <strong className="num">{Number.isSafeInteger(total) ? fmt(total) : '—'}</strong>
+          {tr("Total cost ")}<strong className="num">{Number.isSafeInteger(total) ? fmt(total) : '—'}</strong>
         </span>
         {batchUnitLanded !== null && (
           <small className="ml-auto">
-            Unit landed <b className="num">{fmt(batchUnitLanded)}</b>
+            {tr("Unit landed ")}<b className="num">{fmt(batchUnitLanded)}</b>
             {projectedAvg !== null && (
               <>
                 {' '}
-                · New avg <b className="num">{fmt(projectedAvg)}</b>
+                {tr("· New avg ")}<b className="num">{fmt(projectedAvg)}</b>
               </>
             )}
           </small>
         )}
         {deliveryStatus === 'on_the_way' && (
           <small className="w-full">
-            Counted in Total Spent · Excluded from stock left until delivered
+            {tr("Counted in Total Spent · Excluded from stock left until delivered")}
           </small>
         )}
       </div>}
-      <Submit disabled={!!conflict}
-        label={metadata || batch ? 'Save changes' : restock ? 'Add stock' : 'Add item'}
+      <Submit disabled={busy || !!conflict}
+        label={metadata || batch ? tr('Save changes') : restock ? tr('Add stock') : tr('Add item')}
         error={error}
         close={close}
       />
@@ -455,7 +465,7 @@ function ItemPicker({
   return (
     <div className="picker full">
       <label>
-        Item sold
+        {tr("Item sold")}
         <input
           dir="auto"
           ref={input}
@@ -464,7 +474,7 @@ function ItemPicker({
           aria-expanded={expanded}
           aria-controls={expanded ? 'results' : undefined}
           aria-activedescendant={expanded && results[index] ? 'option-' + index : undefined}
-          placeholder="Search inventory…"
+          placeholder={tr("Search inventory…")}
           value={q}
           onChange={(e) => {
             search(e.target.value)
@@ -511,7 +521,7 @@ function ItemPicker({
       <ChevronDown size={16} />
       {expanded && (
         <div id="results" role="listbox" className="results scroll">
-          {!results.length && <p>No matching items</p>}
+          {!results.length && <p>{tr("No matching items")}</p>}
           {results.map((i, k) => (
             <button
               type="button"
@@ -523,9 +533,10 @@ function ItemPicker({
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => choose(i)}
             >
+              {i.icon && <ItemIcon item={i} />}
               <bdi className="pickName">{i.name}</bdi>
               <small>
-                {i.left} available · {i.onTheWay} incoming · {money(i.unit, currency)} avg cost
+                {i.left}{tr(" available · ")}{i.onTheWay}{tr(" incoming · ")}{money(i.unit, currency)}{tr(" avg cost")}
               </small>
             </button>
           ))}
@@ -542,18 +553,13 @@ export function SaleForm({
   close,
   itemId,
   sale,
+  batchId,
   copy,
-}: Props & { itemId?: string; sale?: Sale; copy?: Sale }) {
+}: Props & { itemId?: string; batchId?: string; sale?: Sale; copy?: Sale }) {
   const sym = currencySymbol(data.currency)
   const fmt = (n: number) => money(n, data.currency)
-  const amountProps = {
-    inputMode: 'decimal',
-    pattern: '([0-9]+([.][0-9]{0,2})?|[.][0-9]{1,2})',
-    placeholder: '0.00',
-    title: `Amount in ${data.currency} (${sym}), up to two decimal places`,
-    maxLength: 17,
-  } as const
   const initial = sale ?? copy
+  const [batch, chooseBatch] = useState(batchId ?? initial?.batchId ?? '')
   const [item, setItem] = useState(
     initial?.itemId || itemId || (r.items.length === 1 ? r.items[0].id : ''),
   )
@@ -574,7 +580,7 @@ export function SaleForm({
     for (const s of data.sales) {
       if (s.channel.trim()) map.set(norm(s.channel), s.channel.trim())
     }
-    for (const c of DEFAULT_CHANNELS) {
+    for (const c of DEFAULT_CHANNELS.map(tr)) {
       if (!map.has(norm(c))) map.set(norm(c), c)
     }
     return [...map.values()]
@@ -595,32 +601,32 @@ export function SaleForm({
     const n = amount(price)
     if (price && n !== null && validQty(qty)) {
       if (next) {
-        const rounded = allocate(n, 1, +qty)
-        lock(rounded * +qty !== n ? n : undefined)
-        setPrice(decimal(rounded))
+        const unit = saleUnitPrice(n, +qty)
+        lock(unit.locked)
+        setPrice(unit.price)
       } else {
-        const full = locked ?? n * +qty
-        if (!Number.isSafeInteger(full)) {
-          setError('Amount too large.')
+        const full = locked ?? amount(price, +qty)
+        if (full === null) {
+          setError(tr('Amount too large.'))
           return
         }
         setPrice(decimal(full))
         lock(undefined)
       }
     } else if (price) {
-      setError('Check price and quantity first.')
+      setError(tr('Check price and quantity first.'))
       return
     }
     toggle(next)
     setError('')
   }
   const preview = useMemo(() => {
-    const n = amount(price), f = amount(fees)
+    const n = amount(price, each ? +qty : 1), f = amount(fees)
     if (!i || !validQty(qty) || n === null || f === null || !saleDate) return
     try {
-      const total = safe(locked ?? n * (each ? +qty : 1))
+      const total = locked ?? n
       const row: Sale = { id: key, itemId: item, qty: +qty, total, fees: f,
-        date: saleDate, channel: '', notes: '', ...(sequence ? { sequence } : {}) }
+        date: saleDate, channel: '', notes: '', ...(batch ? { batchId: batch } : {}), ...(sequence ? { sequence } : {}) }
       if (r.legacy) {
         if (!sale) return
         const result = calculate({ ...data, sales: data.sales.map(s => s.id === key ? row : s) })
@@ -631,7 +637,7 @@ export function SaleForm({
     } catch {
       return
     }
-  }, [price, fees, i, qty, saleDate, each, locked, sequence, key, item, data, r.legacy, sale])
+  }, [price, fees, i, qty, saleDate, each, locked, sequence, key, item, data, r.legacy, sale, batch])
   const p = preview?.sale
   const entry = preview?.row
   const plan = preview?.plan
@@ -647,8 +653,8 @@ export function SaleForm({
   }
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (!i) return setError('Choose an item from inventory.')
-    if (!p || (reserved && !payment)) return setError('Check quantity, amounts and payment.')
+    if (!i) return setError(tr('Choose an item from inventory.'))
+    if (!p || (reserved && !payment)) return setError(tr('Check quantity, amounts and payment.'))
     const form = new FormData(e.currentTarget)
     const row: Sale = {
       ...p,
@@ -661,29 +667,47 @@ export function SaleForm({
       ...data,
       sales: sale ? data.sales.map(v => v.id === key ? row : v) : [...data.sales, row],
       ...(entriesSinceBackup !== undefined ? { entriesSinceBackup } : {}),
-    }, sale ? 'Sale updated' : copy ? 'Sale duplicated' : 'Sale recorded')
+    }, sale ? tr('Sale updated') : copy ? tr('Sale duplicated') : tr('Sale recorded'))
   }
-  if (r.legacy && !sale) return <p>Choose <b>Review moving average</b> above the page heading before recording new sales.
-    Existing records remain available for correction.</p>
+  if (r.legacy && !sale) return <p>{tr("Choose ")}<b>{tr("Review moving average")}</b>{tr(" above the page heading before recording new sales. Existing records remain available for correction.")}</p>
   return (
-    <form onSubmit={submit} data-state={JSON.stringify([item, locked, payment])}>
+    <form onSubmit={submit} data-state={JSON.stringify([item, locked, payment, batch])}>
       <div className="formGrid">
-        <ItemPicker currency={data.currency} items={r.items} selected={i} pick={setItem} />
+        <ItemPicker currency={data.currency} items={r.items} selected={i} pick={id => { if (id !== item) chooseBatch(''); setItem(id) }} />
         {i && (
           <p className="full hint">
-            {i.left} available · {i.onTheWay} incoming
-            {!!i.reserved && ` · ${i.reserved} reserved`} · Avg cost{' '}
+            {i.left}{tr(" available · ")}{i.onTheWay}{tr(" incoming")}
+            {!!i.reserved && " · " + (i.reserved) + tr(" reserved")}{tr(" · Avg cost")}{' '}
             <span className="num">{fmt(i.unit)}</span>
             {i.sold ? (
               <>
                 {' '}
-                · Past prices <span className="num">{fmt(i.min)}</span> –{' '}
-                <span className="num">{fmt(i.max)}</span> each
+                {tr("· Past prices ")}<span className="num">{fmt(i.min)}</span> –{' '}
+                <span className="num">{fmt(i.max)}</span>{tr(" each")}
               </>
             ) : (
               ''
             )}
           </p>
+        )}
+        {i && !r.legacy && (i.batches.length > 1 || batch) && (
+          <label className="full batchPicker">
+            {tr('Sell from')}
+            <select id="sale-batch" value={batch} onChange={e => {
+              chooseBatch(e.target.value)
+              setPayment('')
+              setError('')
+            }}>
+              <option value="">{tr('Auto')} · {tr('Moving average')}</option>
+              {i.batches.map(b => {
+                const left = (plan?.batches ?? r.batchAvailable).get(b.id) ?? 0
+                return <option key={b.id} value={b.id} disabled={!left}>
+                  {b.date} · {fmt(allocate(batchCost(b), 1, b.qty))} {tr('each')} · {left} {tr('available')} · #{b.id.slice(0,8)}{b.notes && ' · ' + b.notes.slice(0,35)}
+                </option>
+              })}
+            </select>
+            <small>{tr('Automatic sales use the oldest available units first. Selecting a batch separates its cost from the moving average.')}</small>
+          </label>
         )}
         {!!past.length && (
           <div className="full deals">
@@ -699,13 +723,13 @@ export function SaleForm({
                   setError('')
                 }}
               >
-                {v.qty === 1 ? fmt(v.total) + ' each' : v.qty + ' for ' + fmt(v.total)}
+                {v.qty === 1 ? fmt(v.total) + tr(' each') : v.qty + tr(' for ') + fmt(v.total)}
               </button>
             ))}
           </div>
         )}
         <label>
-          Qty sold
+          {tr("Qty sold")}
           <input
             {...qtyProps}
             name="qty"
@@ -719,8 +743,8 @@ export function SaleForm({
         </label>
         <div className="priceGroup">
           <div className="priceHead">
-            <label htmlFor="sale-price">Sold for ({each ? 'per unit' : 'total'} {sym})</label>
-            <div className="toggle compact" role="group" aria-label="Price mode">
+            <label htmlFor="sale-price">{tr("Sold for (")}{each ? tr('per unit') : tr('total')} {sym})</label>
+            <div className="toggle compact" role="group" aria-label={tr("Price mode")}>
               {['Total', 'Per unit'].map((t, k) => (
                 <button
                   type="button"
@@ -729,7 +753,7 @@ export function SaleForm({
                   className={each === !!k ? 'active' : ''}
                   onClick={() => switchMode(!!k)}
                 >
-                  {t}
+                  {tr(t)}
                 </button>
               ))}
             </div>
@@ -738,7 +762,7 @@ export function SaleForm({
             id="sale-price"
             data-initial={i ? 'price' : undefined}
             required
-            {...amountProps}
+            {...moneyInput}
             value={price}
             onChange={(e) => {
               setPrice(e.target.value)
@@ -748,52 +772,51 @@ export function SaleForm({
         </div>
         {locked !== undefined && (
           <p className="full hint">
-            Rounded unit price. Keeping the exact <span className="num">{fmt(locked)}</span> total
-            until you change price or quantity.
+            {tr("Rounded unit price. Keeping the exact ")}<span className="num">{fmt(locked)}</span>{tr(" total until you change price or quantity.")}
           </p>
         )}
         <label className="fees">
-          Sale fees ({sym})
-          <input {...amountProps} value={fees} onChange={(e) => setFees(e.target.value)} />
+          {tr("Sale fees (")}{sym})
+          <input {...moneyInput} value={fees} onChange={(e) => setFees(e.target.value)} />
         </label>
-        <DateField label="Sale date" initial={saleDate} change={setDate} />
+        <DateField label={tr("Sale date")} initial={saleDate} change={setDate} />
         {i && plan && (reserved > 0 || !!preview?.error) && (
           <section className="full reviewBlock" aria-live="polite">
-            <b>{available} available · {plan.incoming ?? 0} incoming · {qty} requested</b>
-            {preview?.error && <p className="negative">{preview.error}</p>}
+            <b>{available}{tr(" available · ")}{plan.incoming ?? 0}{tr(" incoming · ")}{qty}{tr(" requested")}</b>
+            {preview?.error && <p className="negative">{translatedMessage(preview.error)}</p>}
             {reserved > 0 && <>
-              <p>{entry?.fulfilled} to fulfill now · {reserved} waiting for delivery</p>
+              <p>{entry?.fulfilled}{tr(" to fulfill now · ")}{reserved}{tr(" waiting for delivery")}</p>
               {plan.holds?.map(h => {
                 const b = i.batches.find(v => v.id === h.batchId)!
-                return <p key={b.id}>{h.qty} reserved · Batch {b.id.slice(0, 8)} · {b.date}
+                return <p key={b.id}>{h.qty}{tr(" reserved · Batch ")}{b.id.slice(0, 8)} · {b.date}
                   {' '}<bdi>{b.trackingNote}</bdi></p>
               })}
-              <label>Payment
+              <label>{tr("Payment")}
                 <select required value={payment} onChange={e => setPayment(e.target.value)}>
-                  <option value="">Choose payment status</option>
-                  <option value="paid">Paid in full</option>
-                  <option value="unpaid">Unpaid</option>
+                  <option value="">{tr("Choose payment status")}</option>
+                  <option value="paid">{tr("Paid in full")}</option>
+                  <option value="unpaid">{tr("Unpaid")}</option>
                 </select>
               </label>
-              {payment && p && <p>Collected {fmt(payment === 'paid' ? p.total : 0)} · Due {fmt(payment === 'paid' ? 0 : p.total)}
-                {' · '}Advance {fmt(payment === 'paid' ? entry!.advance : 0)} · Fees at payment {fmt(p.fees)}</p>}
+              {payment && p && <p>{tr("Collected ")}{fmt(payment === 'paid' ? p.total : 0)}{tr(" · Due ")}{fmt(payment === 'paid' ? 0 : p.total)}
+                {' · '}{tr("Advance ")}{fmt(payment === 'paid' ? entry!.advance : 0)}{tr(" · Fees at payment ")}{fmt(p.fees)}</p>}
             </>}
             <div className="flex flex-wrap gap-2 mt-2">
-              {available > 0 && available < +qty && <button type="button" onClick={() => shrink(available)}>Sell {available} now</button>}
+              {available > 0 && available < +qty && <button type="button" onClick={() => shrink(available)}>{tr("Sell ")}{available}{tr(" now")}</button>}
               {!!plan.missing && !!plan.incoming && <button type="button" onClick={() => shrink(available + plan.incoming!)}>
-                Use {available + plan.incoming} purchased</button>}
-              <button type="button" onClick={e => e.currentTarget.form?.querySelector<HTMLInputElement>('[name=qty]')?.focus()}>Correct quantity</button>
+                {tr("Use ")}{available + plan.incoming}{tr(" purchased")}</button>}
+              <button type="button" onClick={e => e.currentTarget.form?.querySelector<HTMLInputElement>('[name=qty]')?.focus()}>{tr("Correct quantity")}</button>
             </div>
           </section>
         )}
         <label className="full">
-          Payment / Channel
+          {tr("Payment / Channel")}
           <input
             name="channel"
             list="channels"
             dir="auto"
             defaultValue={initial?.channel}
-            placeholder="Cash, Card, eBay, PayPal…"
+            placeholder={tr("Cash, Card, eBay, PayPal…")}
             maxLength={120}
           />
         </label>
@@ -808,29 +831,29 @@ export function SaleForm({
       </div>
       <div className="preview flex-wrap">
         <span>
-          Profit{' '}
+          {tr("Profit")}{' '}
           <strong className={'num ' + (entry && profit < 0 ? 'negative' : 'positive')}>
             {entry && price ? fmt(profit) : '—'}
           </strong>
         </span>
-        <span>Margin {entry && price ? percent(entry.earned ? profit / entry.earned : null) : '—'}</span>
+        <span>{tr("Margin ")}{entry && price ? percent(entry.earned ? profit / entry.earned : null) : '—'}</span>
         {p && entry && (
           <small className="w-full">
             {price ? (
               <>
-                Total <span className="num">{fmt(p.total)}</span> ·{' '}
+                {tr("Total ")}<span className="num">{fmt(p.total)}</span> ·{' '}
               </>
             ) : null}
-            {!!reserved && <>Earned {fmt(entry.earned)} · Fees {fmt(entry.earnedFees)} · </>}
-            COGS <span className="num">{fmt(entry.cost)}</span> · Break-even{' '}
+            {!!reserved && <>{tr("Earned ")}{fmt(entry.earned)}{tr(" · Fees ")}{fmt(entry.earnedFees)} · </>}
+            {tr("COGS ")}<span className="num">{fmt(entry.cost)}</span>{tr(" · Break-even")}{' '}
             <span className="num">{fmt(entry.cost + entry.earnedFees)}</span>
-            {preview.left < 0 && <b className="negative"> · Needs review ({preview.left} left)</b>}
+            {preview.left < 0 && <b className="negative">{tr(" · Needs review (")}{preview.left}{tr(" left)")}</b>}
           </small>
         )}
       </div>
       <Submit disabled={!!preview?.error || (!!reserved && !payment)}
-        label={preview?.error ? 'Correct quantity or date' : reserved ? available ? 'Sell ' + available + ' and reserve ' + reserved : 'Record preorder'
-          : sale ? 'Save changes' : 'Record sale'} close={close} error={error} />
+        label={preview?.error ? tr('Correct quantity or date') : reserved ? available ? tr('Sell ') + available + tr(' and reserve ') + reserved : tr('Record preorder')
+          : sale ? tr('Save changes') : tr('Record sale')} close={close} error={error} />
     </form>
   )
 }

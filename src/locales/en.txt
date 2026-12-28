@@ -1,0 +1,757 @@
+Review
+Dashboard
+Management
+Settings
+Close panel
+Quick actions
+Find an item, category, tracking #, or action
+Nothing to undo. Save a change first
+No items or actions match your search
+Actions and items
+Overview
+All time
+sale
+Discard changes
+Keep editing
+Your unsaved entries will be lost. Undo only works after saving
+This row is no longer in the filtered list. Check the search or clear filters
+Desktop storage unavailable. Restart Haultick
+Unsupported data version
+Newer data version detected. Update Haultick before saving
+Could not read local data. Check the data folder and restart
+Local data is protected. Check the recovery message
+Use format
+Upgrade and continue
+Format
+adds
+item icons and three-decimal purchase prices
+variants, SKUs and returns
+Older apps cannot open this inventory. Your costing method stays the same
+If an inventory file exists, Haultick verifies a checkpoint before saving. Restoring it discards subsequent changes
+This would add unmatched units. Review stock and purchase dates first
+Review correction
+Apply correction
+Inventory changed. Review the backup again before restoring
+The preview expired. Review the backup again
+Archive older named checkpoints in the snapshots folder before retrying
+Data changed on disk. Reopen Haultick
+Still saving. Please retry
+Demo requires empty inventory
+Invalid or unreadable backup. No changes made
+Check names, dates, quantities and amounts
+Save failed. Check free space and permissions
+Use the desktop app to save a verified checkpoint
+Review moving average
+Apply moving average
+Costs follow receipt and fulfillment dates. IDs, entered amounts, dates, notes and settings stay unchanged
+Same-day receipts come first, then sales by ID
+Confirm purchase date as receipt date for
+unit
+Needs review
+sold before receipt will be reserved. Confirm these orders were paid in full and still await fulfillment
+A verified local checkpoint will be saved first. Older apps cannot open this format. Use Undo or restore the checkpoint to roll back
+Moving average enabled
+Change undone
+Batch marked delivered
+Light theme
+Dark theme
+Export saved
+Backup verified and saved
+Backup verified. The reminder could not be reset
+Could not check for updates
+Could not download update
+Wait for the current save to finish
+Could not restart to install update
+Add an inventory item first
+Keep the original sale. Correct its latest return first
+Keep this order’s payment and fulfillment history. Manage the order to cancel outstanding units
+Deleted
+Keep linked records
+Got it
+close
+Deleting this
+would remove purchase history used by
+Correct the purchase or review the linked sales first
+reserved
+Delete item
+Delete purchase
+Delete
+Remove
+from stock and spending for
+Returns & refunds
+Edit item
+Edit purchase
+Restock item
+Add item
+Manage order
+Edit sale
+Duplicate sale
+Record sale
+item
+Backup due
+Undo last change
+Export JSON backup
+Toggle theme
+light
+dark
+undo
+Dismiss
+Dismiss notification
+Main navigation
+Exit sample
+Switch to light mode
+Switch to dark mode
+Selected theme
+Minimize
+Maximize / Restore
+Sample inventory · Changes disappear when you exit or close Haultick
+Open Settings
+Cannot open data folder
+Open data folder
+Legacy lifetime average
+Needs review · Pending cost
+Start with a purchase or explore a sample shop
+Earnings by fulfillment and return date. Cash, stock and holds are current
+Layout saved
+Reporting period
+ordered
+fulfilled
+returned
+net · Fees
+Fulfillments and returns
+Done
+COGS
+Write-offs
+Fulfillment
+Write-off
+View movements
+Spent
+Revenue
+Profit
+Home
+No sales in this year
+No category data yet
+Record a sale to see monthly trends
+Add an item to compare categories
+Check Qty
+Sold Out
+Low Stock
+Profit follows fulfillment. Cash follows payments and purchases, including incoming stock
+Gross receipts
+Repaid
+Recognized fees
+Cost of goods sold
+Collected after repayments
+Paid fees after credits
+Purchases including extras
+Stock on hand including holds
+Incoming cost
+Advances in cash
+Still due
+Pending costs can change these figures. Review flagged sales first
+Advances count as cash before fulfillment. Unpaid amounts enter cash on collection. Paid and recognized fees can differ
+Profit less stock and incoming costs gives net cash
+Period spend
+Purchases including shipping, extras, and on-the-way batches
+Earned revenue
+Revenue earned on fulfilled units before fees
+Profit so far
+Period profit
+Revenue less fees and cost of goods sold
+See breakdown
+Fees
+Cost
+written off
+Net cash
+Cash collected after refunds, less paid selling fees and total spent
+Profit Margin
+Profit divided by gross sales
+Stock Value Left
+Delivered stock at weighted cost
+On the Way
+Remaining delivered inventory at weighted cost
+View
+Net sold | Available
+Sold | Available
+Units sold and delivered stock left
+Units sold and remaining across all items
+Low stock, sold out and oversold items
+alert
+Start tracking your inventory
+Add your first item to track purchases, incoming hauls, sales, and profit in one place
+Add your first item
+Restore backup
+Try sample inventory
+Explore without saving. Choose Exit sample to return here
+on hand
+held here
+reserved incoming
+advances
+Category Summary
+Monthly performance
+Table
+Full year
+Chart year
+Est. remaining sales
+Based on past unit averages for
+delivered units, before fees
+No priced stock remaining
+units without sales history excluded
+Top Items by Total Profit
+Items will rank here after your first sale
+net sold
+Needs Attention
+View all
+No stock alerts
+left
+product
+Management views
+All products
+incoming
+Overdue
+All orders
+Ready to ship
+Waiting for stock
+Payment due
+Adjusted
+Sales
+edit
+More actions
+More
+Duplicate
+Delete sale
+Search
+Filtered
+Filter
+Reset
+Show more
+Recently added
+waiting
+Yesterday
+In Stock
+Stock value
+Name
+Lowest stock
+Highest profit
+Highest balance
+Newest date
+Oldest date
+Highest price
+On receipt
+more available
+held
+Inventory filters
+Order filters
+Management pane
+Items & Costs
+Sales Log
+Clear dashboard filter
+Removed item
+Stock Alerts
+products
+Clear filter
+Inventory
+items or tracking
+Filter by category
+All categories
+Filter items with batches on the way
+Item filters
+Status
+All statuses
+Sort items
+Totals for visible items
+Visible inventory totals
+No matching shipments
+Clear filters
+Carrier unknown
+Choose shipment
+Partial receipt
+Units received
+Receive
+Mark delivered
+No matching items
+No inventory yet
+Delivered
+Bought
+incoming in
+Mark incoming batch delivered
+Choose which of
+shipments arrived
+Restock
+Sell
+Resize panels
+Drag to resize · Double-click to reset
+sales, dates or channels
+Sale filters
+Date basis
+Order
+Order date
+Today
+End date precedes start date
+Channel
+All channels
+Sort sales
+Show all orders
+Show orders
+Totals for visible sales
+Visible sales totals
+earned
+Margin
+Net units
+units
+No matching movements
+No matching sales
+No sales yet
+Add an inventory item first to enable Record sale
+each
+Adjustment
+adjustments
+Tracking note copied
+Could not copy tracking note
+Alert at
+Moving average at fulfillment
+pending cost
+sold
+available
+Total cost
+Avg unit cost
+Sold per unit · Min
+Avg
+Max
+All fulfilled units returned
+Costs covered
+ahead
+Costs not yet recovered
+more units to break even
+average after fees
+Exceeds stock left
+Net receipts
+Purchase batches
+delivered units
+Avg cost
+incoming units
+est. avg cost
+assigned to sales
+extra
+Total
+Expected
+received
+batch
+incoming · On receipt
+Receive part
+Copy tracking note
+Mark batch delivered
+Delete batch
+Hide
+Show
+completed batches
+Sales history
+for
+Online
+cash
+Card
+Marketplace
+Cancel
+Notes
+Enter an item name
+This purchase changed. Reopen the item
+Choose restock or use another name
+Already used by
+Edit or restock that item, or correct the label and SKU
+Item updated
+Check the quantity and amounts
+Purchase updated
+Incoming stock added
+Incoming item added
+Stock added
+Item added
+Item name
+What did you buy
+already exists
+average cost
+Only purchase details will be added. Your draft category and alert are saved until you leave this form
+Keep this purchase and choose how to continue
+Restock existing item
+Create variant
+Use a different name
+Variant label
+or SKU
+Optional
+Size, color or condition
+SKU (optional
+purchase
+Adding a batch to
+At
+Qty bought
+Cost each
+Shipping / Extra
+Purchase date
+Delivery status
+Expected date
+Delivered date
+Tracking / Note
+Carrier, tracking #, or note
+categories
+Choose or type your own
+Low stock alert qty
+Save as suggestion
+Past purchases and sales for this product will move to the new category in reports. Amounts stay the same
+Unit landed
+New avg
+Counted in Total Spent · Excluded from stock left until delivered
+Save changes
+Add stock
+Item sold
+Search inventory
+Amount too large
+Check price and quantity first
+Choose an item from inventory
+Check quantity, amounts and payment
+Sale updated
+Sale duplicated
+Sale recorded
+Choose
+above the page heading before recording new sales. Existing records remain available for correction
+Past prices
+Qty sold
+Sold for
+Price mode
+per unit
+price
+Rounded unit price. Keeping the exact
+total until you change price or quantity
+Sale fees
+Sale date
+requested
+to fulfill now
+reserved · Batch
+Payment
+Choose payment status
+Paid in full
+Unpaid
+due
+advance
+Fees at payment
+now
+Use
+Purchased
+Correct quantity
+Payment / Channel
+Cash, Card, eBay, PayPal
+Break-even
+Correct quantity or date
+and reserve
+Record preorder
+Choose a PNG, JPEG or WebP image up to 8 MB
+Try a smaller image
+Item icon
+Change icon
+Choose or upload
+Item image
+Could not read this image
+Loading
+Upload image
+Remove icon
+PNG, JPEG or WebP up to 8 MB. A square thumbnail stays with your inventory
+Check the price and fees
+Order updated
+paid
+Original reservation
+from batch
+cancelled
+Order action
+Choose an action
+Fulfill received units
+Record full payment
+Cancel remaining reservation
+Correct order details
+Original total
+Original fees
+Effective date
+Units to fulfill
+Record
+collected and
+in fees
+Release
+Confirm you repaid
+and recovered
+Only the fulfilled amount remains payable
+This records the adjustment locally
+Confirm cancellation
+sellable
+damaged
+reason
+Correct latest adjustment
+Record adjustment
+Confirm adjustment
+Replacing
+refund
+Fee credit
+This records a repayment on that date. Haultick sends no money
+Adjustment corrected
+Adjustment recorded
+Complete or cancel reservations and record payment first. Only paid, fulfilled units can be returned
+Start a new adjustment
+returnable
+refundable
+fees recoverable
+Earliest fulfilled units first. Enter the actual refund and fee credit. Leave the credit at zero for retained fees
+Return and repayment date
+Disposition
+Restock sellable
+Write off damaged
+Refund only
+Refund amount
+Reason (optional
+Review adjustment
+Copied
+Could not copy. Select the text to copy it manually
+Could not open your browser. Copy the number to track it manually
+Tracking carrier
+Auto
+Copy
+Open
+in your browser with
+Track Package
+For tracking, enter just the number. Use Notes for other details
+No transactions
+theme · Low stock at
+Category
+Launch checks
+off
+on
+Legacy average
+Moving average
+Spend
+Stock
+In transit
+existing sale
+affected
+Month
+with changed profit or cost
+Measure
+Current
+Proposed
+Remove sale
+Check free space and file permissions. Choose a folder outside the app data folder
+Release notes
+What’s new in v
+Full notes
+No summary provided for this update
+Display currency (symbol only — no FX conversion
+Search currency (USD, EUR, ILS, JPY
+No matching currencies
+Update available
+Downloading update
+Recovery history
+Local copies on this device. Preview is read-only. Choose Restore and check both inventories before replacing
+Cannot read recovery history. Check the data folder
+Reading local copies
+No local snapshots yet
+Unavailable · unreadable, too large or incompatible
+Preview
+restore
+Settings updated
+Review category change
+Apply change
+Move
+From
+To
+Past sales and purchases will appear together with
+other product
+in this category. Amounts stay the same. You can Undo this change
+Enter a unique category name
+Category renamed
+Category added
+Review restore
+Backup verified
+Replace inventory
+File modified
+Selected
+Restoring format
+means older versions cannot open this inventory
+This replaces all records and settings, including layout and backup reminders. Undo will be cleared. We’ll save a local checkpoint first if a profile exists
+Read-only check passed. Your inventory and backup reminder are unchanged
+Backup restored
+Debug info copied (no private data
+Could not copy debug info
+Could not open external link
+Sample only. Changes disappear when you exit. Backups and wipe are disabled
+Preferences
+Appearance
+system
+Display currency set to
+Default low stock alert
+For new items
+Use a whole number from 0 to 99,999,999
+Category suggestions
+Choose a name to rename it. Removing a suggestion leaves its products and reports unchanged
+Click to rename category
+Rename
+Remove preset
+Suggestion removed · Products unchanged
+Rename category
+New category
+Save
+Add
+Reassign products
+From category
+Choose category
+New category (blank clears it
+Products reassigned
+Review reassignment
+Backup & export
+It has been
+days since your last manual JSON backup
+new entries since your last manual JSON backup
+Consider exporting a copy
+Excel and CSV include
+movements and all-time records. JSON always includes the full inventory
+Export JSON
+Restore JSON
+Verify backup
+Restoring replaces records and settings and clears Undo. Export a backup first
+Last saved
+No changes yet
+of 20 local backup snapshots (auto-rotated
+Last verified manual JSON export
+None recorded
+Keep a copy on another device
+About & updates
+Portable
+100% local — no cloud, no tracking
+Portable build — check GitHub Releases for newer versions
+Releases
+Ready to check for updates
+Download v
+Restart & Install
+Checking
+Check for Updates
+Update download
+Automatic update checks enabled
+Automatic update checks disabled
+Check for updates on launch (read-only GitHub check
+Copy Debug Info
+Changelog
+Report a Bug
+Danger zone
+Wipe all data
+All data wiped
+Delete all items, sales, settings and local snapshots
+Type WIPE to confirm
+Permanently wipe data
+Enter an amount with up to three decimal places
+Check receipt dates and quantities against the purchase
+Mark the final receipt delivered
+Incoming stock cannot have a final receipt date
+Only
+available. Check purchases and receipt dates
+unmatched. Correct quantity or record the missing purchase
+Reservation exceeds the matching incoming purchase. Check the batch and dates
+Too many units reserved
+Record payment first and keep adjustments in date order
+Fulfill or cancel outstanding reservations before recording a return
+Check remaining units, refundable amount and fee credit
+Payment must follow the order
+Check fulfillment dates
+Only received reservations can be fulfilled
+Check the payment date after cancellation
+Cancellation predates fulfillment
+Cancellation cannot predate a recorded payment
+No reservation to cancel
+Sale has no matching item
+Invalid order balance
+Too many returned units
+Amount or quantity exceeds the supported range
+Unsupported data version. Update Haultick before changing this profile
+Electronics
+Clothing
+Accessories
+Collectibles
+Use a positive amount or zero, with up to three decimal places
+Uncategorized
+custom
+Collected
+Inventory does not reconcile
+Item icons and three-decimal purchases require format 6
+Variants, SKUs and returns require format 5
+SKU already used by
+Restock it or correct the SKU
+Duplicate names or IDs
+This record requires schema 4
+Check incoming quantity
+Review costing before partial receipt
+entries
+items
+batches
+Currency display
+Available in the desktop app
+Auto-updates are available in the installed desktop app
+Protected inventory
+Checkpoint verification failed
+Checkpoint limit reached. Archive older checkpoints first
+Recovered the last valid snapshot. Check your latest changes
+Unreadable local data. Restore a valid backup in Settings
+The local inventory changed. Reopen Haultick before saving
+Cannot delete a sale with linked returns
+Keep the original sale and earlier adjustments intact
+Inventory saved. Some old backups could not be removed. Check the data folder
+Unable to reach GitHub. Check your internet connection and try again
+GitHub rate limit reached. Try checking again in a few minutes
+No published update feed found yet. Check GitHub Releases manually
+Update verification failed. Download the latest installer from GitHub Releases
+Could not check for updates right now. Try again later
+Portable build — download updates manually from GitHub Releases
+In-app updates are available in the installed Windows release
+Checking for updates
+Update v
+Up to date
+Ready to install
+Rolling snapshot
+Before restore
+Before migration
+Backup is
+bytes. Limit is
+bytes (25 MiB). Keep the original. Try compacting a copy offline or copy the closed app’s data folder
+Choose a JSON file
+Backup changed while reading. Choose it again
+Invalid backup. Check the JSON and inventory records. Nothing changed
+Backup verification failed. Nothing changed
+Unable to load recovery history
+Inventory changed since this save was prepared
+Unable to open data folder
+This month
+This year
+Export outside the app data directory
+Language
+other products
+purchases
+months
+existing sales
+alerts
+Could not save language
+date
+Total revenue
+Monthly
+Total Spent
+Total Sold For
+Start
+Ready
+Records
+Before
+After
+Error
+Help
+waiting for delivery
+View details
+Settings saved
+Choose a Haultick backup to review
+Sell from
+Sell from this batch
+Not enough available units in this batch on the sale date
+Choose a received batch or use automatic costing for preorders
+batch selection, item icons and three-decimal purchase prices
+Automatic sales use the oldest available units first. Selecting a batch separates its cost from the moving average
+Choose the batch you sold from to see the actual cost and profit
+Choose from 20 languages in Settings
+Switch between Overview, Sales and Inventory in Management

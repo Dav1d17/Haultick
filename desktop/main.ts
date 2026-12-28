@@ -288,7 +288,7 @@ function create() {
         break
     }
   })
-  ipcMain.handle('restore', async (e, id?: unknown) => {
+  ipcMain.handle('restore', async (e, id?: unknown, title?: unknown) => {
     check(e)
     reviewed = undefined
     if (id !== undefined) {
@@ -297,7 +297,7 @@ function create() {
       return snapshot
     }
     const result = await dialog.showOpenDialog(w, {
-      title: 'Choose a Haultick backup to review',
+      title: typeof title === 'string' && title.length <= 120 ? title : 'Choose a Haultick backup to review',
       properties: ['openFile'],
       filters: [{ name: 'Haultick JSON', extensions: ['json'] }],
     })

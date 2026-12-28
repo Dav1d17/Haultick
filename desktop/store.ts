@@ -181,9 +181,11 @@ export class Store {
           }
         }
         if (valid.rawVersion !== data.schemaVersion) this.ensurePreMigrationBackup(bytes, valid.rawVersion)
+        if (valid.data.legacyCosting && !data.legacyCosting && !restore)
+          this.checkpoint(path.join(this.folder, 'pre-migration-v6-' + revision(bytes).slice(0, 12) + '.json'), bytes)
         // Compare validated records. A preference label from the renderer is never trusted.
-        const business = ({ schemaVersion, categories, items, sales }: typeof data) =>
-          [schemaVersion, categories, items, sales]
+        const business = ({ schemaVersion, legacyCosting, categories, items, sales }: typeof data) =>
+          [schemaVersion, legacyCosting, categories, items, sales]
         if (restore || valid.rawVersion !== data.schemaVersion ||
             !isDeepStrictEqual(business(valid.data), business(data))) {
           const seq = Math.max(Date.now(), Number(files[0]?.split('-')[1] || 0) + 1)

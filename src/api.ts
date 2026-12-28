@@ -47,7 +47,7 @@ export interface API {
   history: () => Promise<RecoveryPoint[]>
   read: () => Promise<Snapshot>
   save: (data: Data, wipe: boolean, revision: string, restore?: boolean) => Promise<Receipt>
-  restore: (id?: string) => Promise<{ data: Data; modified: number; name: string } | null>
+  restore: (id?: string, title?: string) => Promise<{ data: Data; modified: number; name: string } | null>
   download: (data: Data, format: Format, period?: import('./reporting').Period) => Promise<boolean>
   action: (a: Action) => Promise<void>
   appInfo: () => Promise<AppInfo>

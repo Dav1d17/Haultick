@@ -1,8 +1,9 @@
+import { tr } from './i18n'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { money, type Data, type Report } from './model'
 
 export function count(n: number, word: string, plural = word + 's') {
-  return n + ' ' + (n === 1 ? word : plural)
+  return n + ' ' + tr(n === 1 ? word : plural)
 }
 
 export type Question = { title: string; content: ReactNode; accept: string; cancel?: string; informational?: boolean }
@@ -25,7 +26,7 @@ export function Review({ question, answer }: { question: Question; answer: (yes:
     <h2 className="modalHeader">{question.title}</h2>
     <div className="modalBody scroll">{question.content}</div>
     <footer>
-      {!question.informational && <button onClick={() => answer(false)}>{question.cancel ?? 'Cancel'}</button>}
+      {!question.informational && <button onClick={() => answer(false)}>{question.cancel ?? tr('Cancel')}</button>}
       <button className="primary" onClick={() => answer(true)}>{question.accept}</button>
     </footer>
   </dialog>
@@ -40,11 +41,11 @@ export function BackupSummary({ data, label }: { data: Data; label: string }) {
   ].filter(Boolean).sort()
   return <section className="reviewBlock">
     <b>{label} · {count(data.items.length, 'item')} · {count(data.sales.length, 'sale')}</b>
-    <p>{dates.length ? dates[0] + ' – ' + dates.at(-1) : 'No transactions'}</p>
-    <p>Format {data.schemaVersion} · {count(data.sales.reduce((n,s) => n + (s.returns?.length ?? 0),0),'adjustment')}</p>
-    <p>{data.currency} · {data.theme} theme · Low stock at {data.low} · {count(data.categories.length, 'category', 'categories')}
-      {' · '}Launch checks {!data.autoCheckUpdates ? 'off' : 'on'}
-      {' · '}{data.schemaVersion === 3 ? 'Legacy average' : 'Moving average'}</p>
+    <p>{dates.length ? dates[0] + ' – ' + dates.at(-1) : tr('No transactions')}</p>
+    <p>{tr("Format ")}{data.schemaVersion} · {count(data.sales.reduce((n,s) => n + (s.returns?.length ?? 0),0),'adjustment')}</p>
+    <p>{data.currency} · {tr(data.theme)}{tr(" theme · Low stock at ")}{data.low} · {count(data.categories.length, 'category', 'categories')}
+      {' · '}{tr("Launch checks ")}{!data.autoCheckUpdates ? tr('off') : tr('on')}
+      {' · '}{data.schemaVersion === 3 || data.legacyCosting ? tr('Legacy average') : tr('Moving average')}</p>
   </section>
 }
 
@@ -82,21 +83,21 @@ export function Impact({ before, after }: { before: Report; after: Report }) {
     ['Net cash', fmt(before.net), fmt(after.net)],
     ['COGS', fmt(before.cogs), fmt(after.cogs)],
     ['Profit', fmt(before.profit), fmt(after.profit)],
-    ...months.map(m => [m + ' profit', fmt(before.months.get(m)?.profit ?? 0), fmt(after.months.get(m)?.profit ?? 0)]),
+    ...months.map(m => [m + tr(' profit'), fmt(before.months.get(m)?.profit ?? 0), fmt(after.months.get(m)?.profit ?? 0)]),
   ]
   const sales = new Map(after.sales.map(s => [s.id, s]))
   return <>
-    <p>{count(affected.length, 'existing sale')} affected · {count(months.length, 'month')} with changed profit or cost</p>
-    <table><thead><tr><th>Measure</th><th>Current</th><th>Proposed</th></tr></thead>
-      <tbody>{rows.map(([label, a, b]) => <tr key={label}><td>{label}</td><td>{a}</td><td>{b}</td></tr>)}</tbody>
+    <p>{count(affected.length, 'existing sale')}{tr(" affected · ")}{count(months.length, 'month')}{tr(" with changed profit or cost")}</p>
+    <table><thead><tr><th>{tr("Measure")}</th><th>{tr("Current")}</th><th>{tr("Proposed")}</th></tr></thead>
+      <tbody>{rows.map(([label, a, b]) => <tr key={label}><td>{tr(String(label))}</td><td>{a}</td><td>{b}</td></tr>)}</tbody>
     </table>
     {affected.map(s => {
       const next = sales.get(s.id)
       return <div key={s.id} className="reviewBlock">
         <bdi>{s.name}</bdi> · {s.date} · {count(s.qty, 'unit')}
-        <p>{next ? 'COGS ' + fmt(s.cogs) + ' → ' + fmt(next.cogs) + ' · Profit ' +
-          fmt(s.profit) + ' → ' + fmt(next.profit) : 'Remove sale'}</p>
-        {!!next?.reserved && <p>{next.reserved} reserved · {fmt(next.advance)} advance</p>}
+        <p>{next ? tr('COGS ') + fmt(s.cogs) + ' → ' + fmt(next.cogs) + tr(' · Profit ') +
+          fmt(s.profit) + ' → ' + fmt(next.profit) : tr('Remove sale')}</p>
+        {!!next?.reserved && <p>{next.reserved}{tr(" reserved · ")}{fmt(next.advance)}{tr(" advance")}</p>}
       </div>
     })}
   </>
@@ -104,5 +105,5 @@ export function Impact({ before, after }: { before: Report; after: Report }) {
 
 export function backupError(error: unknown) {
   const detail = String(error).match(/(?:Backup is \d+ bytes\.|Invalid backup\.|Unsupported data version\.|Backup verification failed\.|Backup changed while reading\.).*/)?.[0]
-  return detail || 'Check free space and file permissions. Choose a folder outside the app data folder.'
+  return tr(detail || 'Check free space and file permissions. Choose a folder outside the app data folder.')
 }

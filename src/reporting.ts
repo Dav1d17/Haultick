@@ -1,4 +1,4 @@
-import { batchCost, margin, safe, type Report, type Row } from './model'
+import { batchCost, categoryKey, categoryLabel, margin, norm, safe, type Report, type Row } from './model'
 import { outstanding } from './ledger'
 import { trackingMatches } from './tracking'
 
@@ -38,10 +38,28 @@ export function periodReport(full: Report, period: Period, date: string) {
   return {...r, movements, margin:r.revenue > 0 ? margin(r.profit,r.revenue) : null}
 }
 
+function matchesProduct(item: Row, query: string) {
+  return !query || norm(item.name + ' ' + categoryLabel(item.groupName)).includes(query) ||
+    categoryKey(item.category).includes(categoryKey(query))
+}
+
+export function filterMovements(report: ReturnType<typeof periodReport>, sales: Report['sales'],
+  query: string, showDate: (date: string) => string, matchesOrder: (sale: Report['sales'][number]) => boolean) {
+  const allowed = new Map(sales.map(s => [s.id, !query || matchesOrder(s)]))
+  return report.movements.filter(m => allowed.has(m.sale) &&
+    (allowed.get(m.sale) || m.date.includes(query) || norm(showDate(m.date)).includes(query)))
+}
+
+export function matchesInventory(item: Row, query: string, incomingOnly: boolean) {
+  return matchesProduct(item, query) || item.batches.some(b =>
+    (!incomingOnly || outstanding(b) > 0) && trackingMatches(b.trackingNote, query))
+}
+
 export function shipments(items: Row[], date: string, query = '') {
+  const q = norm(query)
   return items.flatMap(item => {
-    const match = query && item.batches.some(b => trackingMatches(b.trackingNote,query))
-    return item.batches.filter(b => outstanding(b) && (!match || trackingMatches(b.trackingNote,query)))
+    const match = matchesProduct(item,q)
+    return item.batches.filter(b => outstanding(b) && (match || trackingMatches(b.trackingNote,q)))
       .map(batch => {
         const due = batch.expectedDate
         const state = !due ? 'No date' : due < date ? 'Overdue' : due === date ? 'Due today' : 'Upcoming'

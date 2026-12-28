@@ -240,7 +240,7 @@ header {
   height: 66px;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
-  padding-left: var(--gutter);
+  padding-inline-start: var(--gutter);
   -webkit-app-region: drag;
 }
 header button,
@@ -264,7 +264,7 @@ nav,
   height: 24px;
   width: 1px;
   background: var(--line);
-  margin: 0 23px 0 18px;
+  margin-inline: 18px 23px;
 }
 nav {
   gap: 6px;
@@ -310,13 +310,13 @@ kbd {
   color: var(--muted);
 }
 button.gear {
-  margin: 0 18px 0 8px;
+  margin-inline: 8px 18px;
   position: relative;
 }
 .gearDot {
   position: absolute;
   top: 6px;
-  right: 6px;
+  inset-inline-end: 6px;
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -329,7 +329,7 @@ button.gear svg {
 }
 .gear:after {
   position: absolute;
-  right: -12px;
+  inset-inline-end: -12px;
   margin: 0;
 }
 .window {
@@ -472,7 +472,7 @@ section {
   height: 100%;
   object-fit: contain;
   position: absolute;
-  right: 2%;
+  inset-inline-end: 2%;
   top: 0;
 }
 .metric {
@@ -617,7 +617,7 @@ section {
 }
 .categories {
   height: 100%;
-  padding-right: 5px;
+  padding-inline-end: 5px;
 }
 .category {
   position: relative;
@@ -632,13 +632,15 @@ section {
   background: none;
   box-shadow: none;
   border: none;
-  text-align: left;
+  text-align: start;
   padding: 0 4px;
 }
 .category:focus-visible {
   outline-offset: -2px;
 }
 .bars {
+  /* The chart's signed offsets and zero line are measured from the left. */
+  direction: ltr;
   display: grid;
   gap: 2px;
   position: relative;
@@ -752,7 +754,7 @@ section {
   font-weight: 440;
 }
 .rank small {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .order,
 .counter {
@@ -833,7 +835,7 @@ section {
 }
 .search svg {
   position: absolute;
-  left: 11px;
+  inset-inline-start: 11px;
   color: var(--faint);
 }
 .search input {
@@ -865,7 +867,7 @@ section {
   font-size: 13px;
 }
 .summary span:last-child {
-  text-align: right;
+  text-align: end;
 }
 .summary b,
 .fine b,
@@ -885,7 +887,7 @@ section {
 .entryMain {
   display: block;
   height: auto;
-  text-align: left;
+  text-align: start;
   padding: 15px 9px 4px;
   width: 100%;
   white-space: normal;
@@ -927,7 +929,8 @@ section {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 0 3px 8px 9px;
+  padding-inline: 9px 3px;
+  padding-bottom: 8px;
 }
 .actions {
   flex: none;
@@ -976,12 +979,14 @@ dialog::backdrop {
   backdrop-filter: blur(3px);
 }
 dialog.drawer {
-  margin: 0 0 0 auto;
+  margin: 0;
+  margin-inline-start: auto;
   width: 425px;
   height: 100vh;
   max-height: 100vh;
   border-radius: 0;
-  border-width: 0 0 0 1px;
+  border-width: 0;
+  border-inline-start-width: 1px;
   animation: slide 0.2s ease;
 }
 .modalHeader {
@@ -998,13 +1003,13 @@ dialog.drawer {
 }
 .review table {
   width: 100%;
-  text-align: right;
+  text-align: end;
   font-variant-numeric: tabular-nums;
   font-size: 13px;
   margin: 12px 0;
 }
 .review :is(td, th):first-child {
-  text-align: left;
+  text-align: start;
 }
 .reviewBlock, .policy {
   background: var(--bg);
@@ -1130,7 +1135,7 @@ footer {
 }
 .preview strong {
   font-size: 17px;
-  margin-left: 5px;
+  margin-inline-start: 5px;
 }
 .facts {
   grid-template-columns: repeat(3, 1fr);
@@ -1156,7 +1161,7 @@ footer {
 }
 .picker > svg {
   position: absolute;
-  right: 12px;
+  inset-inline-end: 12px;
   bottom: 10px;
   pointer-events: none;
 }
@@ -1214,6 +1219,12 @@ footer {
 }
 .settingRow input {
   width: 82px;
+}
+.settingRow #language {
+  height: 38px;
+  padding-inline: 12px;
+  min-width: 165px;
+  font-size: 13px;
 }
 .settingBlock {
   display: flex;
@@ -1326,8 +1337,8 @@ dialog .toast {
   bottom: 7px;
 }
 .drawer .toast {
-  right: 430px;
   left: auto;
+  inset-inline-end: 430px;
   transform: none;
   bottom: 22px;
 }
@@ -1353,7 +1364,7 @@ dialog .toast {
 }
 @keyframes slide {
   from {
-    transform: translateX(65px);
+    transform: translateX(var(--slide-from, 65px));
     opacity: 0.4;
   }
   to {
@@ -1454,10 +1465,10 @@ body {
 }
 .insight b {
   color: var(--text);
-  margin-left: 5px;
+  margin-inline-start: 5px;
 }
 .insight small {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .split {
   position: relative;
@@ -1485,7 +1496,7 @@ body {
 .popover {
   width: 267px;
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   top: calc(100% + 6px);
   max-height: calc(100vh - 360px);
   display: grid;
@@ -1926,7 +1937,7 @@ input, textarea, select, .search {
 .metricSub { font-weight: 600; color: var(--accent); overflow-wrap: anywhere; }
 .chartHead { gap: 6px; height: auto; }
 .month i:last-child { border-radius: 1px; }
-.saleActions, .actions { max-width: 100%; margin-left: auto; }
+.saleActions, .actions { max-width: 100%; margin-inline-start: auto; }
 .saleActions summary { padding: 7px; font-weight: 600; }
 .saleActions details[open] button { display: flex; }
 .saleActions button.negative, .dangerZone summary { color: var(--red); }
@@ -1960,7 +1971,7 @@ input, textarea, select, .search {
 
 .compactPanes.toggle { display: none; }
 @media (max-width: 780px) {
-  .brand { font-size: 0; gap: 0; margin-right: 8px; }
+  .brand { font-size: 0; gap: 0; margin-inline-end: 8px; }
   nav button { padding-inline: 7px; gap: 5px; }
   .window button { width: 35px; }
   .heading p, .management h3, .management .split,
@@ -1990,3 +2001,232 @@ input, textarea, select, .search {
   font-variant-numeric: tabular-nums;
 }
 .periodBar select { width: auto; }
+
+/* Management views share the underlying lists and editing actions. */
+.managePage .heading { gap: 22px; }
+.managementViews {
+  display: flex;
+  margin-inline-end: auto;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.managementViews button {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  height: 32px;
+  padding-inline: 13px;
+  color: var(--muted);
+  border-radius: 8px;
+}
+.managementViews button:hover { background: var(--bg); }
+.managementViews button[aria-pressed=true] {
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 650;
+}
+.management:not([data-view=Overview]) > .split,
+.management[data-view=Sales] > section:first-child,
+.management[data-view=Inventory] > section:last-child { display: none; }
+.quickFilters {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 5px;
+}
+.quickFilters button {
+  height: auto;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  text-align: start;
+  color: var(--muted);
+  white-space: normal;
+  padding: 14px 16px;
+  border-radius: 14px;
+  gap: 2px 13px;
+  font-size: 12px;
+}
+.quickFilters button[aria-pressed=true] {
+  background: color-mix(in srgb, var(--surface) 55%, var(--tint));
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 .5px var(--accent);
+}
+.quickFilters b { font-size: 23px; line-height: 1.22; color: var(--text); }
+.filterIcon, .itemIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  grid-row: span 2;
+  flex-shrink: 0;
+  background: color-mix(in srgb, currentColor 10%, var(--surface));
+}
+.filterIcon svg { width: 20px; height: 20px; }
+.categoryPick { max-width: 32%; padding: 8px 12px; font-size: 13px; }
+.management:not([data-view=Overview]) .summary {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  padding: 11px 16px;
+  flex-wrap: wrap;
+}
+.management:not([data-view=Overview]) .summary span { flex: 1 1 85px; }
+.management[data-view=Inventory] .summary span:last-child { flex: 1.6 1 145px; align-self: center; }
+.management:not([data-view=Overview]) .summary b { font-size: 14px; }
+.management:not([data-view=Overview]) .entry { padding-block: 6px; }
+.management:not([data-view=Overview]) .entry:hover { background: var(--bg); border-radius: 8px; }
+.itemIcon { color: var(--accent); overflow: hidden; font-size: 15px; font-weight: 680; }
+.itemIcon[data-tone="1"] { color: var(--green); }
+.itemIcon[data-tone="2"] { color: var(--blue); }
+.itemIcon[data-tone="3"] { color: var(--orange); }
+.itemIcon[data-tone="4"] { color: var(--red); }
+.itemIcon.customIcon { font-size: 21px; background: var(--bg); }
+.itemIcon img { width: 100%; height: 100%; object-fit: cover; }
+.management[data-view=Overview] .itemIcon { width: 27px; height: 27px; font-size: 17px; border-radius: 7px; }
+.management:not([data-view=Overview]) :is(.productEntry,.orderEntry) .entryMain {
+  padding-block: 9px 8px;
+  padding-inline: 58px 10px;
+  position: relative;
+}
+.management:not([data-view=Overview]) .entryMain .itemIcon {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 9px;
+  transform: translateY(-50%);
+}
+.management:not([data-view=Overview]) .entryMain bdi { font-size: 14px; }
+.management:not([data-view=Overview]) .entryMain .meta bdi { font-size: 12px; }
+.management:not([data-view=Overview]) .entryFoot { padding: 4px 8px; }
+.iconPicker {
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.iconPicker summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 560;
+}
+.iconPicker summary span:last-child { margin-inline-start: auto; color: var(--accent); }
+.iconPicker input[hidden] { display: none; }
+.iconPicker small { display: block; margin-top: 8px; }
+.presets { margin-block: 12px; display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+.presets button { font-size: 19px; padding: 0; box-shadow: none; }
+.presets button[aria-pressed=true] { background: var(--tint); border-color: var(--accent); }
+@media (min-width: 960px) {
+  .management:not([data-view=Overview]) :is(.productEntry,.orderEntry) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 18px;
+  }
+  .management:not([data-view=Overview]) .fine { gap: 5px 17px; }
+  .management:not([data-view=Overview]) .fine b { display: block; font-size: 13px; }
+}
+@media (max-width: 990px) {
+  .managePage .heading { gap: 8px; flex-wrap: wrap; }
+  .managementViews button { padding-inline: 9px; }
+  .quickFilters { gap: 6px; }
+  .quickFilters button { gap: 2px 7px; padding: 9px; }
+  .filterIcon { width: 30px; height: 30px; }
+}
+@media (max-width: 860px) {
+  .managementViews { order: 3; width: 100%; }
+  .managementViews button { flex: 1; height: 28px; }
+  .quickFilters .filterIcon { display: none; }
+  .quickFilters button { grid-template-columns: 1fr; text-align: center; }
+  .quickFilters b { font-size: 17px; }
+  .management:not([data-view=Overview]) .tools .search { flex-basis: 0; }
+  .management:not([data-view=Overview]) .summary { padding: 5px 9px; gap: 4px; }
+  .management:not([data-view=Overview]) .summary b { font-size: 12px; }
+  .management:not([data-view=Overview]) { min-height: 285px; }
+}
+
+/* UI direction follows the selected language, even if a field's dir=auto
+   follows a product name written in the opposite direction. */
+:root[dir=rtl] dialog.drawer { --slide-from: -65px; }
+:root[dir=rtl] .search input { padding-left: 10px; padding-right: 35px; }
+:root[dir=rtl] .picker input { padding-right: 10px; padding-left: 35px; }
+:root[dir=rtl] .ml-auto { margin-left: 0; margin-right: auto; }
+:root[dir=rtl] .pl-3 { padding-left: 0; padding-right: .75rem; }
+:root[dir=rtl] :is(.entryTop .lucide-chevron-right, .lucide-arrow-right, .lucide-undo-2) {
+  transform: scaleX(-1);
+}
+:root[dir=rtl] :is(.metricSub, .trackingActions) { direction: rtl; }
+:root[dir=rtl] :is(input[type=number], input[inputmode=decimal], kbd) {
+  direction: ltr;
+  text-align: right;
+}
+:root:is([dir=rtl], :lang(bn), :lang(hi)) :is(h1,h2,h3,h4,.metric strong) {
+  letter-spacing: normal;
+  line-height: 1.55;
+}
+
+/* Longer labels need room in the fixed-width dialog and split panels. */
+:root:not(:lang(en)) :is(.heading, .settingRow, .priceHead, .legend, .batch, footer, .tools) {
+  flex-wrap: wrap;
+}
+:root:not(:lang(en)) :is(.heading, .legend) { row-gap: 8px; }
+:root:not(:lang(en)) .heading > .flex { flex-wrap: wrap; }
+:root:not(:lang(en)) .heading > div:first-child { flex: 1 1 300px; }
+:root:not(:lang(en)) .managePage .heading > div:first-child { flex: none; }
+:root:not(:lang(en)) .management { min-height: 320px; }
+:root:not(:lang(en)) .tools .search { min-width: 155px; }
+:root:not(:lang(en)) :is(.summary span, .quickFilters button, .metric span, .facts, .modalBody) {
+  overflow-wrap: anywhere;
+}
+:root:not(:lang(en)) .quickFilters button { min-width: 0; }
+:root:not(:lang(en)) .formGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:root:not(:lang(en)) .formGrid select { min-width: 0; max-width: 100%; }
+:root:not(:lang(en)) :is(.modalBody, .settings, .review footer, .actions, .popover) button:not(.icon,.copyMini,.link,.toggle button,.presets button) {
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: 38px;
+  padding-block: 6px;
+  white-space: normal;
+}
+:root:not(:lang(en)) .modalBody :is(button.link, .toggle button) {
+  height: auto;
+  min-height: 29px;
+  padding-block: 4px;
+  white-space: normal;
+}
+:root:not(:lang(en)) .settings .toggle { width: auto; max-width: 100%; flex-wrap: wrap; }
+:root:not(:lang(en)) .settings .toggle button { flex: 1 0 auto; min-width: max-content; }
+:root:not(:lang(en)) .modalBody .flex:not(.toggle) { flex-wrap: wrap; }
+:root:not(:lang(en)) .plot { container-type: inline-size; }
+:root:not(:lang(en)) .month span { white-space: nowrap; font-size: 11px; }
+@container (max-width: 530px) {
+  :root:not(:lang(en)) .month:nth-child(even of .month) span { display: none; }
+}
+@media (max-width: 1170px) {
+  :root:not(:lang(en)) .quick :is(kbd, .quickLabel) { display: none; }
+  :root:not(:lang(en)) .managePage .heading { gap: 10px; }
+  :root:not(:lang(en)) .managementViews button { padding-inline: 8px; }
+}
+@media (max-width: 970px) {
+  :root:not(:lang(en)) .brand { font-size: 0; gap: 0; margin-inline-end: 8px; }
+  :root:not(:lang(en)) .brand:after { display: none; }
+  :root:not(:lang(en)) .managementViews { width: 100%; order: 3; }
+  :root:not(:lang(en)) .managementViews button { flex: 1; }
+}
+@media (max-width: 780px) {
+  :root:not(:lang(en)) header :is(nav button, .sampleExit) {
+    min-width: 0;
+    padding-inline: 5px;
+    white-space: normal;
+    line-height: 1.3;
+    font-size: 12px;
+  }
+  :root:not(:lang(en)) .window button { width: 31px; }
+}
+
+.batchPicker select { width: 100%; display: block; padding: 8px; margin-block: 6px; text-overflow: ellipsis; }
+.batchPicker small { display: block; font-weight: 400; }

@@ -1,11 +1,12 @@
+import { locale, language } from './language'
 import { z } from 'zod'
 import type { AppInfo } from './api'
-import { allocate, batchCost, safe } from './cost'
+import { allocate, batchCost, roundedCents, safe } from './cost'
 export { allocate, batchCost, safe } from './cost'
 import { ledger, nextSequence, outstanding, type Entry } from './ledger'
 z.config({ jitless: true })
 
-export const SCHEMA_VERSION = 5 as const
+export const SCHEMA_VERSION = 6 as const
 export type DeliveryStatus = 'in_stock' | 'on_the_way'
 
 // Exact Top 30 global currencies (BIS April 2025 FX turnover ranking; ILS is #25).
@@ -91,8 +92,15 @@ export const CURRENCY_SYMBOL: Record<Currency, string> = Object.fromEntries(
   CURRENCIES.map((c) => [c.code, c.symbol]),
 ) as Record<Currency, string>
 
+const currencyNames = new Map<string, Intl.DisplayNames>()
+export function currencyName(c: CurrencyInfo) {
+  if (language === 'en') return c.name
+  if (!currencyNames.has(language)) currencyNames.set(language, new Intl.DisplayNames([locale()], { type: 'currency' }))
+  return currencyNames.get(language)!.of(c.code) ?? c.name
+}
+
 export function formatCurrencyOption(c: CurrencyInfo) {
-  return `${c.code} — ${c.name} (${c.symbol})`
+  return `${c.code} — ${currencyName(c)} (${c.symbol})`
 }
 
 export function searchCurrencies(query: string): readonly CurrencyInfo[] {
@@ -101,7 +109,7 @@ export function searchCurrencies(query: string): readonly CurrencyInfo[] {
   return CURRENCIES.filter(
     (c) =>
       c.code.toLowerCase().includes(q) ||
-      c.name.toLowerCase().includes(q) ||
+      c.name.toLowerCase().includes(q) || currencyName(c).toLowerCase().includes(q) ||
       c.symbol.toLowerCase().includes(q),
   )
 }
@@ -126,7 +134,9 @@ const event = z.strictObject({ date: z.iso.date(), qty, sequence })
 const purchase = z.strictObject({
   ...fields,
   cost: cash,
+  costDigit: z.int().min(0).max(9).optional(),
   extra: cash,
+  extraDigit: z.int().min(0).max(9).optional(),
   deliveryStatus: z.enum(['in_stock', 'on_the_way']),
   expectedDate: z.iso.date().optional(),
   deliveredDate: z.iso.date().optional(),
@@ -135,6 +145,10 @@ const purchase = z.strictObject({
   trackingNote: z.string().trim().max(200).optional(),
 })
 const product = z.strictObject({
+  icon: z.union([
+    z.string().max(16000).regex(/^data:image\/webp;base64,UklGR[A-Za-z0-9+/]+={0,2}$/),
+    z.string().max(24).regex(/^[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f]+$/u),
+  ]).optional(),
   variant: clean.optional(),
   sku: clean.optional(),
   id: key,
@@ -151,6 +165,7 @@ const transaction = z.strictObject({
   })).min(1).optional(),
   ...fields,
   itemId: key,
+  batchId: key.optional(),
   total: cash,
   fees: cash,
   channel: z.string().max(120),
@@ -184,7 +199,8 @@ const legacyV2 = z.strictObject({
 })
 const schema = z.strictObject({
   ...common,
-  schemaVersion: z.union([z.literal(3), z.literal(4), z.literal(SCHEMA_VERSION)]),
+  schemaVersion: z.union([z.literal(3), z.literal(4), z.literal(5), z.literal(SCHEMA_VERSION)]),
+  legacyCosting: z.literal(true).optional(),
   theme: z.enum(['light', 'dark', 'system']),
   split: z.number().min(0.25).max(0.75),
   currency: z.enum(CURRENCY_CODES),
@@ -218,7 +234,7 @@ function migrate(input: unknown) {
       'schemaVersion' in input ? input.schemaVersion : 'version' in input ? input.version : undefined
     if (
       ('version' in input && input.version !== 1) ||
-      (v !== undefined && v !== 1 && v !== 2 && v !== 3 && v !== 4 && v !== SCHEMA_VERSION)
+      (v !== undefined && v !== 1 && v !== 2 && v !== 3 && v !== 4 && v !== 5 && v !== SCHEMA_VERSION)
     )
       throw new UnsupportedVersion(
         'Unsupported data version. Update Haultick before changing this profile.',
@@ -273,56 +289,88 @@ export const today = (now = new Date()) =>
     String(now.getDate()).padStart(2, '0'),
   ].join('-')
 
-export function parseMoney(s: string) {
-  const match = /^(\d*)(?:\.(\d{0,2}))?$/.exec(s.trim())
+function parseMills(s: string) {
+  const match = /^([0-9]*)(?:[.]([0-9]{0,3}))?$/.exec(s.trim())
   if (!match || (!match[1] && !match[2]))
-    throw Error('Use a positive amount or zero, with up to two decimal places.')
-  return safe(Number(match[1]) * 100 + Number((match[2] || '').padEnd(2, '0')))
+    throw Error('Use a positive amount or zero, with up to three decimal places.')
+  return BigInt(match[1] + (match[2] || '').padEnd(3, '0'))
 }
 
-export function decimal(n: number) {
+export function parseMoney(s: string, quantity = 1) {
+  return roundedCents(parseMills(s) * BigInt(quantity))
+}
+
+export function saleUnitPrice(total: number, quantity: number) {
+  const mills = BigInt(total) * 10n
+  const count = BigInt(quantity)
+  const unit = (mills + count / 2n) / count
+  return {
+    price: decimal(Number(unit / 10n), Number(unit % 10n)),
+    locked: unit * count === mills ? undefined : total,
+  }
+}
+
+export function purchaseAmounts(cost: string, extra: string) {
+  const unit = parseMills(cost || '0')
+  const shipping = parseMills(extra || '0')
+  return {
+    cost: safe(Number(unit / 10n)),
+    extra: safe(Number(shipping / 10n)),
+    ...(unit % 10n ? { costDigit: Number(unit % 10n) } : {}),
+    ...(shipping % 10n ? { extraDigit: Number(shipping % 10n) } : {}),
+  }
+}
+
+export function decimal(n: number, digit = 0) {
   const abs = Math.abs(n)
-  return (n < 0 ? '-' : '') + Math.trunc(abs / 100) + '.' + String(abs % 100).padStart(2, '0')
+  return (n < 0 ? '-' : '') + Math.trunc(abs / 100) + '.' + String(abs % 100).padStart(2, '0') + (digit || '')
 }
 
-const ratios = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
-const currencyFormatters = new Map<Currency, Intl.NumberFormat>()
-const compactFormatters = new Map<Currency, Intl.NumberFormat>()
+const ratios = new Map<string, Intl.NumberFormat>()
+const currencyFormatters = new Map<string, Intl.NumberFormat>()
+const compactFormatters = new Map<string, Intl.NumberFormat>()
 
 function getFormatter(currency: Currency) {
-  let f = currencyFormatters.get(currency)
+  let f = currencyFormatters.get(language + currency)
   if (!f) {
     // Fixed 2 fraction digits for ALL 30 currencies (including JPY, KRW, CLP, HUF, IDR)
     // so stored x100 minor-unit integers match UI & inputs 1:1 with zero 100x scaling drift.
-    f = new Intl.NumberFormat('en-US', {
+    f = new Intl.NumberFormat(locale(), {
       style: 'currency',
       currency,
       currencyDisplay: 'symbol',
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })
-    currencyFormatters.set(currency, f)
+    currencyFormatters.set(language + currency, f)
   }
   return f
 }
 
 function getCompactFormatter(currency: Currency) {
-  let f = compactFormatters.get(currency)
+  let f = compactFormatters.get(language + currency)
   if (!f) {
-    f = new Intl.NumberFormat('en-US', {
+    f = new Intl.NumberFormat(locale(), {
       style: 'currency',
       currency,
       currencyDisplay: 'symbol',
       notation: 'compact',
       maximumFractionDigits: 2,
     })
-    compactFormatters.set(currency, f)
+    compactFormatters.set(language + currency, f)
   }
   return f
 }
 
 export function currencySymbol(currency: Currency = 'USD') {
   return CURRENCY_SYMBOL[currency] ?? '$'
+}
+
+export function purchasePrice(n: number, digit: number | undefined, currency: Currency) {
+  if (!digit) return money(n, currency)
+  const last = new Intl.NumberFormat(locale()).format(digit)
+  return getFormatter(currency).formatToParts(n / 100)
+    .map(p => p.type === 'fraction' ? p.value + last : p.value).join('')
 }
 
 export function money(n: number, currency: Currency = 'USD') {
@@ -336,8 +384,11 @@ export function moneyCompact(n: number, currency: Currency = 'USD') {
 }
 
 export const margin = (profit: number, total: number) => (total ? profit / total : null)
-export const percent = (value: number | null) =>
-  value === null ? '—' : ratios.format(value * 100) + '%'
+export function percent(value: number | null) {
+  if (value === null) return '—'
+  if (!ratios.has(language)) ratios.set(language, new Intl.NumberFormat(locale(), { style: 'percent', maximumFractionDigits: 1 }))
+  return ratios.get(language)!.format(value)
+}
 
 // An empty key cannot collide with a nonempty, user-supplied category.
 export const other = ''
@@ -380,7 +431,7 @@ export function calculate(data: Data) {
   const groups = new Map<string, Totals>(),
     months = new Map<string, Totals>()
   const all = totals()
-  const current = data.schemaVersion >= 4 ? ledger(data) : null
+  const current = data.schemaVersion >= 4 && !data.legacyCosting ? ledger(data) : null
   const names = new Map(data.categories.map(c => [categoryKey(c), categoryName(c)]))
   let inTransitBatches = 0
 
@@ -548,6 +599,7 @@ export function calculate(data: Data) {
     inTransitItems,
     inTransitBatches,
     legacy: !current,
+    batchAvailable: current?.batchAvailable ?? new Map<string, number>(),
     waiting: current?.waiting ?? new Map<string, number>(),
     physical: safe(all.bought - all.sold - damaged),
     left: safe(all.bought - all.sold - damaged - all.ready),
@@ -559,9 +611,17 @@ export function calculate(data: Data) {
 export type Report = ReturnType<typeof calculate>
 export type Row = Report['items'][number]
 
+export function needsFormat6(data: Data) {
+  return data.sales.some(s => s.batchId) || data.items.some(i => i.icon || i.batches.some(b =>
+    b.costDigit !== undefined || b.extraDigit !== undefined))
+}
+
 export function validate(input: unknown) {
   const d = migrate(input)
-  if (d.schemaVersion < 5 && (d.items.some(i => i.sku || i.variant) || d.sales.some(s => s.returns)))
+  if ((d.schemaVersion === 3 || d.legacyCosting) && d.sales.some(s => s.batchId)) throw Error('Review moving average')
+  if (d.schemaVersion < 6 && (d.legacyCosting || needsFormat6(d)))
+    throw Error('Item icons and three-decimal purchases require format 6.')
+  if ((d.schemaVersion < 5 || d.legacyCosting) && (d.items.some(i => i.sku || i.variant) || d.sales.some(s => s.returns)))
     throw Error('Variants, SKUs and returns require format 5.')
   const skus = new Map<string,string>()
   for (const i of d.items) if (i.sku) {
@@ -576,7 +636,7 @@ export function validate(input: unknown) {
   ]) {
     if (keys.length !== new Set(keys).size) throw Error('Duplicate names or IDs.')
   }
-  if (d.schemaVersion === 3 && (
+  if ((d.schemaVersion === 3 || d.legacyCosting) && (
     d.sales.some(s => s.order || s.sequence) ||
     d.items.some(i => i.batches.some(b => b.partial || b.sequence))
   )) throw Error('This record requires schema 4.')
@@ -595,7 +655,7 @@ export function markBatchDelivered(
   if (!batch || !outstanding(batch) || !Number.isInteger(quantity ?? 1) ||
     (quantity !== undefined && (quantity < 1 || quantity > outstanding(batch))))
     throw Error('Check incoming quantity.')
-  const sequence = data.schemaVersion >= 4 ? nextSequence(data) : undefined
+  const sequence = data.schemaVersion >= 4 && !data.legacyCosting ? nextSequence(data) : undefined
   if (quantity && !sequence) throw Error('Review costing before partial receipt.')
   return {
     ...data,
@@ -706,6 +766,7 @@ export function repeatSale(s: Sale, date = today()): Sale {
     total: s.total,
     fees: s.fees,
     itemId: s.itemId,
+    ...(s.batchId ? { batchId: s.batchId } : {}),
     channel: s.channel,
     notes: s.notes,
   }
@@ -770,6 +831,7 @@ export function demo(d: Data): Data {
     }
     items.push({
       id: itemId,
+      ...(d.schemaVersion === 6 ? { icon: ['🎧', '👜', '👕', '💡', '🔌', '💼', '🎨', '🧢'][k] } : {}),
       name,
       category,
       low: d.low,

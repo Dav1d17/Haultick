@@ -1,3 +1,6 @@
+import { categoryText, tr } from './i18n'
+import { showDate } from './i18n'
+import { language, rtl } from './language'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   Plus,
@@ -20,6 +23,7 @@ import {
   type Batch,
   type Row,
   money,
+  purchasePrice,
   percent,
   norm,
   categoryLabel,
@@ -30,9 +34,11 @@ import {
   today,
 } from './model'
 import { trackingInfo, trackingMatches } from './tracking'
-import { shipments } from './reporting'
+import { filterMovements, matchesInventory, shipments } from './reporting'
 import { outstanding } from './ledger'
 import { Badge } from './Dashboard'
+import { QuickFilters, orderFilters, orderMatches, stockFilters, type ManagementView, type OrderFilter } from './ManagementViews'
+import { ItemIcon } from './ItemIcon'
 import { TrackingActions } from './TrackingActions'
 
 export type Panel =
@@ -41,24 +47,12 @@ export type Panel =
   | { kind: 'return'; id: string }
   | { kind: 'metadata'; id: string }
   | { kind: 'item'; id?: string; batch?: Batch }
-  | { kind: 'sale'; id?: string; sale?: Sale; copy?: Sale }
+  | { kind: 'sale'; id?: string; batchId?: string; sale?: Sale; copy?: Sale }
   | { kind: 'detail'; id: string }
 export type Open = (panel: Panel | null) => void
 export type Remove = (kind: 'sale' | 'item' | 'batch', id: string) => void
 export type Deliver = (itemId: string, batchId: string, qty?: number) => void
 export type Scope = { item?: string; category?: string; alerts?: boolean; onTheWay?: boolean }
-
-const dates = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
-const dateCache = new Map<string, string>()
-const showDate = (s: string) => {
-  let cached = dateCache.get(s)
-  if (!cached) {
-    cached = dates.format(new Date(s + 'T12:00:00'))
-    if (dateCache.size > 2000) dateCache.clear()
-    dateCache.set(s, cached)
-  }
-  return cached
-}
 
 function SaleActions({ sale: s, open, remove, r }: {
   sale: Report['sales'][number]; open: Open; remove: Remove; r: Report
@@ -70,8 +64,8 @@ function SaleActions({ sale: s, open, remove, r }: {
     menu.current!.querySelector('summary')?.focus()
   }
   return <div className="actions saleActions">
-    <button className="link" disabled={!!s.returns} title="Edit sale" aria-label={'Edit sale · ' + target}
-      onClick={() => open(s.returns ? {kind:'return',id:s.id} : { kind: 'sale', sale: s })}><Pencil />Edit</button>
+    <button className="link" disabled={!!s.returns} title={tr("Edit sale")} aria-label={tr('Edit sale · ') + target}
+      onClick={() => open(s.returns ? {kind:'return',id:s.id} : { kind: 'sale', sale: s })}><Pencil />{tr("Edit")}</button>
     <details ref={menu} onBlur={e => {
       if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false
     }} onKeyDown={e => {
@@ -81,12 +75,12 @@ function SaleActions({ sale: s, open, remove, r }: {
         collapse()
       }
     }}>
-      <summary aria-label={'More actions · ' + target}>More</summary>
-      <button className="link" aria-label={'Duplicate sale · ' + target}
-        onClick={() => { collapse(); open({ kind: 'sale', copy: repeatSale(s) }) }}><Copy />Duplicate</button>
-      {!r.legacy && <button className="link" onClick={() => { collapse(); open({kind:'return',id:s.id}) }}>Returns &amp; refunds</button>}
-      {!s.order && !s.returns && <button className="link negative" aria-label={'Delete sale · ' + target}
-        onClick={() => { collapse(); remove('sale', s.id) }}><Trash2 />Delete</button>}
+      <summary aria-label={tr('More actions · ') + target}>{tr("More")}</summary>
+      <button className="link" aria-label={tr('Duplicate sale · ') + target}
+        onClick={() => { collapse(); open({ kind: 'sale', copy: repeatSale(s) }) }}><Copy />{tr("Duplicate")}</button>
+      {!r.legacy && <button className="link" onClick={() => { collapse(); open({kind:'return',id:s.id}) }}>{tr("Returns & refunds")}</button>}
+      {!s.order && !s.returns && <button className="link negative" aria-label={tr('Delete sale · ') + target}
+        onClick={() => { collapse(); remove('sale', s.id) }}><Trash2 />{tr("Delete")}</button>}
     </details>
   </div>
 }
@@ -109,8 +103,8 @@ function SearchField({
         dir="auto"
         type="search"
         id={id}
-        aria-label={'Search ' + what}
-        placeholder={'Search ' + what + '…'}
+        aria-label={tr('Search ') + what}
+        placeholder={tr('Search ') + what + '…'}
         value={value}
         onChange={(e) => set(e.target.value)}
       />
@@ -161,15 +155,15 @@ function Filter({
         onClick={() => show(!shown)}
       >
         <SlidersHorizontal />
-        {active ? 'Filtered' : 'Filter'}
+        {active ? tr('Filtered') : tr('Filter')}
       </button>
       {shown && (
         <div className="popover scroll">
           {children}
           <div className="flex justify-between">
-            <button onClick={clear}>Reset</button>
+            <button onClick={clear}>{tr("Reset")}</button>
             <button className="primary" onClick={() => show(false)}>
-              Done
+              {tr("Done")}
             </button>
           </div>
         </div>
@@ -197,8 +191,8 @@ function Options({
       <select dir="auto" aria-label={label} value={value} onChange={(e) => set(e.target.value)}>
         {empty && <option value="">{empty}</option>}
         {choices.map((c) => (
-          <option dir="auto" key={c}>
-            {c}
+          <option dir="auto" key={c} value={c}>
+            {label === tr('Channel') ? c : tr(c)}
           </option>
         ))}
       </select>
@@ -220,17 +214,18 @@ function List<T>({ rows, render, empty }: { rows: T[]; render: (r: T) => ReactNo
       {!rows.length ? empty : rows.slice(0, limit).map(render)}
       {rows.length > limit && (
         <button className="w-full" onClick={() => set(limit + 50)}>
-          Show more
+          {tr("Show more")}
         </button>
       )}
     </div>
   )
 }
 
-const itemDefaults = { q: '', category: '', status: '', onTheWayOnly: false, sort: 'Recently added' }
-const saleDefaults = { q: '', from: '', to: '', channel: '', sort: 'Recently added', relative: '' }
+const itemDefaults = { q: '', category: '', status: '', onTheWayOnly: false, overdue: false, sort: 'Recently added' }
+const saleDefaults = { queue: 'All orders' as OrderFilter, q: '', from: '', to: '', channel: '', sort: 'Recently added', relative: '' }
 
 type Props = {
+  view: ManagementView
   r: Report
   open: Open
   remove: Remove
@@ -243,18 +238,20 @@ type Props = {
 }
 
 function OrderStatus({ sale: s, r }: { sale: Report['sales'][number]; r: Report }) {
-  if (s.review) return <small className="negative">Needs review · Pending cost</small>
+  if (s.review) return <small className="negative">{tr("Needs review · Pending cost")}</small>
   if (!s.order) return null
   return <small className="block">
-    {s.fulfilled} fulfilled · {s.ready} ready · {s.reserved - s.ready} waiting
-    {!!s.cancelled && ' · ' + s.cancelled + ' cancelled'} · {money(s.earned, r.currency)} earned
-    {' · '}{s.order.paidDate ? money(s.advance, r.currency) + ' advance' : money(s.due, r.currency) + ' due'}
-    {' · '}Manage order
+    {s.fulfilled}{tr(" fulfilled · ")}{s.ready}{tr(" ready · ")}{s.reserved - s.ready}{tr(" waiting")}
+    {!!s.cancelled && ' · ' + s.cancelled + tr(' cancelled')} · {money(s.earned, r.currency)}{tr(" earned")}
+    {' · '}{s.order.paidDate ? money(s.advance, r.currency) + tr(' advance') : money(s.due, r.currency) + tr(' due')}
+    {' · '}{tr("Manage order")}
   </small>
 }
 
-export function Management({ r, report, open, remove, deliver, initial, split, setSplit, date }: Props) {
+export function Management({ view, r, report, open, remove, deliver, initial, split, setSplit, date }: Props) {
   const fmt = (n: number) => money(n, r.currency)
+  const inventoryView = view === 'Inventory'
+  const salesView = view === 'Sales'
   const [scope, filter] = useState(initial)
   const [salesPane, showSales] = useState(false)
   const [byMovement, setByMovement] = useState(initial.category !== undefined)
@@ -282,29 +279,40 @@ export function Management({ r, report, open, remove, deliver, initial, split, s
     (scope.category === undefined || categoryKey(i.groupName) === categoryKey(scope.category)) &&
     (!scope.alerts || (i.status !== 'In Stock' && i.status !== 'On the Way'))
   const scoped = !!(scope.item || scope.category !== undefined || scope.alerts)
-  const items = useMemo(() => {
+  const products = useMemo(() => {
     const q = norm(a.q)
     const rows = r.items
       .filter((i) => {
         if (!inScope(i)) return false
         if (a.category && (categoryKey(a.category) !== categoryKey(i.category)))
           return false
-        if (a.onTheWayOnly && i.onTheWay <= 0) return false
-        if (a.status && a.status !== i.status) return false
-        if (!q) return true
-        return norm(i.name + ' ' + categoryLabel(i.groupName)).includes(q) ||
-          categoryKey(i.category).includes(categoryKey(q)) ||
-          i.batches.some(bt => trackingMatches(bt.trackingNote, q))
+        return matchesInventory(i, q, false) || norm(categoryText(categoryLabel(i.groupName))).includes(q)
       })
       .reverse()
+    if (a.sort === 'Category') rows.sort((x, y) => categoryText(categoryLabel(x.groupName)).localeCompare(categoryText(categoryLabel(y.groupName))) || x.name.localeCompare(y.name))
+    if (a.sort === 'Stock value') rows.sort((x, y) => y.stock - x.stock)
     if (a.sort === 'Name') rows.sort((x, y) => x.name.localeCompare(y.name))
     if (a.sort === 'Lowest stock') rows.sort((x, y) => x.left - y.left)
     if (a.sort === 'Highest profit') rows.sort((x, y) => y.profit - x.profit)
     return rows
-  }, [a, scope, r])
-  const incoming = useMemo(() => a.onTheWayOnly ? shipments(items,date,norm(a.q)) : [], [a,items,date])
-  const sales = useMemo(() => {
+  }, [a, scope, r, language])
+  const shipmentsInScope = useMemo(() => inventoryView || a.onTheWayOnly
+    ? shipments(products, date, norm(a.q)) : [], [inventoryView, products, a.onTheWayOnly, a.q, date])
+  const incoming = useMemo(() => shipmentsInScope.filter(({item,state}) =>
+    (!a.overdue || state === 'Overdue') && (!a.status || a.status === item.status)),
+    [shipmentsInScope, a.overdue, a.status])
+  const items = useMemo(() => {
+    if (a.onTheWayOnly) {
+      const ids = new Set(incoming.map(row => row.item.id))
+      return products.filter(i => ids.has(i.id))
+    }
+    return a.status ? products.filter(i => i.status === a.status) : products
+  }, [products, incoming, a.onTheWayOnly, a.status])
+  const { sales: orders, movementRows } = useMemo(() => {
     const q = norm(b.q)
+    const matchesOrder = (s: Report['sales'][number]) =>
+      norm([s.name, s.channel, s.notes, s.id, s.date, showDate(s.date)].join(' ')).includes(q) ||
+      byId.get(s.itemId)!.batches.some(bt => trackingMatches(bt.trackingNote,q))
     const rows = r.sales
       .filter(
         (s) =>
@@ -312,28 +320,28 @@ export function Management({ r, report, open, remove, deliver, initial, split, s
           (byMovement || !from || s.date >= from) &&
           (byMovement || !to || s.date <= to) &&
           (!b.channel || norm(s.channel) === norm(b.channel)) &&
-          (!q || norm([s.name, s.channel, s.notes, s.date, showDate(s.date)].join(' ')).includes(q) || byId.get(s.itemId)?.batches.some(bt => trackingMatches(bt.trackingNote,q))),
+          (byMovement || !q || matchesOrder(s)),
       )
       .reverse()
+    if (byMovement) return { sales: rows, movementRows: filterMovements(report, rows, q, showDate, matchesOrder) }
+    if (b.sort === 'Highest balance') rows.sort((x, y) => y.due - x.due)
     if (b.sort === 'Newest date') rows.sort((x, y) => y.date.localeCompare(x.date))
     if (b.sort === 'Oldest date') rows.sort((x, y) => x.date.localeCompare(y.date))
     if (b.sort === 'Highest profit') rows.sort((x, y) => y.profit - x.profit)
     if (b.sort === 'Highest price') rows.sort((x, y) => y.total - x.total)
-    return rows
-  }, [b, from, to, scope, r, byId, byMovement])
-  const movementRows = useMemo(() => {
-    if (!byMovement) return []
-    const ids = new Set(sales.map(s => s.id))
-    return report.movements.filter(m => ids.has(m.sale))
-  },[byMovement,sales,report])
+    return { sales: rows, movementRows: [] }
+  }, [b, from, to, scope, r, byId, byMovement, report, language])
+  const sales = useMemo(() => byMovement || b.queue === 'All orders' ? orders
+    : orders.filter(orderMatches[b.queue]), [orders, byMovement, b.queue])
   const scopedItem = scope.item ? byId.get(scope.item) : undefined
   const itemSummary = useMemo(() => {
-    let reserved = 0, batches = 0
+    let reserved = 0, batches = 0, stock = 0
     let spent = 0,
       bought = 0,
       left = 0,
       onTheWay = 0
     for (const i of items) {
+      stock += i.stock
       spent += i.spent
       bought += i.bought
       left += i.left
@@ -345,26 +353,29 @@ export function Management({ r, report, open, remove, deliver, initial, split, s
       batches = incoming.length
       onTheWay = incoming.reduce((n,row) => n + row.qty,0)
     }
-    return { spent, bought, left, onTheWay, reserved, batches }
+    return { stock, spent, bought, left, onTheWay, reserved, batches }
   }, [items,incoming,a.onTheWayOnly])
   const saleSummary = useMemo(() => {
-    let total = 0,
+    let due = 0, fees = 0, total = 0,
       profit = 0,
       qty = 0
     if (byMovement) {
       for (const m of movementRows) {
+        fees += m.fees
         total += m.revenue
         profit += m.profit
         qty += m.qty
       }
-      return {total,profit,qty}
+      return {total,profit,qty,fees,due}
     }
     for (const s of sales) {
+      due += s.due
+      fees += s.earnedFees
       total += s.earned
       profit += s.profit
       qty += s.fulfilled - s.returned
     }
-    return { total, profit, qty }
+    return { total, profit, qty, fees, due }
   }, [sales,byMovement,movementRows])
   const categories = useMemo(
     () =>
@@ -389,7 +400,7 @@ export function Management({ r, report, open, remove, deliver, initial, split, s
   const clamp = (v: number) => Math.max(min, Math.min(1 - min, v))
   const fraction = clamp(drag ?? split)
   const ratio = (e: React.PointerEvent) =>
-    clamp((e.clientX - area.current!.getBoundingClientRect().left - 8) / (width - 16))
+    clamp(((rtl() ? area.current!.getBoundingClientRect().right - e.clientX : e.clientX - area.current!.getBoundingClientRect().left) - 8) / (width - 16))
   // Popover Reset preserves the search box query.
   const resetItemFilters = () => setA((old) => ({ ...itemDefaults, q: old.q }))
   const resetSaleFilters = () => {
@@ -406,12 +417,12 @@ export function Management({ r, report, open, remove, deliver, initial, split, s
     if (scoped) filter({})
   }
   const aActive = a.category || a.status || a.sort !== itemDefaults.sort
-  const bActive = byMovement || from || to || b.channel || b.sort !== saleDefaults.sort
+  const bActive = b.queue !== 'All orders' || byMovement || from || to || b.channel || b.sort !== saleDefaults.sort
   function receiptSummary(i: Row) {
     if (i.incomingBatches !== 1 || r.legacy) return ''
     const batch = i.batches.find(b => b.deliveryStatus === 'on_the_way')!
     const held = r.waiting.get(batch.id) ?? 0
-    return ' · On receipt, ' + (i.onTheWay - held) + ' more available, ' + held + ' held'
+    return tr(' · On receipt, ') + (i.onTheWay - held) + tr(' more available, ') + held + tr(' held')
   }
   const handleRowDeliver = (i: Row) => {
     const incoming = i.batches.filter((bt) => bt.deliveryStatus === 'on_the_way')
@@ -423,38 +434,61 @@ export function Management({ r, report, open, remove, deliver, initial, split, s
   }
   return (
     <div className="workspace">
-      <div className="compactPanes toggle" role="group" aria-label="Management pane">
+      {inventoryView && <QuickFilters label={tr("Inventory filters")} options={stockFilters}
+        active={a.overdue ? 'Overdue' : a.onTheWayOnly ? 'Incoming' : a.status || 'All products'}
+        counts={{
+          'All products': products.length,
+          'Low Stock': products.filter(i => i.status === 'Low Stock').length,
+          'Sold Out': products.filter(i => i.status === 'Sold Out').length,
+          Incoming: shipmentsInScope.length,
+          Overdue: shipmentsInScope.filter(row => row.state === 'Overdue').length,
+        }}
+        change={name => setA({ ...a, status: name === 'Low Stock' || name === 'Sold Out' ? name : '',
+          onTheWayOnly: name === 'Incoming' || name === 'Overdue', overdue: name === 'Overdue' })}
+      />}
+      {salesView && !byMovement && <QuickFilters label={tr("Order filters")} options={orderFilters}
+        active={b.queue} change={queue => setB({ ...b, queue })}
+        counts={{
+          'All orders': orders.length,
+          'Ready to ship': orders.filter(orderMatches['Ready to ship']).length,
+          'Waiting for stock': orders.filter(orderMatches['Waiting for stock']).length,
+          'Payment due': orders.filter(orderMatches['Payment due']).length,
+          Adjusted: orders.filter(orderMatches.Adjusted).length,
+        }}
+      />}
+      {view === 'Overview' && <div className="compactPanes toggle" role="group" aria-label={tr("Management pane")}>
         <button id="showInventory" aria-pressed={!salesPane} className={!salesPane ? 'active' : ''}
-          onClick={() => showSales(false)}>Items &amp; Costs · {items.length}</button>
+          onClick={() => showSales(false)}>{tr("Items & Costs · ")}{items.length}</button>
         <button aria-pressed={salesPane} className={salesPane ? 'active' : ''}
-          onClick={() => showSales(true)}>Sales Log · {sales.length}</button>
-      </div>
-      {(scoped || a.onTheWayOnly) && (
-        <button className="scope selected" title="Clear dashboard filter" onClick={() => {
+          onClick={() => showSales(true)}>{tr("Sales Log · ")}{byMovement ? movementRows.length : sales.length}</button>
+      </div>}
+      {(scoped || (view === 'Overview' && a.onTheWayOnly)) && (
+        <button className="scope selected" title={tr("Clear dashboard filter")} onClick={() => {
           filter({})
-          showSales(false)
-          setA({ ...a, onTheWayOnly: false })
-          requestAnimationFrame(() => document.getElementById('inventorySearch')?.focus())
+          if (!salesView) showSales(false)
+          setA({ ...a, onTheWayOnly: false, overdue: false })
+          requestAnimationFrame(() => document.getElementById(salesView ? 'salesSearch' : 'inventorySearch')?.focus())
         }}>
           <bdi>
-            {scope.item ? (scopedItem?.name ?? 'Removed item') : scope.category !== undefined ? categoryLabel(scope.category) : scope.alerts ? 'Stock alerts' : 'On the Way'}
+            {scope.item ? (scopedItem?.name ?? tr('Removed item')) : scope.category !== undefined ? categoryText(categoryLabel(scope.category)) : scope.alerts ? tr('Stock alerts') : a.overdue ? tr('Overdue') : tr('On the Way')}
           </bdi>
-          · {items.length} {items.length === 1 ? 'product' : 'products'}
-          {a.onTheWayOnly && <> · {itemSummary.batches} {itemSummary.batches === 1 ? 'batch' : 'batches'} · {itemSummary.onTheWay} incoming</>}
-          {' · '}Clear filter <X />
+          · {items.length} {items.length === 1 ? tr('product') : tr('products')}
+          {a.onTheWayOnly && <> · {itemSummary.batches} {itemSummary.batches === 1 ? tr('batch') : tr('batches')} · {itemSummary.onTheWay}{tr(" incoming")}</>}
+          {' · '}{tr("Clear filter ")}<X />
         </button>
       )}
       <div
         className="management"
-        data-pane={salesPane ? 'sales' : 'inventory'}
+        data-view={view}
+        data-pane={salesView || (!inventoryView && salesPane) ? 'sales' : 'inventory'}
         ref={area}
         style={{
-          gridTemplateColumns: 'minmax(0,' + fraction + 'fr) 16px minmax(0,' + (1 - fraction) + 'fr)',
+          gridTemplateColumns: view !== 'Overview' ? 'minmax(0, 1fr)' : 'minmax(0,' + fraction + 'fr) 16px minmax(0,' + (1 - fraction) + 'fr)',
         }}
       >
         <section>
           <h3>
-            <Package /> Items &amp; Costs{' '}
+            <Package />{tr(" Items & Costs")}{' '}
             <span className="counter">
               {items.length === r.items.length ? items.length : items.length + ' / ' + r.items.length}
             </span>
@@ -464,135 +498,143 @@ export function Management({ r, report, open, remove, deliver, initial, split, s
               id="inventorySearch"
               value={a.q}
               set={(q) => setA({ ...a, q })}
-              what="items or tracking"
+              what={tr("items or tracking")}
             />
-            <button
+            {inventoryView ? <select className="categoryPick" aria-label={tr("Filter by category")} dir="auto"
+              value={a.category} onChange={e => setA({ ...a, category: e.target.value })}>
+              <option value="">{tr("All categories")}</option>
+              <option value=" ">{tr("Uncategorized")}</option>
+              {categories.map(c => <option key={c} value={c}>{categoryText(categoryLabel(c))}</option>)}
+            </select> : <button
               type="button"
               className={'chipToggle' + (a.onTheWayOnly ? ' selected' : '')}
               aria-pressed={a.onTheWayOnly}
-              title="Filter items with batches on the way"
-              onClick={() => setA({ ...a, onTheWayOnly: !a.onTheWayOnly })}
+              title={tr("Filter items with batches on the way")}
+              onClick={() => setA({ ...a, overdue: false, onTheWayOnly: !a.onTheWayOnly })}
             >
               <Truck size={14} />
-              On the Way{r.inTransitItems.length > 0 ? ` (${r.inTransitItems.length} ${r.inTransitItems.length === 1 ? 'product' : 'products'})` : ''}
-            </button>
-            <Filter title="Item filters" active={!!aActive} clear={resetItemFilters}>
-              <label>
-                Category
+              {tr("On the Way")}{r.inTransitItems.length > 0 ? ` (${r.inTransitItems.length} ${tr(r.inTransitItems.length === 1 ? 'product' : 'products')})` : ''}
+            </button>}
+            <Filter title={tr("Item filters")} active={!!aActive} clear={resetItemFilters}>
+              {!inventoryView && <label>
+                {tr("Category")}
                 <select
                   dir="auto"
                   value={a.category}
                   onChange={(e) => setA({ ...a, category: e.target.value })}
                 >
-                  <option value="">All categories</option>
-                  <option value=" ">Uncategorized</option>
+                  <option value="">{tr("All categories")}</option>
+                  <option value=" ">{tr("Uncategorized")}</option>
                   {categories.map((c) => (
                     <option dir="auto" key={c} value={c}>
-                      {categoryLabel(c)}
+                      {categoryText(categoryLabel(c))}
                     </option>
                   ))}
                 </select>
-              </label>
+              </label>}
               <Options
-                label="Status"
+                label={tr("Status")}
                 value={a.status}
                 set={(status) => setA({ ...a, status })}
                 choices={['In Stock', 'Low Stock', 'Sold Out', 'Check Qty']}
-                empty="All statuses"
+                empty={tr("All statuses")}
               />
               <Options
-                label="Sort items"
+                label={tr("Sort items")}
                 value={a.sort}
                 set={(sort) => setA({ ...a, sort })}
-                choices={[itemDefaults.sort, 'Name', 'Lowest stock', 'Highest profit']}
+                choices={[itemDefaults.sort, 'Name', 'Category', 'Stock value', 'Lowest stock', 'Highest profit']}
               />
             </Filter>
           </div>
           {r.items.length > 0 && (
             <div
               className="summary"
-              title="Totals for visible items"
-              aria-label="Visible inventory totals"
+              title={tr("Totals for visible items")}
+              aria-label={tr("Visible inventory totals")}
             >
               <span>
-                Spent{' '}
+                {tr("Spent")}{' '}
                 <b className="num" title={fmt(itemSummary.spent)}>
                   {fmt(itemSummary.spent)}
                 </b>
               </span>
+              {inventoryView && <span>{tr("Stock value ")}<b className="num">{fmt(itemSummary.stock)}</b></span>}
               <span>
-                {itemSummary.onTheWay > 0 ? 'Delivered' : 'Bought'} <b>{itemSummary.bought}</b>
+                {itemSummary.onTheWay > 0 ? tr('Delivered') : tr('Bought')} <b>{itemSummary.bought}</b>
               </span>
               <span>
-                <b>{itemSummary.left} available · {itemSummary.onTheWay} incoming</b>
-                {!!itemSummary.reserved && <b>{itemSummary.reserved} reserved</b>}
+                <b>{itemSummary.left}{tr(" available · ")}{itemSummary.onTheWay}{tr(" incoming")}</b>
+                {!!itemSummary.reserved && <b>{itemSummary.reserved}{tr(" reserved")}</b>}
               </span>
             </div>
           )}
           {a.onTheWayOnly ? <List key={JSON.stringify([a,scope,'incoming'])} rows={incoming}
-            empty={<div className="emptyList">No matching shipments</div>}
+            empty={<div className="emptyList">{tr("No matching shipments")}<button onClick={clearItemsPane}>{tr("Clear filters")}</button></div>}
             render={({item:i,batch:b,state,qty}) => <div className="entry" key={b.id}>
               <button className="entryMain" onClick={() => open({kind:'item',id:i.id,batch:b})}>
-                <bdi>{i.name}</bdi> · {qty} incoming · {r.waiting.get(b.id) ?? 0} reserved incoming
-                <small className="meta">{state} {b.expectedDate} · Purchased {b.date} · {b.id.slice(0,8)} · {trackingInfo(b.trackingNote ?? '')?.carrier ?? 'Carrier unknown'}</small>
+                <bdi>{i.name}</bdi> · {qty}{tr(" incoming · ")}{r.waiting.get(b.id) ?? 0}{tr(" reserved incoming")}
+                <small className="meta">{tr(state)} {b.expectedDate}{tr(" · Purchased ")}{b.date} · {b.id.slice(0,8)} · {trackingInfo(b.trackingNote ?? '')?.carrier ?? tr('Carrier unknown')}</small>
               </button>
               {b.trackingNote && <TrackingActions value={b.trackingNote}/>}
               <div className="actions">
-                {i.incomingBatches > 1 && <button className="link" onClick={() => handleRowDeliver(i)}>Choose shipment ({i.incomingBatches})</button>}
-                {qty > 1 && !r.legacy && <details><summary>Partial receipt</summary>
+                {i.incomingBatches > 1 && <button className="link" onClick={() => handleRowDeliver(i)}>{tr("Choose shipment (")}{i.incomingBatches})</button>}
+                {qty > 1 && !r.legacy && <details><summary>{tr("Partial receipt")}</summary>
                   <form onSubmit={e => { e.preventDefault(); deliver(i.id,b.id,Number(new FormData(e.currentTarget).get('units'))) }}>
-                    <input name="units" type="number" aria-label={'Units received · '+i.name+' · '+b.id} min={1} max={qty-1} defaultValue={1} required/>
-                    <button>Receive</button>
+                    <input name="units" type="number" aria-label={tr('Units received · ')+i.name+' · '+b.id} min={1} max={qty-1} defaultValue={1} required/>
+                    <button>{tr("Receive")}</button>
                   </form></details>}
-                <button className="link" aria-label={'Mark delivered · '+i.name+' · '+b.id} onClick={() => deliver(i.id,b.id)}>Mark delivered</button></div>
+                <button className="link" aria-label={tr('Mark delivered · ')+i.name+' · '+b.id} onClick={() => deliver(i.id,b.id)}>{tr("Mark delivered")}</button></div>
             </div>} /> : <List
             key={JSON.stringify([a, scope])}
             rows={items}
             empty={
               <div className="emptyList">
                 <Package size={30} />
-                {r.items.length ? 'No matching items' : 'No inventory yet'}
+                {r.items.length ? tr('No matching items') : tr('No inventory yet')}
                 {r.items.length ? (
-                  <button onClick={clearItemsPane}>Clear filters</button>
+                  <button onClick={clearItemsPane}>{tr("Clear filters")}</button>
                 ) : (
                   <button className="primary" onClick={() => open({ kind: 'item' })}>
                     <Plus />
-                    Add your first item
+                    {tr("Add your first item")}
                   </button>
                 )}
               </div>
             }
             render={(i) => (
-              <div key={i.id} className="entry">
+              <div key={i.id} className="entry productEntry">
                 <button
                   className="entryMain"
                   title={i.name}
                   onClick={() => open({ kind: 'detail', id: i.id })}
                 >
                   <div className="entryTop">
+                    {(inventoryView || i.icon) && <ItemIcon item={i} />}
                     <bdi title={i.name}>{i.name}</bdi>
                     <Badge item={i} />
                     <ChevronRight size={16} className="ml-auto" />
                   </div>
                   <small className="meta">
-                    <bdi title={i.category}>{categoryLabel(i.groupName)}</bdi>
+                    <bdi title={i.category}>{categoryText(categoryLabel(i.groupName))}</bdi>
                     <span>
-                      {i.bought} {i.onTheWay > 0 ? 'delivered' : 'bought'} · {i.sold} {i.returned ? 'net sold' : 'sold'} ·{' '}
-                      <b>{i.left} available</b>
-                      {!!i.reserved && ` · ${i.reserved} reserved`}
-                      {!!i.unmatched && ' · Needs review'}
-                      {i.onTheWay > 0 && ` · ${i.onTheWay} incoming in ${i.incomingBatches} ${i.incomingBatches === 1 ? 'batch' : 'batches'}`}
+                      {i.bought} {i.onTheWay > 0 ? tr('delivered') : tr('bought')} · {i.sold} {i.returned ? tr('net sold') : tr('sold')} ·{' '}
+                      <b>{i.left}{tr(" available")}</b>
+                      {!!i.reserved && " · " + (i.reserved) + tr(" reserved")}
+                      {!!i.unmatched && tr(' · Needs review')}
+                      {i.onTheWay > 0 && " · " + (i.onTheWay) + tr(" incoming in ") + (i.incomingBatches) + " " + tr(i.incomingBatches === 1 ? 'batch' : 'batches')}
                       {receiptSummary(i)}
                     </span>
                   </small>
                 </button>
                 <div className="entryFoot">
                   <div className="fine">
+                    {inventoryView && <span>{tr("Stock value ")}<b className="num">{fmt(i.stock)}</b></span>}
                     <span>
-                      Total <b className="num">{fmt(i.spent)}</b>
+                      {tr("Total ")}<b className="num">{fmt(i.spent)}</b>
                     </span>
                     <span>
-                      Avg cost <b className="num">{fmt(i.unit)}</b>
+                      {tr("Avg cost ")}<b className="num">{fmt(i.unit)}</b>
                     </span>
                   </div>
                   <div className="actions">
@@ -601,27 +643,27 @@ export function Management({ r, report, open, remove, deliver, initial, split, s
                         className="link deliverBtn"
                         title={
                           i.incomingBatches === 1
-                            ? 'Mark incoming batch delivered'
-                            : `Choose which of ${i.incomingBatches} shipments arrived`
+                            ? tr('Mark incoming batch delivered')
+                            : tr("Choose which of ") + (i.incomingBatches) + tr(" shipments arrived")
                         }
-                        aria-label={(i.incomingBatches === 1 ? 'Mark delivered' : 'Choose shipment (' + i.incomingBatches + ')') + ' · ' + i.name}
+                        aria-label={(i.incomingBatches === 1 ? tr('Mark delivered') : tr('Choose shipment (') + i.incomingBatches + ')') + ' · ' + i.name}
                         onClick={() => handleRowDeliver(i)}
                       >
                         <PackageCheck />
-                        {i.incomingBatches === 1 ? 'Mark delivered' : `Choose shipment (${i.incomingBatches})`}
+                        {i.incomingBatches === 1 ? tr('Mark delivered') : tr("Choose shipment (") + (i.incomingBatches) + ")"}
                       </button>
                     )}
-                    <button className="link" aria-label={'Restock · ' + i.name} onClick={() => open({ kind: 'item', id: i.id })}>
+                    <button className="link" aria-label={tr('Restock · ') + i.name} onClick={() => open({ kind: 'item', id: i.id })}>
                       <Plus />
-                      Restock
+                      {tr("Restock")}
                     </button>
                     <button
                       className={'link' + (i.left <= 0 ? ' mutedLink' : '')}
-                      aria-label={'Sell · ' + i.name}
+                      aria-label={tr('Sell · ') + i.name}
                       onClick={() => open({ kind: 'sale', id: i.id })}
                     >
                       <ShoppingBag />
-                      Sell
+                      {tr("Sell")}
                     </button>
                   </div>
                 </div>
@@ -633,12 +675,12 @@ export function Management({ r, report, open, remove, deliver, initial, split, s
           className="split"
           role="separator"
           tabIndex={0}
-          aria-label="Resize panels"
+          aria-label={tr("Resize panels")}
           aria-orientation="vertical"
           aria-valuemin={Math.round(100 * min)}
           aria-valuemax={Math.round(100 * (1 - min))}
           aria-valuenow={Math.round(fraction * 100)}
-          title="Drag to resize · Double-click to reset"
+          title={tr("Drag to resize · Double-click to reset")}
           onPointerDown={(e) => {
             dragStart.current = e.clientX
             e.currentTarget.setPointerCapture(e.pointerId)
@@ -662,9 +704,9 @@ export function Management({ r, report, open, remove, deliver, initial, split, s
               e.preventDefault()
               setSplit(
                 e.key === 'ArrowLeft'
-                  ? clamp(fraction - 0.03)
+                  ? clamp(fraction + (rtl() ? 0.03 : -0.03))
                   : e.key === 'ArrowRight'
-                    ? clamp(fraction + 0.03)
+                    ? clamp(fraction + (rtl() ? -0.03 : 0.03))
                     : 0.5,
               )
             }
@@ -672,7 +714,7 @@ export function Management({ r, report, open, remove, deliver, initial, split, s
         />
         <section>
           <h3>
-            <ReceiptText /> Sales Log{' '}
+            <ReceiptText />{tr(" Sales Log")}{' '}
             <span className="counter">
               {byMovement ? movementRows.length : sales.length === r.sales.length ? sales.length : sales.length + ' / ' + r.sales.length}
             </span>
@@ -682,11 +724,11 @@ export function Management({ r, report, open, remove, deliver, initial, split, s
               id="salesSearch"
               value={b.q}
               set={(q) => setB({ ...b, q })}
-              what="sales, dates or channels"
+              what={tr("sales, dates or channels")}
             />
-            <Filter title="Sale filters" active={!!bActive} clear={resetSaleFilters}>
-              <label>Date basis<select value={byMovement ? 'movement' : 'order'} onChange={e => setByMovement(e.target.value === 'movement')}>
-                <option value="order">Order date</option><option value="movement">Fulfillments and returns · {report.period}</option>
+            <Filter title={tr("Sale filters")} active={!!bActive} clear={resetSaleFilters}>
+              <label>{tr("Date basis")}<select value={byMovement ? 'movement' : 'order'} onChange={e => setByMovement(e.target.value === 'movement')}>
+                <option value="order">{tr("Order date")}</option><option value="movement">{tr("Fulfillments and returns · ")}{tr(report.period)}</option>
               </select></label>
               {!byMovement && <>
               <div className="flex gap-2">
@@ -698,12 +740,12 @@ export function Management({ r, report, open, remove, deliver, initial, split, s
                       setB({ ...b, relative: b.relative === relative ? '' : relative })
                     }
                   >
-                    {relative}
+                    {tr(relative)}
                   </button>
                 ))}
               </div>
               <label>
-                From
+                {tr("From")}
                 <input
                   type="date"
                   value={from}
@@ -711,23 +753,23 @@ export function Management({ r, report, open, remove, deliver, initial, split, s
                 />
               </label>
               <label>
-                To
+                {tr("To")}
                 <input
                   type="date"
                   value={to}
                   onChange={(e) => setB({ ...b, from, to: e.target.value, relative: '' })}
                 />
               </label>
-              {to && from > to && <small className="negative">End date precedes start date.</small>}</>}
+              {to && from > to && <small className="negative">{tr("End date precedes start date.")}</small>}</>}
               <Options
-                label="Channel"
+                label={tr("Channel")}
                 value={b.channel}
                 set={(channel) => setB({ ...b, channel })}
-                empty="All channels"
+                empty={tr("All channels")}
                 choices={channels}
               />
               {!byMovement && <Options
-                label="Sort sales"
+                label={tr("Sort sales")}
                 value={b.sort}
                 set={(sort) => setB({ ...b, sort })}
                 choices={[
@@ -736,52 +778,59 @@ export function Management({ r, report, open, remove, deliver, initial, split, s
                   'Oldest date',
                   'Highest profit',
                   'Highest price',
+                  'Highest balance',
                 ]}
               />}
             </Filter>
           </div>
-          {byMovement && <button className="link" onClick={() => setByMovement(false)}>Fulfillments and returns · {report.period} · Show orders</button>}
+          {!byMovement && !salesView && b.queue !== 'All orders' && <button className="link"
+            onClick={() => setB({ ...b, queue: 'All orders' })}>{tr(b.queue)}{tr(" · Show all orders ")}<X /></button>}
+          {byMovement && <button className="link" onClick={() => setByMovement(false)}>{tr("Fulfillments and returns · ")}{tr(report.period)}{tr(" · Show orders")}</button>}
           {r.sales.length > 0 && (
-            <div className="summary" title="Totals for visible sales" aria-label="Visible sales totals">
+            <div className="summary" title={tr("Totals for visible sales")} aria-label={tr("Visible sales totals")}>
               <span>
-                Earned <b className="num">{fmt(saleSummary.total)}</b>
+                {tr("Earned ")}<b className="num">{fmt(saleSummary.total)}</b>
               </span>
+              {salesView && <span>{tr("Fees ")}<b className="num">{fmt(saleSummary.fees)}</b></span>}
               <span>
-                Profit <b className="num">{fmt(saleSummary.profit)}</b>
+                {tr("Profit ")}<b className="num">{fmt(saleSummary.profit)}</b>
               </span>
+              {salesView && <span>{tr("Margin ")}<b>{percent(saleSummary.total > 0 ? saleSummary.profit / saleSummary.total : null)}</b></span>}
+              {salesView && !byMovement && <span>{tr("Payment due ")}<b className="num">{fmt(saleSummary.due)}</b></span>}
               <span>
-                {r.returned ? 'Net units' : 'Units'} <b>{saleSummary.qty}</b>
+                {r.returned ? tr('Net units') : tr('Units')} <b>{saleSummary.qty}</b>
               </span>
             </div>
           )}
-          {byMovement ? <List rows={movementRows} empty={<div className="emptyList">No matching movements</div>}
+          {byMovement ? <List rows={movementRows} empty={<div className="emptyList">{tr("No matching movements")}</div>}
             render={m => <div className="entry" key={m.sale+'-'+m.index}>
-              <bdi>{m.name}</bdi> · {m.date} · {m.adjustment ? 'Adjustment' : 'Fulfillment'} · {m.qty} units
-              <small className="meta">Order {m.sale} · {m.orderDate}</small>
-              <div className="fine">Earned {fmt(m.revenue)} · Fees {fmt(m.fees)} · COGS {fmt(m.cogs)} · Write-off {fmt(m.writeOff ?? 0)} · Profit {fmt(m.profit)}</div>
+              <bdi>{m.name}</bdi> · {m.date} · {m.adjustment ? tr('Adjustment') : tr('Fulfillment')} · {m.qty}{tr(" units")}
+              <small className="meta">{tr("Order ")}{m.sale} · {m.orderDate}</small>
+              <div className="fine">{tr("Earned ")}{fmt(m.revenue)}{tr(" · Fees ")}{fmt(m.fees)}{tr(" · COGS ")}{fmt(m.cogs)}{tr(" · Write-off ")}{fmt(m.writeOff ?? 0)}{tr(" · Profit ")}{fmt(m.profit)}</div>
             </div>}/> : <List
             key={JSON.stringify([b, scope])}
             rows={sales}
             empty={
               <div className="emptyList">
                 <ReceiptText size={30} />
-                {r.sales.length ? 'No matching sales' : 'No sales yet'}
+                {r.sales.length ? tr('No matching sales') : tr('No sales yet')}
                 {!r.items.length ? (
-                  <p>Add an inventory item first to enable Record sale.</p>
+                  <p>{tr("Add an inventory item first to enable Record sale.")}</p>
                 ) : r.sales.length ? (
-                  <button onClick={clearSalesPane}>Clear filters</button>
+                  <button onClick={clearSalesPane}>{tr("Clear filters")}</button>
                 ) : (
                   <button className="primary" onClick={() => open({ kind: 'sale' })}>
                     <Plus />
-                    Record sale
+                    {tr("Record sale")}
                   </button>
                 )}
               </div>
             }
             render={(s) => (
-              <div className="entry" key={s.id}>
+              <div className="entry orderEntry" key={s.id}>
                 <button className="entryMain" onClick={() => open(s.returns ? {kind:'return',id:s.id} : { kind: 'sale', sale: s })}>
                   <div className="flex gap-2 items-center">
+                    {(salesView || byId.get(s.itemId)?.icon) && <ItemIcon item={byId.get(s.itemId)!} />}
                     <bdi title={s.name}>{s.name}</bdi>
                     <small className="shrink-0">× {s.qty}</small>
                     <b className="ml-auto pl-3 shrink-0 num">{fmt(s.total)}</b>
@@ -793,21 +842,22 @@ export function Management({ r, report, open, remove, deliver, initial, split, s
                         <bdi title={s.channel}>{s.channel}</bdi>
                       </span>
                     )}
-                    <span className="num">{fmt(s.unit)} each</span>
+                    <span className="num">{fmt(s.unit)}{tr(" each")}</span>
                   </small>
+                  {s.batchId && <small className="block">{tr('Batch')} #{s.batchId.slice(0,8)}</small>}
                   <OrderStatus sale={s} r={r} />
-                  {s.returns && <small>{s.returned} returned · {s.returns.length} {s.returns.length === 1 ? 'adjustment' : 'adjustments'} · Write-off {fmt(s.writeOff)}</small>}
+                  {s.returns && <small>{s.returned}{tr(" returned · ")}{s.returns.length} {s.returns.length === 1 ? tr('adjustment') : tr('adjustments')}{tr(" · Write-off ")}{fmt(s.writeOff)}</small>}
                 </button>
                 <div className="entryFoot">
                   <div className="fine">
                     <span>
-                      COGS <b className="num">{fmt(s.cogs)}</b>
+                      {tr("COGS ")}<b className="num">{fmt(s.cogs)}</b>
                     </span>
                     <span>
-                      Fees <b className="num">{fmt(s.earnedFees)}</b>
+                      {tr("Fees ")}<b className="num">{fmt(s.earnedFees)}</b>
                     </span>
                     <strong className={'num ' + (s.profit < 0 ? 'negative' : 'positive')}>
-                      {fmt(s.profit)} profit · {percent(s.margin)}
+                      {fmt(s.profit)}{tr(" profit · ")}{percent(s.margin)}
                     </strong>
                   </div>
                   <SaleActions sale={s} open={open} remove={remove} r={r} />
@@ -849,50 +899,51 @@ export function Details({
   const copyTracking = (text: string) => {
     void navigator.clipboard
       .writeText(text)
-      .then(() => notify('Tracking note copied'))
-      .catch(() => notify('Could not copy tracking note.', true))
+      .then(() => notify(tr('Tracking note copied')))
+      .catch(() => notify(tr('Could not copy tracking note.'), true))
   }
 
   return (
     <>
       <div className="flex items-center gap-3 flex-wrap">
+        <ItemIcon item={i} />
         <Badge item={i} />
         <small>
-          <bdi>{categoryLabel(i.groupName)}</bdi> · Alert at {i.low} left
+          <bdi>{categoryText(categoryLabel(i.groupName))}</bdi>{tr(" · Alert at ")}{i.low}{tr(" left")}
         </small>
         <button className="link ml-auto" onClick={() => open({ kind: 'metadata', id })}>
           <Pencil />
-          Edit item
+          {tr("Edit item")}
         </button>
       </div>
-      <p>{r.legacy ? 'Legacy lifetime average' : 'Moving average at fulfillment'} · {i.physical} on hand · {i.ready} held here · {i.reserved - i.ready} reserved incoming
-        {!!i.unmatched && ' · Needs review · ' + i.unmatched + ' pending cost'}</p>
+      <p>{r.legacy ? tr('Legacy lifetime average') : tr('Moving average at fulfillment')} · {i.physical}{tr(" on hand · ")}{i.ready}{tr(" held here · ")}{i.reserved - i.ready}{tr(" reserved incoming")}
+        {!!i.unmatched && tr(' · Needs review · ') + i.unmatched + tr(' pending cost')}</p>
       <div className="facts selectable">
         <div>
-          {i.onTheWay > 0 ? 'Delivered' : 'Bought'}
+          {i.onTheWay > 0 ? tr('Delivered') : tr('Bought')}
           <b>
             {i.bought}
-            {i.onTheWay > 0 ? ` · ${i.onTheWay} incoming` : ''}
+            {i.onTheWay > 0 ? " · " + (i.onTheWay) + tr(" incoming") : ''}
           </b>
         </div>
         <div>
-          Sold
+          {tr("Sold")}
           <b>{i.sold}</b>
         </div>
         <div>
-          Available
+          {tr("Available")}
           <b>{i.left}</b>
         </div>
         <div>
-          Total cost
+          {tr("Total cost")}
           <b className="num">{fmt(i.spent)}</b>
         </div>
         <div>
-          Avg unit cost
+          {tr("Avg unit cost")}
           <b className="num">{fmt(i.unit)}</b>
         </div>
         <div>
-          Profit
+          {tr("Profit")}
           <b className={'num ' + (i.profit < 0 ? 'negative' : i.profit > 0 ? 'positive' : '')}>
             {fmt(i.profit)}
           </b>
@@ -901,96 +952,96 @@ export function Details({
       <p>
         {i.sold ? (
           <>
-            Sold per unit · Min <span className="num">{fmt(i.min)}</span> / Avg{' '}
-            <span className="num">{fmt(i.avg)}</span> / Max <span className="num">{fmt(i.max)}</span>
+            {tr("Sold per unit · Min ")}<span className="num">{fmt(i.min)}</span>{tr(" / Avg")}{' '}
+            <span className="num">{fmt(i.avg)}</span>{tr(" / Max ")}<span className="num">{fmt(i.max)}</span>
           </>
         ) : (
-          i.returned ? 'All fulfilled units returned' : 'No sales yet'
+          i.returned ? tr('All fulfilled units returned') : tr('No sales yet')
         )}
       </p>
       <div className="payoff">
         <b>
           {rec.paid ? (
             <>
-              Costs covered · <span className="num">{fmt(rec.surplus)}</span> ahead
+              {tr("Costs covered · ")}<span className="num">{fmt(rec.surplus)}</span>{tr(" ahead")}
             </>
           ) : !rec.units ? (
-            'Costs not yet recovered'
+            tr('Costs not yet recovered')
           ) : (
-            rec.units.toString() + ' more units to break even'
+            rec.units.toString() + tr(' more units to break even')
           )}
         </b>
         <small>
           {!rec.paid && rec.units ? (
             <>
-              At <span className="num">{fmt(rec.price)}</span> average after fees
-              {rec.units > i.left ? ' · Exceeds stock left' : ''}
+              {tr("At ")}<span className="num">{fmt(rec.price)}</span>{tr(" average after fees")}
+              {rec.units > i.left ? tr(' · Exceeds stock left') : ''}
             </>
           ) : (
             <>
-              Net receipts <span className="num">{fmt(i.collected - i.paidFees)}</span> · Cost{' '}
+              {tr("Net receipts ")}<span className="num">{fmt(i.collected - i.paidFees)}</span>{tr(" · Cost")}{' '}
               <span className="num">{fmt(i.spent)}</span>
             </>
           )}
         </small>
       </div>
       <div className="flex justify-between items-center mt-5">
-        <h3>Purchase batches</h3>
+        <h3>{tr("Purchase batches")}</h3>
         <button className="link" onClick={() => open({ kind: 'item', id })}>
           <Plus />
-          Restock
+          {tr("Restock")}
         </button>
       </div>
       <small>
         {r.legacy ? i.bought > 0 ? (
           <>
-            <span className="num">{fmt(i.deliveredSpent)}</span> ÷ {i.bought} delivered units ={' '}
-            <span className="num">{fmt(i.unit)}</span> avg cost
+            <span className="num">{fmt(i.deliveredSpent)}</span> ÷ {i.bought}{tr(" delivered units =")}{' '}
+            <span className="num">{fmt(i.unit)}</span>{tr(" avg cost")}
             {i.onTheWay > 0 && (
               <>
                 {' '}
-                · +{i.onTheWay} on the way (<span className="num">{fmt(i.inTransitValue)}</span>)
+                · +{i.onTheWay}{tr(" on the way (")}<span className="num">{fmt(i.inTransitValue)}</span>)
               </>
             )}
           </>
         ) : (
           <>
-            <span className="num">{fmt(i.inTransitValue)}</span> ÷ {i.onTheWay} incoming units ={' '}
-            <span className="num">{fmt(i.unit)}</span> est. avg cost
+            <span className="num">{fmt(i.inTransitValue)}</span> ÷ {i.onTheWay}{tr(" incoming units =")}{' '}
+            <span className="num">{fmt(i.unit)}</span>{tr(" est. avg cost")}
           </>
-        ) : <>{fmt(i.stock)} on hand · {fmt(i.inTransitValue)} incoming · {fmt(i.cogs)} assigned to sales</>}
+        ) : <>{fmt(i.stock)}{tr(" on hand · ")}{fmt(i.inTransitValue)}{tr(" incoming · ")}{fmt(i.cogs)}{tr(" assigned to sales")}</>}
       </small>
       {[...pending, ...(expand || complete.length <= 3 ? complete : [])].map((b) => (
           <div className="batch purchaseBatch" key={b.id}>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <b className="num">
-                  {b.qty} × {fmt(b.cost)} + {fmt(b.extra)} extra
+                  {b.qty} × {purchasePrice(b.cost, b.costDigit, r.currency)} + {purchasePrice(b.extra, b.extraDigit, r.currency)}{tr(" extra")}
                 </b>
                 {b.deliveryStatus === 'on_the_way' && (
-                  <span className="badge transit">On the Way</span>
+                  <span className="badge transit">{tr("On the Way")}</span>
                 )}
               </div>
               <small className="block">
-                Purchased {showDate(b.date)} · <span className="num">{fmt(batchCost(b))}</span> total
+                {b.deliveryStatus === 'in_stock' && <>{tr('Batch')} #{b.id.slice(0,8)} · </>}{tr("Purchased ")}{showDate(b.date)} · <span className="num">{fmt(batchCost(b))}</span>{tr(" total")}
                 {b.deliveryStatus === 'on_the_way' && b.expectedDate
-                  ? ` · Expected ${showDate(b.expectedDate)}`
+                  ? tr(" · Expected ") + (showDate(b.expectedDate))
                   : ''}
                 {b.deliveryStatus === 'in_stock' && b.deliveredDate
-                  ? ` · Delivered ${showDate(b.deliveredDate)}`
+                  ? tr(" · Delivered ") + (showDate(b.deliveredDate))
                   : ''}
               </small>
-              {b.partial?.map((p,k) => <small className="block" key={k}>{p.qty} received · {showDate(p.date)}</small>)}
+              {b.partial?.map((p,k) => <small className="block" key={k}>{p.qty}{tr(" received · ")}{showDate(p.date)}</small>)}
               {b.deliveryStatus === 'on_the_way' && !r.legacy && <>
-                <small className="block">Batch {b.id.slice(0, 8)} · {outstanding(b)} incoming · On receipt, {outstanding(b) - (r.waiting.get(b.id) ?? 0)} available · {r.waiting.get(b.id) ?? 0} reserved</small>
+                <small className="block">{tr("Batch ")}{b.id.slice(0, 8)} · {outstanding(b)}{tr(" incoming · On receipt, ")}{outstanding(b) - (r.waiting.get(b.id) ?? 0)}{tr(" available · ")}{r.waiting.get(b.id) ?? 0}{tr(" reserved")}</small>
                 {outstanding(b) > 1 && <details>
-                  <summary>Receive part</summary>
+                  <summary>{tr("Receive part")}</summary>
                   <form className="flex gap-2 mt-2" onSubmit={e => {
                     e.preventDefault()
                     deliver(id, b.id, Number(new FormData(e.currentTarget).get('units')))
                   }}>
-                    <input type="number" name="units" aria-label="Units received" required min={1} max={outstanding(b) - 1} defaultValue={1} />
-                    <button type="submit">Receive</button>
+                    <input type="number" name="units" aria-label={tr("Units received")} required min={1} max={outstanding(b) - 1} defaultValue={1} />
+                    <button type="submit">{tr("Receive")}</button>
                   </form>
                 </details>}
               </>}
@@ -1001,8 +1052,8 @@ export function Details({
                   <button
                     type="button"
                     className="copyMini"
-                    title="Copy tracking note"
-                    aria-label="Copy tracking note"
+                    title={tr("Copy tracking note")}
+                    aria-label={tr("Copy tracking note")}
                     onClick={() => copyTracking(trackingInfo(b.trackingNote)?.number ?? b.trackingNote!)}
                   >
                     <Copy size={11} />
@@ -1018,27 +1069,32 @@ export function Details({
             {b.deliveryStatus === 'on_the_way' && (
               <button
                 className="link deliverBtn"
-                title="Mark batch delivered"
-                aria-label={'Mark delivered · ' + i.name + ' · ' + b.date + ' · ' + outstanding(b) + ' units · ' + b.id.slice(0,8)}
+                title={tr("Mark batch delivered")}
+                aria-label={tr('Mark delivered · ') + i.name + ' · ' + b.date + ' · ' + outstanding(b) + tr(' units · ') + b.id.slice(0,8)}
                 onClick={() => deliver(id, b.id)}
               >
                 <PackageCheck />
-                Mark delivered
+                {tr("Mark delivered")}
+              </button>
+            )}
+            {!r.legacy && !!r.batchAvailable.get(b.id) && (
+              <button className="link batchSell" onClick={() => open({ kind: 'sale', id, batchId: b.id })}>
+                <ShoppingBag />{tr('Sell from this batch')} ({r.batchAvailable.get(b.id)})
               </button>
             )}
             <button
               className="link"
-              title="Edit purchase"
-              aria-label={'Edit purchase · ' + i.name + ' · ' + b.date + ' · ' + b.qty + ' units · ' + fmt(batchCost(b))}
+              title={tr("Edit purchase")}
+              aria-label={tr('Edit purchase · ') + i.name + ' · ' + b.date + ' · ' + b.qty + tr(' units · ') + fmt(batchCost(b))}
               onClick={() => open({ kind: 'item', id, batch: b })}
             >
-              <Pencil />Edit purchase
+              <Pencil />{tr("Edit purchase")}
             </button>
             {i.batches.length > 1 && (
               <button
                 className="icon dangerHover"
-                title="Delete batch"
-                aria-label={'Delete purchase · ' + i.name + ' · ' + b.date + ' · ' + b.qty + ' units · ' + fmt(batchCost(b))}
+                title={tr("Delete batch")}
+                aria-label={tr('Delete purchase · ') + i.name + ' · ' + b.date + ' · ' + b.qty + tr(' units · ') + fmt(batchCost(b))}
                 onClick={() => remove('batch', b.id)}
               >
                 <Trash2 />
@@ -1051,22 +1107,23 @@ export function Details({
         ))}
       <div className="flex items-center justify-between flex-wrap gap-2 mt-5">
         {complete.length > 3 && <button aria-expanded={expand} onClick={() => showAll(!expand)}>
-          {expand ? 'Hide' : 'Show'} {complete.length} completed batches
+          {expand ? tr('Hide') : tr('Show')} {complete.length}{tr(" completed batches")}
         </button>}
-        <h3>Sales history · {sales.length}</h3>
+        <h3>{tr("Sales history · ")}{sales.length}</h3>
         <button className="primary" onClick={() => open({ kind: 'sale', id })}>
-          Record sale
+          {tr("Record sale")}
         </button>
       </div>
       {sales.map((s) => (
         <div className="batch" key={s.id}>
           <div className="min-w-0 flex-1">
             <b>
-              {s.qty} for <span className="num">{fmt(s.total)}</span> ·{' '}
-              <span className="num">{fmt(s.profit)}</span> profit
+              {s.batchId && <small>{tr('Batch')} #{s.batchId.slice(0,8)} · </small>}
+              {s.qty}{tr(" for ")}<span className="num">{fmt(s.total)}</span> ·{' '}
+              <span className="num">{fmt(s.profit)}</span>{tr(" profit")}
             </b>
             <small className="block">
-              {showDate(s.date)} · Fees <span className="num">{fmt(s.earnedFees)}</span>
+              {showDate(s.date)}{tr(" · Fees ")}<span className="num">{fmt(s.earnedFees)}</span>
               {s.channel && (
                 <>
                   {' '}
@@ -1086,7 +1143,7 @@ export function Details({
       ))}
       <footer>
         <button className="danger" onClick={() => remove('item', id)}>
-          <Trash2 />Delete item
+          <Trash2 />{tr("Delete item")}
         </button>
       </footer>
     </>

@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { useEffect, useState } from 'react'
 import { Copy, ExternalLink } from 'lucide-react'
 import { api } from './storage'
@@ -14,9 +15,9 @@ export function TrackingActions({ value, onChange }: Props) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(info?.number ?? value)
-      setStatus('Copied')
+      setStatus(tr('Copied'))
     } catch {
-      setStatus('Could not copy. Select the text to copy it manually.')
+      setStatus(tr('Could not copy. Select the text to copy it manually.'))
     }
   }
 
@@ -28,11 +29,11 @@ export function TrackingActions({ value, onChange }: Props) {
     } catch {
       // Never include the tracking number or URL in error messages.
     }
-    setStatus('Could not open your browser. Copy the number to track it manually.')
+    setStatus(tr('Could not open your browser. Copy the number to track it manually.'))
   }
 
   return (
-    <div className="trackingActions full" dir="ltr">
+    <div className="trackingActions full">
       {!onChange && (
         <bdi className="selectable" dir={info ? 'ltr' : 'auto'}>
           {info?.number ?? value}
@@ -41,33 +42,33 @@ export function TrackingActions({ value, onChange }: Props) {
       {info && (onChange ? (
         <select
           className="carrier"
-          aria-label="Tracking carrier"
+          aria-label={tr("Tracking carrier")}
           value={info.override ?? ''}
           onChange={(event) => {
             const name = event.target.value
             onChange(name ? name + ': ' + info.number : info.number)
           }}
         >
-          <option value="">Auto{!info.override && ' · ' + info.carrier}</option>
+          <option value="">{tr("Auto")}{!info.override && ' · ' + info.carrier}</option>
           {carrierOptions.map((name) => <option key={name}>{name}</option>)}
         </select>
       ) : (
         <span className="badge transit">{info.carrier}</span>
       ))}
       <button type="button" className="link" onClick={copy}>
-        <Copy /> Copy
+        <Copy />{tr(" Copy")}
       </button>
       {info ? (
         <button
           type="button"
           className="link"
-          title={'Open ' + info.carrier + ' in your browser with ' + info.number}
+          title={tr('Open ') + info.carrier + tr(' in your browser with ') + info.number}
           onClick={track}
         >
-          <ExternalLink /> Track Package
+          <ExternalLink />{tr(" Track Package")}
         </button>
       ) : onChange && (
-        <small>For tracking, enter just the number. Use Notes for other details.</small>
+        <small>{tr("For tracking, enter just the number. Use Notes for other details.")}</small>
       )}
       <span role="status">{status}</span>
     </div>

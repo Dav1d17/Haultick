@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { blank, calculate, validate, type Data } from '../src/model'
-import { periodReport, shipments } from '../src/reporting'
+import { filterMovements, matchesInventory, periodReport, shipments } from '../src/reporting'
 import { conversion } from '../src/ledger'
 import { markBatchDelivered, today } from '../src/model'
 import { csv,xlsx } from '../desktop/export'
@@ -86,6 +86,34 @@ test('Replacement and return recreate a $40 pool and a $20 next sale cost',()=>{
   assert.equal(calculate(validate(d)).stock,4000)
   d.sales.push({...d.sales[0],id:'resale',returns:undefined,date:'2026-02-02'})
   assert.equal(calculate(validate(d)).sales[1].cogs,2000)
+})
+
+test('Movement search includes the return date and respects the filtered orders', () => {
+  const d = shop()
+  d.sales[0].returns = [adjustment]
+  const r = calculate(validate(d))
+  const report = periodReport(r,'All time',adjustment.date)
+  const search = (q: string, sales = r.sales) =>
+    filterMovements(report,sales,q,date => date === adjustment.date ? '1 Feb 2026' : '1 Jan 2026',
+      s => s.name.toLowerCase().includes(q)).map(m => m.date)
+  assert.deepEqual(search('2026-02-01'),[adjustment.date])
+  assert.deepEqual(search('feb'),[adjustment.date])
+  assert.deepEqual(search('boot'),[d.sales[0].date,adjustment.date])
+  assert.deepEqual(search('feb',[]),[])
+})
+
+test('Incoming search distinguishes product matches from tracking on individual batches', () => {
+  const d = shop(), [delivered] = d.items[0].batches
+  delivered.trackingNote = 'old parcel'
+  const pending = {...delivered, deliveryStatus:'on_the_way' as const}
+  d.items[0].batches.push({...pending,id:'a',trackingNote:'boot parcel'}, {...pending,id:'z',trackingNote:'later'})
+  const items = calculate(validate(d)).items
+  const ids = (q: string) => shipments(items,delivered.date,q).map(row => row.batch.id)
+  assert.deepEqual(ids('Boot'),['a','z'])
+  assert.deepEqual(ids('parcel'),['a'])
+  assert.deepEqual(ids('old'),[])
+  assert.equal(matchesInventory(items[0],'old',true),false)
+  assert.equal(matchesInventory(items[0],'old',false),true)
 })
 
 test('Shared tracking and variant identity survive edits, partial receipt and JSON',t=>{

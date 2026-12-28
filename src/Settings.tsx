@@ -1,3 +1,5 @@
+import { categoryText, tr, translatedMessage } from './i18n'
+import { language, languages, locale, isLanguage, type Language } from './language'
 import { count, BackupSummary, backupError, type Ask } from './Review'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -23,6 +25,7 @@ import {
   RotateCcw,
 } from 'lucide-react'
 import {
+  currencyName,
   CURRENCY_MAP,
   formatCurrencyOption,
   formatDebugInfo,
@@ -56,19 +59,19 @@ function UpdateBulletin({ state, openLink }: {
   if (!pending && !items?.length) return null
 
   return (
-    <div className="updateBulletin" role="region" aria-label="Release notes">
+    <div className="updateBulletin" role="region" aria-label={tr("Release notes")}>
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <strong>What’s new in v{version}</strong>
+        <strong>{tr("What’s new in v")}{version}</strong>
         <button type="button" className="link" onClick={() => openLink(RELEASES_URL + '/tag/v' + version)}>
-          Full notes <ExternalLink aria-hidden="true" />
+          {tr("Full notes ")}<ExternalLink aria-hidden="true" />
         </button>
       </div>
       {items?.length ? (
         <ul className="selectable">
-          {items.map((item) => <li key={item} dir="auto">{item}</li>)}
+          {items.map((item) => <li key={item} dir="auto">{pending ? item : tr(item)}</li>)}
         </ul>
       ) : (
-        <small>No summary provided for this update.</small>
+        <small>{tr("No summary provided for this update.")}</small>
       )}
     </div>
   )
@@ -86,7 +89,7 @@ function CurrencyCombobox({
   const [query, setQuery] = useState('')
   const [index, setIndex] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
-  const matches = useMemo(() => searchCurrencies(query), [query])
+  const matches = useMemo(() => searchCurrencies(query), [query, language])
 
   const displayText = open ? query : formatCurrencyOption(current)
 
@@ -106,8 +109,8 @@ function CurrencyCombobox({
           aria-expanded={open}
           aria-controls={open ? 'currency-options' : undefined}
           aria-activedescendant={open && matches[index] ? 'currency-opt-' + matches[index].code : undefined}
-          aria-label="Display currency (symbol only — no FX conversion)"
-          placeholder="Search currency (USD, EUR, ILS, JPY…)"
+          aria-label={tr("Display currency (symbol only — no FX conversion)")}
+          placeholder={tr("Search currency (USD, EUR, ILS, JPY…)")}
           value={displayText}
           onFocus={() => {
             setOpen(true)
@@ -157,7 +160,7 @@ function CurrencyCombobox({
       </div>
       {open && (
         <div id="currency-options" role="listbox" className="results scroll">
-          {!matches.length && <p className="px-2 py-1.5">No matching currencies</p>}
+          {!matches.length && <p className="px-2 py-1.5">{tr("No matching currencies")}</p>}
           {matches.map((c, k) => (
             <button
               type="button"
@@ -170,7 +173,7 @@ function CurrencyCombobox({
               onClick={() => choose(c.code)}
             >
               <span className="truncate">
-                <b>{c.code}</b> — {c.name}
+                <b>{c.code}</b> — {currencyName(c)}
               </span>
               <small className="num">{c.symbol}</small>
             </button>
@@ -182,9 +185,9 @@ function CurrencyCombobox({
 }
 
 export function updateLabel(state: UpdateState | null) {
-  return state?.status === 'downloaded' ? 'Ready to install'
-    : state?.status === 'available' ? 'Update available'
-    : state?.status === 'downloading' ? 'Downloading update' : ''
+  return state?.status === 'downloaded' ? tr('Ready to install')
+    : state?.status === 'available' ? tr('Update available')
+    : state?.status === 'downloading' ? tr('Downloading update') : ''
 }
 
 function RecoveryHistory({ inspect }: { inspect: (replace: boolean, id: string) => void }) {
@@ -196,18 +199,18 @@ function RecoveryHistory({ inspect }: { inspect: (replace: boolean, id: string) 
     setError(false)
     void api!.history().then(setPoints).catch(() => setError(true))
   }}>
-    <summary>Recovery history</summary>
-    <p>Local copies on this device. Preview is read-only. Choose Restore and check both inventories before replacing.</p>
-    {error ? <p role="alert">Cannot read recovery history. Check the data folder.</p>
-      : !points ? <p role="status">Reading local copies…</p>
-      : !points.length ? <p>No local snapshots yet.</p>
+    <summary>{tr("Recovery history")}</summary>
+    <p>{tr("Local copies on this device. Preview is read-only. Choose Restore and check both inventories before replacing.")}</p>
+    {error ? <p role="alert">{tr("Cannot read recovery history. Check the data folder.")}</p>
+      : !points ? <p role="status">{tr("Reading local copies…")}</p>
+      : !points.length ? <p>{tr("No local snapshots yet.")}</p>
       : points.map(p => <div className="reviewBlock" key={p.id}>
-        <b>{p.reason}</b>
-        {p.products === undefined ? <p>Unavailable · unreadable, too large or incompatible</p> : <>
-          <p>{new Date(p.modified!).toLocaleString()} · {count(p.products, 'product')} · {count(p.sales!, 'sale')}</p>
+        <b>{tr(p.reason)}</b>
+        {p.products === undefined ? <p>{tr("Unavailable · unreadable, too large or incompatible")}</p> : <>
+          <p>{new Date(p.modified!).toLocaleString(locale())} · {count(p.products, 'product')} · {count(p.sales!, 'sale')}</p>
           <div className="flex gap-2">
-            <button onClick={() => inspect(false, p.id)}>Preview</button>
-            <button onClick={() => inspect(true, p.id)}>Restore</button>
+            <button onClick={() => inspect(false, p.id)}>{tr("Preview")}</button>
+            <button onClick={() => inspect(true, p.id)}>{tr("Restore")}</button>
           </div>
         </>}
       </div>)}
@@ -215,6 +218,7 @@ function RecoveryHistory({ inspect }: { inspect: (replace: boolean, id: string) 
 }
 
 export function Settings({
+  changeLanguage,
   sample, startRestore, period,
   ask,
   data: d,
@@ -228,6 +232,7 @@ export function Settings({
   onInstallUpdate,
   notify,
 }: {
+  changeLanguage: (code: Language) => void
   sample: boolean
   period: import('./reporting').Period
   startRestore: boolean
@@ -257,26 +262,26 @@ export function Settings({
     form.scrollIntoView({ block: 'nearest' })
   }, [wiping])
 
-  const applyPref = (patch: Partial<Data>, msg = 'Settings updated') =>
+  const applyPref = (patch: Partial<Data>, msg = tr('Settings updated')) =>
     commit({ ...d, ...patch }, msg, 'pref')
-  const applyData = (patch: Partial<Data>, msg = 'Settings updated') =>
+  const applyData = (patch: Partial<Data>, msg = tr('Settings updated')) =>
     commit({ ...d, ...patch }, msg, 'stay')
 
   const [source, chooseSource] = useState('')
   const [target, setTarget] = useState('')
   const members = (name: string) => d.items.filter(i => categoryKey(i.category) === categoryKey(name))
   const preview = (from: string, to: string) => ask({
-    title: 'Review category change', accept: 'Apply change',
+    title: tr('Review category change'), accept: tr('Apply change'),
     content: <>
-      <p>Move {count(members(from).length, 'product')} from <bdi>{categoryLabel(from)}</bdi> to <bdi>{categoryLabel(to)}</bdi>?</p>
-      <p>Past sales and purchases will appear together with {count(members(to).filter(i => categoryKey(i.category) !== categoryKey(from)).length, 'other product')} in this category. Amounts stay the same. You can Undo this change.</p>
+      <p>{tr("Move ")}{count(members(from).length, 'product')}{tr(" from ")}<bdi>{categoryText(categoryLabel(from))}</bdi>{tr(" to ")}<bdi>{categoryText(categoryLabel(to))}</bdi>?</p>
+      <p>{tr("Past sales and purchases will appear together with ")}{count(members(to).filter(i => categoryKey(i.category) !== categoryKey(from)).length, 'other product')}{tr(" in this category. Amounts stay the same. You can Undo this change.")}</p>
       {members(from).map(i => <p key={i.id}><bdi>{i.name}</bdi></p>)}
     </>,
   })
   const add = async () => {
     const name = categoryName(category)
     const duplicate = d.categories.some(c => categoryKey(c) === categoryKey(name) && c !== edit)
-    if (!name || (duplicate && !edit)) return notify('Enter a unique category name.', true)
+    if (!name || (duplicate && !edit)) return notify(tr('Enter a unique category name.'), true)
     if (edit && !await preview(edit, name)) return
     if (
       await applyData(
@@ -286,7 +291,7 @@ export function Settings({
             ? d.items.map((i) => (categoryKey(i.category) === categoryKey(edit) ? { ...i, category: name } : i))
             : d.items,
         },
-        edit ? 'Category renamed' : 'Category added',
+        edit ? tr('Category renamed') : tr('Category added'),
       )
     ) {
       set('')
@@ -296,24 +301,23 @@ export function Settings({
 
   const inspect = async (replace: boolean, id?: string) => {
     try {
-      const preview = await api!.restore(id)
+      const preview = await api!.restore(id, tr('Choose a Haultick backup to review'))
       if (!preview) return
       const approved = await ask({
-        title: replace ? 'Review restore' : 'Backup verified',
-        accept: replace ? 'Replace inventory' : 'Done',
-        cancel: replace ? 'Cancel' : 'Close',
+        title: replace ? tr('Review restore') : tr('Backup verified'),
+        accept: replace ? tr('Replace inventory') : tr('Done'),
+        cancel: replace ? tr('Cancel') : tr('Close'),
         content: <>
           <bdi>{preview.name}</bdi>
-          <p>File modified {new Date(preview.modified).toLocaleString()}</p>
-          <BackupSummary data={preview.data} label="Selected" />
-          <BackupSummary data={d} label="Current" />
-          {preview.data.schemaVersion === 5 && d.schemaVersion < 5 && <p>Restoring format 5 means older versions cannot open this inventory.</p>}
-          {replace ? <p>This replaces all records and settings, including layout and backup reminders.
-            Undo will be cleared. We’ll save a local checkpoint first if a profile exists.</p>
-            : <p>Read-only check passed. Your inventory and backup reminder are unchanged.</p>}
+          <p>{tr("File modified ")}{new Date(preview.modified).toLocaleString(locale())}</p>
+          <BackupSummary data={preview.data} label={tr("Selected")} />
+          <BackupSummary data={d} label={tr("Current")} />
+          {preview.data.schemaVersion >= 5 && d.schemaVersion < preview.data.schemaVersion && <p>{tr("Restoring format ")}{preview.data.schemaVersion}{tr(" means older versions cannot open this inventory.")}</p>}
+          {replace ? <p>{tr("This replaces all records and settings, including layout and backup reminders. Undo will be cleared. We’ll save a local checkpoint first if a profile exists.")}</p>
+            : <p>{tr("Read-only check passed. Your inventory and backup reminder are unchanged.")}</p>}
         </>,
       })
-      if (replace && approved) await commit(preview.data, 'Backup restored', 'restore')
+      if (replace && approved) await commit(preview.data, tr('Backup restored'), 'restore')
     } catch (e) {
       notify(backupError(e), true)
     }
@@ -329,11 +333,11 @@ export function Settings({
         if (f === 'json') {
           if (!await commit(
             { ...d, lastBackupAt: Date.now(), entriesSinceBackup: 0 },
-            'Export saved',
+            tr('Export saved'),
             'meta',
-          )) return notify('Backup verified. The reminder could not be reset.', true)
+          )) return notify(tr('Backup verified. The reminder could not be reset.'), true)
         }
-        notify(f === 'json' ? 'Backup verified and saved' : 'Export saved')
+        notify(f === 'json' ? tr('Backup verified and saved') : tr('Export saved'))
       }
     } catch (e) {
       notify(backupError(e), true)
@@ -351,14 +355,14 @@ export function Settings({
     }
     try {
       await navigator.clipboard.writeText(formatDebugInfo(d, info))
-      notify('Debug info copied (no private data)')
+      notify(tr('Debug info copied (no private data)'))
     } catch {
-      notify('Could not copy debug info.', true)
+      notify(tr('Could not copy debug info.'), true)
     }
   }
 
   const openLink = (url: string) => {
-    void api?.openExternal(url).catch(() => notify('Could not open external link.', true))
+    void api?.openExternal(url).catch(() => notify(tr('Could not open external link.'), true))
   }
 
   const nudge = needsBackupNudge(d)
@@ -380,12 +384,20 @@ export function Settings({
     <div className="settings">
       <div className="flex flex-wrap gap-2">
         {update && <button onClick={() => jump('updates')}>{update} →</button>}
-        {!sample && nudge.needed && <button onClick={() => jump('backup')}>Backup due →</button>}
+        {!sample && nudge.needed && <button onClick={() => jump('backup')}>{tr("Backup due →")}</button>}
       </div>
-      {sample && <p>Sample only. Changes disappear when you exit. Backups and wipe are disabled.</p>}
-      <h4>Preferences</h4>
+      {sample && <p>{tr("Sample only. Changes disappear when you exit. Backups and wipe are disabled.")}</p>}
+      <h4>{tr("Preferences")}</h4>
       <div className="settingRow">
-        Appearance
+        <label htmlFor="language">{tr('Language')}</label>
+        <select id="language" value={language} dir="auto"
+          onChange={e => { if (isLanguage(e.target.value)) changeLanguage(e.target.value) }}>
+          {Object.entries(languages).map(([code, name]) =>
+            <option key={code} lang={code} value={code} dir="auto">{name}</option>)}
+        </select>
+      </div>
+      <div className="settingRow">
+        {tr("Appearance")}
         <div className="toggle">
           {[Sun, Moon, Monitor].map((Icon, k) => (
             <button
@@ -395,28 +407,28 @@ export function Settings({
               onClick={() => applyPref({ theme: (['light', 'dark', 'system'] as const)[k] })}
             >
               <Icon />
-              {['Light', 'Dark', 'System'][k]}
+              {tr(['Light', 'Dark', 'System'][k])}
             </button>
           ))}
         </div>
       </div>
       <div className="settingBlock">
         <label htmlFor="currency">
-          Display currency (symbol only — no FX conversion)
+          {tr("Display currency (symbol only — no FX conversion)")}
         </label>
         <CurrencyCombobox
           value={d.currency}
           onSelect={(code) =>
             void applyPref(
               { currency: code },
-              `Display currency set to ${code} (${CURRENCY_MAP[code].symbol})`,
+              tr('Display currency set to ') + `${code} (${CURRENCY_MAP[code].symbol})`,
             )
           }
         />
       </div>
       <div className="settingRow">
         <label htmlFor="low">
-          Default low stock alert<small className="block">For new items</small>
+          {tr("Default low stock alert")}<small className="block">{tr("For new items")}</small>
         </label>
         <input
           id="low"
@@ -433,20 +445,20 @@ export function Settings({
             const el = e.target
             if (!el.validity.valid) {
               el.value = String(d.low)
-              notify('Use a whole number from 0 to 99,999,999.', true)
+              notify(tr('Use a whole number from 0 to 99,999,999.'), true)
             } else if (+el.value !== d.low) void applyPref({ low: +el.value })
           }}
         />
       </div>
 
-      <h4>Category suggestions</h4>
-      <p>Choose a name to rename it. Removing a suggestion leaves its products and reports unchanged.</p>
+      <h4>{tr("Category suggestions")}</h4>
+      <p>{tr("Choose a name to rename it. Removing a suggestion leaves its products and reports unchanged.")}</p>
       <div className="chips">
         {d.categories.map((c) => (
           <div key={c}>
             <button
-              title="Click to rename category"
-              aria-label={'Rename ' + c}
+              title={tr("Click to rename category")}
+              aria-label={tr('Rename ') + c}
               onClick={() => {
                 rename(c)
                 set(c)
@@ -456,17 +468,17 @@ export function Settings({
                 })
               }}
             >
-              <bdi dir="auto">{categoryLabel(c)}</bdi> · {members(c).length}
+              <bdi dir="auto">{categoryText(categoryLabel(c))}</bdi> · {members(c).length}
             </button>
             <button
-              title="Remove preset"
-              aria-label={'Remove ' + c}
+              title={tr("Remove preset")}
+              aria-label={tr('Remove ') + c}
               onClick={() => {
                 if (edit === c) {
                   rename('')
                   set('')
                 }
-                void applyData({ categories: d.categories.filter((x) => x !== c) }, 'Suggestion removed · Products unchanged')
+                void applyData({ categories: d.categories.filter((x) => x !== c) }, tr('Suggestion removed · Products unchanged'))
               }}
             >
               <X />
@@ -485,7 +497,7 @@ export function Settings({
           ref={categoryInput}
           dir="auto"
           required
-          placeholder={edit ? 'Rename category' : 'New category'}
+          placeholder={edit ? tr('Rename category') : tr('New category')}
           maxLength={120}
           value={category}
           onChange={(e) => set(e.target.value)}
@@ -498,60 +510,60 @@ export function Settings({
               set('')
             }}
           >
-            Cancel
+            {tr("Cancel")}
           </button>
         )}
         <button>
           {edit ? <Check /> : <Plus />}
-          {edit ? 'Save' : 'Add'}
+          {edit ? tr('Save') : tr('Add')}
         </button>
       </form>
 
       <details>
-        <summary>Reassign products</summary>
-        <label>From category
+        <summary>{tr("Reassign products")}</summary>
+        <label>{tr("From category")}
           <select value={source} onChange={e => chooseSource(e.target.value)}>
-            <option value="">Choose category</option>
+            <option value="">{tr("Choose category")}</option>
             {[...new Map(d.items.map(i => [categoryKey(i.category), i.category])).values()].map(c =>
-              <option key={c} value={c || ' '}>{categoryLabel(c)} · {members(c).length}</option>)}
+              <option key={c} value={c || ' '}>{categoryText(categoryLabel(c))} · {members(c).length}</option>)}
           </select>
         </label>
-        <label>New category (blank clears it)
+        <label>{tr("New category (blank clears it)")}
           <input dir="auto" maxLength={120} value={target} onChange={e => setTarget(e.target.value)} />
         </label>
         <button disabled={!source || !members(source).length || categoryKey(source) === categoryKey(target)}
           onClick={async () => {
             if (!await preview(source, categoryName(target))) return
             if (await applyData({ items: d.items.map(i => categoryKey(i.category) === categoryKey(source)
-              ? { ...i, category: categoryName(target) } : i) }, 'Products reassigned')) {
+              ? { ...i, category: categoryName(target) } : i) }, tr('Products reassigned'))) {
               chooseSource('')
               setTarget('')
             }
-          }}>Review reassignment</button>
+          }}>{tr("Review reassignment")}</button>
       </details>
 
       {!sample && <>
-        <h4 tabIndex={-1} id="backup">Backup &amp; export</h4>
+        <h4 tabIndex={-1} id="backup">{tr("Backup & export")}</h4>
         {nudge.needed && (
           <div className="backupNudge" role="status">
             <AlertCircle size={15} className="shrink-0 attention" aria-hidden="true" />
             <span>
               {nudge.reason === 'age'
-                ? `It has been ${nudge.daysSince} days since your last manual JSON backup.`
-                : `${nudge.entriesSince} new entries since your last manual JSON backup.`}{' '}
-              Consider exporting a copy.
+                ? tr("It has been ") + (nudge.daysSince) + tr(" days since your last manual JSON backup.")
+                : (nudge.entriesSince) + tr(" new entries since your last manual JSON backup.")}{' '}
+              {tr("Consider exporting a copy.")}
             </span>
           </div>
         )}
         <div className="grid grid-cols-2 gap-2">
-          <p className="col-span-2 hint">Excel and CSV include {period} movements and all-time records. JSON always includes the full inventory.</p>
+          <p className="col-span-2 hint">{tr("Excel and CSV include ")}{tr(period)}{tr(" movements and all-time records. JSON always includes the full inventory.")}</p>
           <button onClick={() => download('json')}>
             <Download />
-            Export JSON
+            {tr("Export JSON")}
           </button>
           <button onClick={() => inspect(true)}>
             <Upload />
-            Restore JSON
+            {tr("Restore JSON")}
           </button>
           <button onClick={() => download('xlsx')}>
             <FileSpreadsheet />
@@ -562,26 +574,26 @@ export function Settings({
             CSV
           </button>
         </div>
-        <button className="w-full mt-2.5" onClick={() => inspect(false)}><ShieldCheck />Verify backup</button>
-        <p>Restoring replaces records and settings and clears Undo. Export a backup first.</p>
+        <button className="w-full mt-2.5" onClick={() => inspect(false)}><ShieldCheck />{tr("Verify backup")}</button>
+        <p>{tr("Restoring replaces records and settings and clears Undo. Export a backup first.")}</p>
         <button
           className="w-full mt-2.5"
-          onClick={() => api!.action('folder').catch(() => notify('Cannot open data folder.', true))}
+          onClick={() => api!.action('folder').catch(() => notify(tr('Cannot open data folder.'), true))}
         >
           <FolderOpen />
-          Open data folder
+          {tr("Open data folder")}
         </button>
         <p>
-          Last saved {saved ? new Date(saved).toLocaleString() : '· No changes yet'}
+          {tr("Last saved ")}{saved ? new Date(saved).toLocaleString(locale()) : tr('· No changes yet')}
           <br />
-          {snapshots} of 20 local backup snapshots (auto-rotated)
+          {snapshots}{tr(" of 20 local backup snapshots (auto-rotated)")}
         </p>
 
-        <p>Last verified manual JSON export · {d.lastBackupAt ? new Date(d.lastBackupAt).toLocaleString() : 'None recorded'}. Keep a copy on another device.</p>
+        <p>{tr("Last verified manual JSON export · ")}{d.lastBackupAt ? new Date(d.lastBackupAt).toLocaleString(locale()) : tr('None recorded')}{tr(". Keep a copy on another device.")}</p>
         <RecoveryHistory key={saved} inspect={inspect} />
       </>}
 
-      <h4 id="updates" tabIndex={-1}>About &amp; updates</h4>
+      <h4 id="updates" tabIndex={-1}>{tr("About & updates")}</h4>
       <div className="aboutBox">
         <div className="flex items-center gap-2.5">
           <img src={logo} alt="" className="aboutLogo" />
@@ -590,11 +602,11 @@ export function Settings({
               <b data-testid="app-version">
                 Haultick {appInfo ? 'v' + appInfo.version : ''}
               </b>
-              {isPortable && <span className="badge sold">Portable</span>}
+              {isPortable && <span className="badge sold">{tr("Portable")}</span>}
             </div>
             <span className="aboutPrivacy">
               <ShieldCheck size={13} aria-hidden="true" />
-              100% local — no cloud, no tracking
+              {tr("100% local — no cloud, no tracking")}
             </span>
           </div>
         </div>
@@ -602,13 +614,13 @@ export function Settings({
         <div className="updateBox" data-testid="update-panel">
           {isPortable ? (
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <small>Portable build — check GitHub Releases for newer versions.</small>
+              <small>{tr("Portable build — check GitHub Releases for newer versions.")}</small>
               <button
                 type="button"
                 className="link"
                 onClick={() => openLink(updateState?.releasesUrl || RELEASES_URL)}
               >
-                Releases
+                {tr("Releases")}
                 <ExternalLink size={12} />
               </button>
             </div>
@@ -625,19 +637,19 @@ export function Settings({
                   }
                   data-testid="update-status"
                 >
-                  {updateState?.message || 'Ready to check for updates'}
+                  {translatedMessage(updateState?.message || '') || tr('Ready to check for updates')}
                 </small>
                 <div className="flex items-center gap-1.5">
                   {updateState?.status === 'available' && (
                     <button type="button" className="primary smallBtn" onClick={onDownloadUpdate}>
                       <ArrowDownToLine size={13} />
-                      Download v{updateState.version}
+                      {tr("Download v")}{updateState.version}
                     </button>
                   )}
                   {updateState?.status === 'downloaded' && (
                     <button type="button" className="primary smallBtn" onClick={onInstallUpdate}>
                       <RotateCcw size={13} />
-                      Restart &amp; Install
+                      {tr("Restart & Install")}
                     </button>
                   )}
                   {updateState?.status !== 'available' && updateState?.status !== 'downloaded' && (
@@ -648,7 +660,7 @@ export function Settings({
                       onClick={onCheckUpdates}
                     >
                       <RefreshCw size={13} />
-                      {updateState?.status === 'checking' ? 'Checking…' : 'Check for Updates'}
+                      {updateState?.status === 'checking' ? tr('Checking…') : tr('Check for Updates')}
                     </button>
                   )}
                 </div>
@@ -657,7 +669,7 @@ export function Settings({
                 <div
                   className="progressTrack"
                   role="progressbar"
-                  aria-label="Update download"
+                  aria-label={tr("Update download")}
                   aria-valuenow={updateState.percent ?? 0}
                   aria-valuemin={0}
                   aria-valuemax={100}
@@ -680,12 +692,12 @@ export function Settings({
                   void applyPref(
                     { autoCheckUpdates: e.target.checked },
                     e.target.checked
-                      ? 'Automatic update checks enabled'
-                      : 'Automatic update checks disabled',
+                      ? tr('Automatic update checks enabled')
+                      : tr('Automatic update checks disabled'),
                   )
                 }
               />
-              <span>Check for updates on launch (read-only GitHub check)</span>
+              <span>{tr("Check for updates on launch (read-only GitHub check)")}</span>
             </label>
           )}
         </div>
@@ -693,14 +705,14 @@ export function Settings({
         <div className="aboutActions">
           <button type="button" onClick={copyDebug}>
             <Copy />
-            Copy Debug Info
+            {tr("Copy Debug Info")}
           </button>
           <button type="button" className="link" onClick={() => openLink(CHANGELOG_URL)}>
-            Changelog
+            {tr("Changelog")}
             <ExternalLink size={12} />
           </button>
           <button type="button" className="link" onClick={() => openLink(BUG_REPORT_URL)}>
-            Report a Bug
+            {tr("Report a Bug")}
             <ExternalLink size={12} />
           </button>
         </div>
@@ -708,11 +720,11 @@ export function Settings({
       {!sample && <details className="dangerZone" onToggle={e => {
         if (!e.currentTarget.open) { setWiping(false); type('') }
       }}>
-        <summary>Danger zone</summary>
+        <summary>{tr("Danger zone")}</summary>
         {!wiping ? (
           <button className="danger w-full" onClick={() => setWiping(true)}>
             <Trash2 />
-            Wipe all data
+            {tr("Wipe all data")}
           </button>
         ) : (
           <form
@@ -720,13 +732,13 @@ export function Settings({
             className="space-y-2.5"
             onSubmit={(e) => {
               e.preventDefault()
-              if (word === 'WIPE') void commit(d, 'All data wiped', 'wipe')
+              if (word === 'WIPE') void commit(d, tr('All data wiped'), 'wipe')
             }}
           >
-            <b className="negative">Delete all items, sales, settings and local snapshots?</b>
+            <b className="negative">{tr("Delete all items, sales, settings and local snapshots?")}</b>
             <input
-              placeholder="Type WIPE to confirm"
-              aria-label="Type WIPE to confirm"
+              placeholder={tr("Type WIPE to confirm")}
+              aria-label={tr("Type WIPE to confirm")}
               autoComplete="off"
               spellCheck={false}
               value={word}
@@ -740,10 +752,10 @@ export function Settings({
                   type('')
                 }}
               >
-                Cancel
+                {tr("Cancel")}
               </button>
               <button className="danger" type="submit" disabled={word !== 'WIPE'}>
-                Permanently wipe data
+                {tr("Permanently wipe data")}
               </button>
             </div>
           </form>

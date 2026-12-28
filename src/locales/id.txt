@@ -1,0 +1,757 @@
+Tinjau
+Dasbor
+Kelola
+Pengaturan
+Tutup panel
+Aksi cepat
+Cari barang, kategori, nomor resi, atau aksi
+Belum ada yang bisa dibatalkan. Simpan perubahan dahulu
+Tidak ada barang atau aksi yang cocok
+Aksi dan barang
+Ringkasan
+Semua waktu
+penjualan
+Buang perubahan
+Lanjutkan mengedit
+Entri yang belum disimpan akan hilang. Perubahan hanya bisa dibatalkan setelah disimpan
+Baris ini tidak lagi cocok dengan filter. Periksa pencarian atau hapus filter
+Penyimpanan desktop tidak tersedia. Mulai ulang Haultick
+Versi data tidak didukung
+Versi data lebih baru. Perbarui Haultick sebelum menyimpan
+Data lokal tidak dapat dibaca. Periksa folder data dan mulai ulang
+Data lokal dilindungi. Lihat pesan pemulihan
+Gunakan format
+Tingkatkan dan lanjutkan
+Format
+menambahkan
+ikon barang dan harga beli tiga desimal
+varian, SKU, dan retur
+Aplikasi lama tidak dapat membuka inventaris ini. Metode biaya tetap sama
+Jika file inventaris sudah ada, Haultick memverifikasi titik pemulihan sebelum menyimpan. Pemulihan menghapus perubahan setelahnya
+Jumlah unit tanpa pasangan akan bertambah. Periksa stok dan tanggal pembelian dahulu
+Tinjau koreksi
+Terapkan koreksi
+Inventaris berubah. Tinjau ulang cadangan sebelum memulihkan
+Pratinjau kedaluwarsa. Tinjau ulang cadangan
+Arsipkan titik pemulihan bernama yang lama di folder snapshots sebelum mencoba lagi
+Data di disk berubah. Buka kembali Haultick
+Masih menyimpan. Coba lagi
+Demo memerlukan inventaris kosong
+Cadangan tidak valid atau tidak terbaca. Tidak ada perubahan
+Periksa nama, tanggal, jumlah, dan nilai
+Gagal menyimpan. Periksa ruang kosong dan izin
+Gunakan aplikasi desktop untuk menyimpan titik pemulihan terverifikasi
+Tinjau rata-rata bergerak
+Gunakan rata-rata bergerak
+Biaya mengikuti tanggal penerimaan dan pemenuhan. ID, nilai, tanggal, catatan, dan pengaturan tetap sama
+Pada hari yang sama, penerimaan didahulukan, lalu penjualan menurut ID
+Konfirmasi tanggal pembelian sebagai tanggal penerimaan untuk
+unit
+Perlu ditinjau
+terjual sebelum barang diterima dan akan dicadangkan. Pastikan pesanan ini sudah lunas dan menunggu pemenuhan
+Titik pemulihan lokal terverifikasi akan disimpan dahulu. Aplikasi lama tidak mendukung format ini. Batalkan perubahan atau pulihkan dari titik tersebut
+Rata-rata bergerak aktif
+Perubahan dibatalkan
+Batch ditandai sudah diterima
+Tema terang
+Tema gelap
+Ekspor disimpan
+Cadangan diverifikasi dan disimpan
+Cadangan terverifikasi. Pengingat gagal diatur ulang
+Gagal memeriksa pembaruan
+Gagal mengunduh pembaruan
+Tunggu hingga penyimpanan selesai
+Gagal memulai ulang untuk memasang pembaruan
+Tambahkan barang dahulu
+Pertahankan penjualan asli. Koreksi retur terakhir dahulu
+Pertahankan riwayat pembayaran dan pemenuhan. Kelola pesanan untuk membatalkan unit yang tersisa
+Dihapus
+Pertahankan catatan terkait
+Mengerti
+Tutup
+Menghapus
+akan menghapus riwayat pembelian yang dipakai oleh
+Koreksi pembelian atau tinjau penjualan terkait dahulu
+dicadangkan
+Hapus barang
+Hapus pembelian
+Hapus
+Hapus
+dari stok dan pengeluaran untuk
+Retur dan pengembalian dana
+Edit barang
+Edit pembelian
+Tambah stok barang
+Tambah barang
+Kelola pesanan
+Edit penjualan
+Duplikat penjualan
+Catat penjualan
+barang
+Saatnya mencadangkan
+Batalkan perubahan terakhir
+Ekspor cadangan JSON
+Ganti tema
+Terang
+Gelap
+Batalkan
+Tutup
+Tutup notifikasi
+Navigasi utama
+Keluar dari contoh
+Gunakan mode terang
+Gunakan mode gelap
+Tema terpilih
+Minimalkan
+Maksimalkan / Pulihkan
+Inventaris contoh · Perubahan hilang saat keluar atau menutup Haultick
+Buka pengaturan
+Gagal membuka folder data
+Buka folder data
+Rata-rata sepanjang waktu versi lama
+Perlu ditinjau · Biaya tertunda
+Mulai dengan pembelian atau jelajahi toko contoh
+Pendapatan mengikuti tanggal pemenuhan dan retur. Kas, stok, dan cadangan sesuai kondisi saat ini
+Tata letak disimpan
+Periode laporan
+dipesan
+dipenuhi
+diretur
+unit neto · Biaya
+Pemenuhan dan retur
+Selesai
+HPP
+Penghapusan
+Pemenuhan
+Penghapusan
+Lihat mutasi
+Pengeluaran
+Pendapatan
+Laba
+Rumah tangga
+Belum ada penjualan tahun ini
+Belum ada data kategori
+Catat penjualan untuk melihat tren bulanan
+Tambah barang untuk membandingkan kategori
+Cek jumlah
+Habis
+Stok menipis
+Laba mengikuti pemenuhan. Kas mengikuti pembayaran dan pembelian, termasuk stok dalam perjalanan
+Penerimaan bruto
+Dikembalikan
+Biaya yang diakui
+Harga pokok penjualan
+Penerimaan setelah pengembalian
+Biaya dibayar setelah kredit
+Pembelian termasuk biaya tambahan
+Stok fisik termasuk cadangan
+Biaya stok dalam perjalanan
+Uang muka dalam kas
+Sisa tagihan
+Biaya tertunda dapat mengubah angka ini. Tinjau penjualan yang ditandai dahulu
+Uang muka masuk kas sebelum pemenuhan. Piutang masuk kas saat diterima. Biaya dibayar dan diakui bisa berbeda
+Laba dikurangi biaya stok dan barang dalam perjalanan menghasilkan kas neto
+Pengeluaran periode
+Pembelian termasuk ongkos kirim, biaya tambahan, dan batch dalam perjalanan
+Pendapatan diakui
+Pendapatan unit yang dipenuhi sebelum biaya
+Laba berjalan
+Laba periode
+Pendapatan dikurangi biaya dan harga pokok penjualan
+Lihat rincian
+Biaya
+Biaya pokok
+dihapus
+Kas neto
+Penerimaan setelah pengembalian dikurangi biaya penjualan yang dibayar dan total pengeluaran
+Margin laba
+Laba dibagi penjualan bruto
+Nilai sisa stok
+Stok diterima dengan biaya tertimbang
+Dalam perjalanan
+Sisa stok diterima dengan biaya tertimbang
+Lihat
+Terjual neto / Tersedia
+Terjual / Tersedia
+Unit terjual dan sisa stok diterima
+Unit terjual dan tersisa untuk semua barang
+Barang menipis, habis, dan terjual melebihi stok
+peringatan
+Mulai pantau inventaris
+Tambah barang untuk memantau pembelian, pengiriman, penjualan, dan laba
+Tambah barang pertama
+Pulihkan cadangan
+Coba inventaris contoh
+Jelajahi tanpa menyimpan. Keluar dari contoh untuk kembali
+fisik
+ditahan
+cadangan masuk
+uang muka
+Ringkasan kategori
+Kinerja bulanan
+Tabel
+Setahun
+Tahun grafik
+Estimasi sisa penjualan
+Berdasarkan harga rata-rata untuk
+unit diterima sebelum biaya
+Tidak ada sisa stok berharga
+unit tanpa riwayat penjualan dikecualikan
+Barang dengan laba tertinggi
+Peringkat muncul setelah penjualan pertama
+terjual neto
+Perlu perhatian
+Lihat semua
+Tidak ada peringatan stok
+tersisa
+produk
+Tampilan pengelolaan
+Semua produk
+Masuk
+Terlambat
+Semua pesanan
+Siap kirim
+Menunggu stok
+Belum dibayar
+Disesuaikan
+Penjualan
+Edit
+Aksi lainnya
+Lainnya
+Duplikat
+Hapus penjualan
+Cari
+Difilter
+Filter
+Atur ulang
+Lihat lagi
+Baru ditambahkan
+menunggu
+Kemarin
+Tersedia
+Nilai stok
+Nama
+Stok terendah
+Laba tertinggi
+Saldo tertinggi
+Terbaru
+Terlama
+Harga tertinggi
+Saat diterima
+tambahan tersedia
+ditahan
+Filter inventaris
+Filter pesanan
+Panel pengelolaan
+Barang dan biaya
+Log penjualan
+Hapus filter dasbor
+Barang dihapus
+Peringatan stok
+produk
+Hapus filter
+Inventaris
+barang atau resi
+Filter kategori
+Semua kategori
+Filter barang dengan kiriman masuk
+Filter barang
+Status
+Semua status
+Urutkan barang
+Total barang terlihat
+Total inventaris terlihat
+Tidak ada kiriman yang cocok
+Hapus filter
+Kurir tidak diketahui
+Pilih kiriman
+Terima sebagian
+Unit diterima
+Terima
+Tandai diterima
+Barang tidak ditemukan
+Belum ada stok
+Diterima
+Dibeli
+masuk dalam
+Tandai batch diterima
+Pilih dari
+kiriman yang tiba
+Tambah stok
+Jual
+Ubah ukuran panel
+Seret untuk mengubah ukuran · Klik dua kali untuk mengatur ulang
+penjualan, tanggal atau kanal
+Filter penjualan
+Dasar tanggal
+Pesanan
+Tanggal pesanan
+Hari ini
+Tanggal akhir sebelum tanggal awal
+Kanal
+Semua kanal
+Urutkan penjualan
+Semua pesanan
+Lihat pesanan
+Total penjualan terlihat
+Total penjualan terlihat
+Diperoleh
+Margin
+Unit neto
+unit
+Tidak ada mutasi yang cocok
+Penjualan tidak ditemukan
+Belum ada penjualan
+Tambah barang dahulu untuk mencatat penjualan
+per unit
+Penyesuaian
+penyesuaian
+Catatan resi disalin
+Gagal menyalin catatan resi
+Peringatan saat
+Rata-rata bergerak saat pemenuhan
+biaya tertunda
+terjual
+tersedia
+Total biaya
+Biaya rata-rata per unit
+Harga per unit · Min
+Rata-rata
+Maks
+Semua unit diretur
+Biaya tertutup
+surplus
+Belum balik modal
+unit lagi untuk impas
+rata-rata setelah biaya
+Melebihi sisa stok
+Penerimaan neto
+Batch pembelian
+unit diterima
+Biaya rata-rata
+unit masuk
+estimasi biaya rata-rata
+dialokasikan ke penjualan
+tambahan
+Total
+Perkiraan
+diterima
+batch
+masuk · Saat diterima
+Terima sebagian
+Salin catatan resi
+Tandai batch diterima
+Hapus batch
+Sembunyikan
+Tampilkan
+batch selesai
+Riwayat penjualan
+seharga
+Daring
+Tunai
+Kartu
+Lokapasar
+Batal
+Catatan
+Masukkan nama barang
+Pembelian berubah. Buka kembali barang
+Tambah stok atau gunakan nama lain
+Sudah digunakan oleh
+Edit barang, tambah stok atau perbaiki label dan SKU
+Barang diperbarui
+Periksa jumlah dan nilai
+Pembelian diperbarui
+Stok masuk ditambahkan
+Barang masuk ditambahkan
+Stok ditambahkan
+Barang ditambahkan
+Nama barang
+Apa yang dibeli
+sudah ada
+biaya rata-rata
+Hanya detail pembelian ditambahkan. Draf kategori dan peringatan disimpan hingga keluar
+Pertahankan pembelian ini dan pilih langkah berikutnya
+Tambah stok barang lama
+Buat varian
+Gunakan nama lain
+Label varian
+atau SKU
+Opsional
+Ukuran, warna atau kondisi
+SKU (opsional
+pembelian
+Tambah batch untuk
+pada
+Jumlah beli
+Biaya per unit
+Ongkir / Tambahan
+Tanggal beli
+Status pengiriman
+Perkiraan tiba
+Tanggal diterima
+Resi / Catatan
+Kurir, resi atau catatan
+kategori
+Pilih atau ketik sendiri
+Batas stok rendah
+Simpan sebagai saran
+Pembelian dan penjualan lama masuk kategori baru di laporan. Nilai tetap sama
+Biaya akhir per unit
+Rata-rata baru
+Masuk total pengeluaran · Belum masuk stok hingga diterima
+Simpan perubahan
+Tambah stok
+Barang terjual
+Cari inventaris
+Nilai terlalu besar
+Periksa harga dan jumlah
+Pilih barang dari inventaris
+Periksa jumlah, nilai, dan pembayaran
+Penjualan diperbarui
+Penjualan diduplikasi
+Penjualan dicatat
+Pilih
+di atas judul sebelum mencatat penjualan. Catatan lama tetap bisa dikoreksi
+Harga sebelumnya
+Jumlah terjual
+Harga jual
+Mode harga
+per unit
+harga
+Harga satuan dibulatkan. Total tepat sebesar
+tetap dipakai hingga harga atau jumlah diubah
+Biaya penjualan
+Tanggal penjualan
+diminta
+dipenuhi sekarang
+dicadangkan · Batch
+Pembayaran
+Pilih status pembayaran
+Lunas
+Belum dibayar
+piutang
+uang muka
+Biaya saat pembayaran
+sekarang
+Gunakan
+dibeli
+Perbaiki jumlah
+Pembayaran / Kanal
+Tunai, kartu, eBay, PayPal
+Titik impas
+Perbaiki jumlah atau tanggal
+dan cadangkan
+Catat prapesanan
+Pilih gambar PNG, JPEG, atau WebP maksimal 8 MB
+Coba gambar yang lebih kecil
+Ikon barang
+Ganti ikon
+Pilih atau unggah
+Gambar barang
+Gambar tidak dapat dibaca
+Memuat
+Unggah gambar
+Hapus ikon
+PNG, JPEG, atau WebP maksimal 8 MB. Gambar mini persegi disimpan bersama inventaris
+Periksa harga dan biaya
+Pesanan diperbarui
+dibayar
+Cadangan awal
+dari batch
+dibatalkan
+Aksi pesanan
+Pilih aksi
+Penuhi unit yang diterima
+Catat pelunasan
+Batalkan sisa cadangan
+Koreksi detail pesanan
+Total awal
+Biaya awal
+Tanggal berlaku
+Unit yang akan dipenuhi
+Catat
+diterima dan
+sebagai biaya
+Lepaskan
+Pastikan Anda telah mengembalikan
+dan memulihkan
+Hanya bagian yang sudah dipenuhi yang harus dibayar
+Penyesuaian ini dicatat secara lokal
+Konfirmasi pembatalan
+layak jual
+rusak
+alasan
+Koreksi penyesuaian terakhir
+Catat penyesuaian
+Konfirmasi penyesuaian
+Mengganti
+pengembalian dana
+Kredit biaya
+Pengembalian dana dicatat pada tanggal tersebut. Haultick tidak mengirim uang
+Penyesuaian dikoreksi
+Penyesuaian dicatat
+Selesaikan atau batalkan cadangan dan catat pembayaran dahulu. Hanya unit yang sudah dibayar dan dipenuhi yang dapat diretur
+Mulai penyesuaian baru
+bisa diretur
+dapat dikembalikan
+biaya yang bisa dipulihkan
+Unit yang dipenuhi paling awal didahulukan. Masukkan pengembalian dana dan kredit biaya aktual. Isi nol jika biaya tidak dikembalikan
+Tanggal retur dan pengembalian dana
+Penanganan
+Kembalikan barang layak jual ke stok
+Hapus barang rusak
+Hanya pengembalian dana
+Jumlah pengembalian dana
+Alasan (opsional
+Tinjau penyesuaian
+Disalin
+Gagal menyalin. Pilih teks dan salin secara manual
+Gagal membuka peramban. Salin nomor resi untuk melacak secara manual
+Kurir pengiriman
+Otomatis
+Salin
+Buka
+di peramban dengan
+Lacak paket
+Masukkan nomor resi saja untuk pelacakan. Gunakan catatan untuk detail lainnya
+Tidak ada transaksi
+tema · Batas stok rendah
+Kategori
+Periksa saat aplikasi dibuka
+nonaktif
+aktif
+Rata-rata lama
+Rata-rata bergerak
+Pengeluaran
+Stok
+Dalam perjalanan
+penjualan yang ada
+terdampak
+Bulan
+dengan perubahan laba atau biaya
+Ukuran
+Saat ini
+Usulan
+Hapus penjualan
+Periksa ruang kosong dan izin file. Pilih folder di luar folder data aplikasi
+Catatan rilis
+Yang baru di v
+Catatan lengkap
+Tidak ada ringkasan untuk pembaruan ini
+Mata uang tampilan (hanya simbol, tanpa konversi kurs
+Cari mata uang (USD, EUR, ILS, JPY
+Mata uang tidak ditemukan
+Pembaruan tersedia
+Mengunduh pembaruan
+Riwayat pemulihan
+Salinan lokal di perangkat ini. Pratinjau hanya-baca. Pilih Pulihkan dan periksa kedua inventaris sebelum mengganti
+Riwayat pemulihan tidak terbaca. Periksa folder data
+Membaca salinan lokal
+Belum ada snapshot lokal
+Tidak tersedia · Tidak terbaca, terlalu besar, atau tidak kompatibel
+Pratinjau
+Pulihkan
+Pengaturan diperbarui
+Tinjau perubahan kategori
+Terapkan perubahan
+Pindahkan
+Dari
+Ke
+Penjualan dan pembelian lama akan ditampilkan bersama
+produk lain
+di kategori ini. Nilai tetap sama. Perubahan ini dapat dibatalkan
+Masukkan nama kategori yang unik
+Nama kategori diubah
+Kategori ditambahkan
+Tinjau pemulihan
+Cadangan terverifikasi
+Ganti inventaris
+File diubah
+Dipilih
+Memulihkan format
+membuat inventaris ini tidak dapat dibuka oleh versi lama
+Semua catatan dan pengaturan termasuk tata letak dan pengingat cadangan akan diganti. Riwayat pembatalan dihapus. Jika profil ada, titik pemulihan lokal disimpan dahulu
+Pemeriksaan hanya-baca berhasil. Inventaris dan pengingat cadangan tidak berubah
+Cadangan dipulihkan
+Info debug disalin (tanpa data pribadi
+Gagal menyalin info debug
+Gagal membuka tautan eksternal
+Hanya contoh. Perubahan hilang saat keluar. Pencadangan dan penghapusan data dinonaktifkan
+Preferensi
+Tampilan
+Sistem
+Mata uang tampilan diubah menjadi
+Peringatan stok rendah bawaan
+Untuk barang baru
+Gunakan bilangan bulat dari 0 hingga 99.999.999
+Saran kategori
+Pilih nama untuk menggantinya. Menghapus saran tidak mengubah produk atau laporan
+Klik untuk mengganti nama kategori
+Ubah nama
+Hapus prasetel
+Saran dihapus · Produk tidak berubah
+Ubah nama kategori
+Kategori baru
+Simpan
+Tambah
+Pindahkan produk
+Kategori asal
+Pilih kategori
+Kategori baru (kosongkan untuk menghapus
+Produk dipindahkan
+Tinjau pemindahan
+Cadangan dan ekspor
+Sudah
+hari sejak pencadangan JSON manual terakhir
+entri baru sejak pencadangan JSON manual terakhir
+Pertimbangkan mengekspor salinan
+Excel dan CSV mencakup
+mutasi dan semua catatan sepanjang waktu. JSON selalu memuat inventaris lengkap
+Ekspor JSON
+Pulihkan JSON
+Verifikasi cadangan
+Pemulihan mengganti catatan dan pengaturan serta menghapus riwayat pembatalan. Ekspor cadangan dahulu
+Terakhir disimpan
+Belum ada perubahan
+dari 20 snapshot cadangan lokal (dirotasi otomatis
+Ekspor JSON manual terverifikasi terakhir
+Belum tercatat
+Simpan salinan di perangkat lain
+Tentang dan pembaruan
+Portabel
+100% lokal · Tanpa cloud dan pelacakan
+Versi portabel · Cek versi baru di GitHub Releases
+Rilis
+Siap memeriksa pembaruan
+Unduh v
+Mulai ulang dan pasang
+Memeriksa
+Periksa pembaruan
+Unduhan pembaruan
+Pemeriksaan pembaruan otomatis aktif
+Pemeriksaan pembaruan otomatis nonaktif
+Periksa pembaruan saat aplikasi dibuka (hanya membaca GitHub
+Salin info debug
+Log perubahan
+Laporkan masalah
+Zona berbahaya
+Hapus semua data
+Semua data dihapus
+Hapus semua barang, penjualan, pengaturan, dan snapshot lokal
+Ketik WIPE untuk konfirmasi
+Hapus data secara permanen
+Masukkan nilai dengan maksimal tiga angka desimal
+Cocokkan tanggal dan jumlah penerimaan dengan pembelian
+Tandai penerimaan terakhir sebagai diterima
+Stok dalam perjalanan tidak boleh memiliki tanggal penerimaan akhir
+Hanya
+tersedia. Periksa tanggal pembelian dan penerimaan
+tanpa pasangan. Koreksi jumlah atau catat pembelian yang belum dimasukkan
+Cadangan melebihi pembelian dalam perjalanan yang sesuai. Periksa batch dan tanggal
+Terlalu banyak unit dicadangkan
+Catat pembayaran dahulu dan urutkan penyesuaian berdasarkan tanggal
+Penuhi atau batalkan sisa cadangan sebelum mencatat retur
+Periksa sisa unit, nilai yang bisa dikembalikan, dan kredit biaya
+Tanggal pembayaran tidak boleh mendahului pesanan
+Periksa tanggal pemenuhan
+Hanya cadangan yang sudah diterima yang bisa dipenuhi
+Periksa tanggal pembayaran setelah pembatalan
+Pembatalan mendahului pemenuhan
+Pembatalan tidak boleh mendahului pembayaran tercatat
+Tidak ada cadangan untuk dibatalkan
+Penjualan tidak memiliki barang yang sesuai
+Saldo pesanan tidak valid
+Terlalu banyak unit diretur
+Nilai atau jumlah melebihi batas
+Versi data tidak didukung. Perbarui Haultick sebelum mengubah profil ini
+Elektronik
+Pakaian
+Aksesori
+Koleksi
+Gunakan nilai positif atau nol dengan maksimal tiga angka desimal
+Tanpa kategori
+khusus
+Diterima
+Inventaris tidak sesuai
+Ikon barang dan pembelian tiga desimal memerlukan format 6
+Varian, SKU, dan retur memerlukan format 5
+SKU sudah digunakan oleh
+Tambah stok atau koreksi SKU
+Nama atau ID duplikat
+Catatan ini memerlukan format 4
+Periksa jumlah unit masuk
+Tinjau biaya sebelum menerima sebagian
+entri
+barang
+batch
+Mata uang tampilan
+Tersedia di aplikasi desktop
+Pembaruan otomatis tersedia di aplikasi desktop yang terpasang
+Inventaris dilindungi
+Verifikasi titik pemulihan gagal
+Batas titik pemulihan tercapai. Arsipkan titik lama dahulu
+Snapshot valid terakhir dipulihkan. Periksa perubahan terbaru
+Data lokal tidak terbaca. Pulihkan cadangan valid di Pengaturan
+Inventaris lokal berubah. Buka kembali Haultick sebelum menyimpan
+Tidak dapat menghapus penjualan dengan retur terkait
+Pertahankan penjualan asli dan penyesuaian sebelumnya
+Inventaris disimpan. Beberapa cadangan lama gagal dihapus. Periksa folder data
+Tidak dapat terhubung ke GitHub. Periksa koneksi internet dan coba lagi
+Batas permintaan GitHub tercapai. Coba lagi dalam beberapa menit
+Belum ada sumber pembaruan yang diterbitkan. Periksa GitHub Releases secara manual
+Verifikasi pembaruan gagal. Unduh penginstal terbaru dari GitHub Releases
+Tidak dapat memeriksa pembaruan saat ini. Coba lagi nanti
+Versi portabel · Unduh pembaruan secara manual dari GitHub Releases
+Pembaruan dalam aplikasi tersedia di versi Windows yang terpasang
+Memeriksa pembaruan
+Pembaruan v
+Sudah terbaru
+Siap dipasang
+Snapshot bergulir
+Sebelum pemulihan
+Sebelum migrasi
+Ukuran cadangan
+byte. Batasnya
+byte (25 MiB). Simpan file asli. Padatkan salinan secara luring atau tutup aplikasi dan salin folder datanya
+Pilih file JSON
+Cadangan berubah saat dibaca. Pilih kembali
+Cadangan tidak valid. Periksa JSON dan catatan inventaris. Tidak ada perubahan
+Verifikasi cadangan gagal. Tidak ada perubahan
+Gagal memuat riwayat pemulihan
+Inventaris berubah sejak penyimpanan disiapkan
+Gagal membuka folder data
+Bulan ini
+Tahun ini
+Ekspor ke luar direktori data aplikasi
+Bahasa
+produk lain
+pembelian
+bulan
+penjualan yang ada
+peringatan
+Gagal menyimpan pilihan bahasa
+tanggal
+Total pendapatan
+Bulanan
+Total pengeluaran
+Total penjualan
+Mulai
+Siap
+Catatan
+Sebelum
+Sesudah
+Kesalahan
+Bantuan
+menunggu pengiriman
+Lihat detail
+Pengaturan disimpan
+Pilih cadangan Haultick untuk ditinjau
+Jual dari
+Jual dari batch ini
+Unit batch ini tidak cukup pada tanggal penjualan
+Pilih batch yang diterima atau gunakan biaya otomatis untuk prapesanan
+pilihan batch, ikon dan harga beli tiga desimal
+Penjualan otomatis menggunakan stok terlama dahulu. Memilih batch memisahkan biayanya dari rata-rata bergerak
+Pilih batch yang terjual untuk melihat biaya dan laba sebenarnya
+Pilih dari 20 bahasa di Pengaturan
+Beralih antara Ringkasan, Penjualan, dan Inventaris di Manajemen

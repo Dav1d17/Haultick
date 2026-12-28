@@ -37,11 +37,14 @@ In **Management**, search for an item or tracking note on the left while you che
 
 ## Features
 
+- **Management views.** Overview keeps inventory and sales side by side. Sales filters orders by readiness, outstanding payments and adjustments. Inventory filters products by category and stock status, and shows individual incoming or overdue shipments. Searches and filters stay in place when switching tabs. Press `/` to search.
+- **Item icons.** Open **Add item** or **Edit item** and expand **Item icon**. Choose a preset or upload a PNG, JPEG or WebP up to 8 MB. Haultick keeps an 80 × 80 thumbnail in your local inventory and JSON backup.
+- **Three-decimal prices.** Enter up to three decimal places. Two units at 26.285 total 52.57. Purchases keep the entered precision for unit cost and shipping. Sales, fees, refunds and other settled amounts are saved to the nearest cent.
 - **Purchases and restocks.** Record unit costs, shipping, and extra expenses by batch. Set a low-stock alert for each item and add an expected date or tracking note to incoming orders.
 - **Package tracking.** Enter a tracking number in **Tracking / Note**. Haultick suggests a carrier offline. Change it in the batch form, copy the number, or click **Track Package** to open the carrier’s site in your browser. Unrecognized numbers use 17TRACK.
 - **Sales and margins.** Enter a bundle total or a per-unit price, reuse a past deal, and see the break-even amount before saving. Filter sales by channel or date.
 - **Reports.** Compare spending, revenue, and profit by category. Select a category to see its items, or switch years to compare monthly performance.
-- **Display options.** Choose light, dark, or system mode. Mix Hebrew and English in item names and notes. Pick from 30 display currencies, all shown with two decimal places. Changing the symbol doesn't convert prices.
+- **Display options.** Choose light, dark, or system mode. Mix Hebrew and English in item names and notes. Pick from 30 display currencies, with totals shown to two decimal places. Changing the symbol doesn't convert prices.
 - **Exports and backups.** Export a UTF-8 CSV with formula-injection protection or a multi-sheet Excel workbook. Save and restore a full JSON backup. Haultick saves files atomically with retries, keeps 20 rolling snapshots, and creates a backup before upgrading the data format.
 
 <details>
@@ -57,7 +60,13 @@ A paid shipment reduces net cash immediately. Starting with v1.0.3, new inventor
 
 #### Moving average and reservations
 
-New inventories use format 4. An in-stock purchase enters the cost pool on its receipt date, or the purchase date for an immediate receipt. The moving average includes shipping and the remaining cost of stock on hand. Fulfillment assigns cost from that pool. Later receipts leave earlier profit alone. Backdated corrections that change an existing sale show their impact before saving. Reports use the fulfillment month. Sales Log date filters select orders by order date.
+Under **Settings → Language**, choose from 20 interface languages. This preference stays on the device. Names, notes and the selected currency are preserved.
+
+New inventories use format 4. An in-stock purchase enters the cost pool on its receipt date, or the purchase date for an immediate receipt. The moving average includes shipping and the remaining cost of stock on hand. Automatic sales take the oldest available units first and assign cost from that pool. Later receipts leave earlier profit alone. Backdated corrections that change an existing sale show their impact before saving. Reports use the fulfillment month. Sales Log date filters select orders by order date by default.
+
+**Selling from a particular batch.** In Sales, choose a product and use **Sell from** to select a received batch. You can also open the product in Inventory and choose **Sell from this batch**. For an earlier ordinary sale, open it in Sales and change the selection. Record separate sales for different batches. Reserved units are unavailable, and preorders use automatic costing. Returned sellable units go back to their original batch at their recorded cost.
+
+Selected units carry the batch cost including shipping and are excluded from the moving average from receipt. This can change earlier automatic sales for that product. Review the impact before saving.
 
 On the same day, new events follow their saved sequence. Imported events without a sequence come first, with receipts before orders and ties by record ID. Review dates before conversion. For each reservation, Haultick proposes incoming batches by earliest expected date, then purchase date and ID. Receipts fill reservations in order. Use **Receive part** in item details for a partial shipment.
 
@@ -79,7 +88,7 @@ To keep a different size or color separate, enter the same product name and choo
 
 From a paid sale, select **More → Returns & refunds**. Finish or cancel open reservations first. Enter the amount actually repaid and any fee credit. The repayment and return share a date. The earliest fulfilled units come back first at their original assigned cost. A damaged return writes off that cost. A refund alone leaves stock unchanged. Review the effect and confirm. Haultick never transfers funds. Use **Correct latest adjustment** to replace that entry or Undo immediately after saving.
 
-The first variant, SKU or return requires confirmation to move from format 4 to 5. Earlier versions cannot read format 5. The original file is checkpointed and verified before replacement. Legacy costing has a separate review. See the [reseller tools guide](docs/phase-c-review.md) for rollback and limitations.
+The first batch-specific sale, icon or purchase with a third decimal requires confirmation to move to format 6. This preserves the current costing method. Older apps cannot open format 6. The first variant, SKU or return on format 4 requires confirmation to move to at least format 5. Earlier versions cannot read format 5. The original file is checkpointed and verified before replacement. Legacy costing has a separate review. See the [reseller tools guide](docs/phase-c-review.md) for rollback and limitations.
 
 ### Everyday work
 

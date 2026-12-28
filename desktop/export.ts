@@ -102,8 +102,8 @@ function tables(r: Report): Table[] {
             i.name,
             b.date,
             b.qty,
-            b.cost,
-            b.extra,
+            b.cost + (b.costDigit ?? 0) / 10,
+            b.extra + (b.extraDigit ?? 0) / 10,
             batchCost(b),
             deliveryLabel(b.deliveryStatus),
             b.expectedDate ?? '',
@@ -142,7 +142,7 @@ function tables(r: Report): Table[] {
           s.margin,
           s.channel,
           s.notes, s.fulfilled, s.reserved, s.ready, s.total, s.fees, s.collected, s.advance, s.due,
-          basis(r, s.review), s.order ? s.order.paidDate ?? '' : s.date, s.cancelled, s.refund, s.id,
+          s.batchId ? 'Batch ' + s.batchId : basis(r, s.review), s.order ? s.order.paidDate ?? '' : s.date, s.cancelled, s.refund, s.id,
         ]),
       ],
       money: [3, 4, 5, 6, 13, 14, 15, 16, 17, 21],
@@ -210,7 +210,13 @@ export async function xlsx(d: Data, period?:Period) {
         ['Notes', 'Category', 'Payment / Channel', 'Tracking / Note'].includes(String(t.rows[0][k]))
       )
         c.alignment = { vertical: 'middle', wrapText: true }
-      if (t.money.includes(k)) c.numFmt = moneyFmt
+      if (t.money.includes(k)) {
+        c.numFmt = moneyFmt
+        t.rows.forEach((row, index) => {
+          if (typeof row[k] === 'number' && !Number.isInteger(row[k]))
+            sheet.getCell(index + 1, k + 1).numFmt = moneyFmt + '0'
+        })
+      }
       if (t.percent === k) c.numFmt = '0.0%'
     })
     sheet.getRow(1).height = 23
@@ -258,8 +264,8 @@ export function csv(d: Data, period?:Period) {
         categoryLabel(i.groupName),
         b.date,
         b.qty,
-        decimal(b.cost),
-        decimal(b.extra),
+        decimal(b.cost, b.costDigit),
+        decimal(b.extra, b.extraDigit),
         decimal(batchCost(b)),
         '',
         '',
@@ -300,7 +306,7 @@ export function csv(d: Data, period?:Period) {
       '',
       '',
       '',
-      '', basis(r, s.review), s.fulfilled, s.reserved, s.ready, decimal(s.total), decimal(s.fees),
+      '', s.batchId ? 'Batch ' + s.batchId : basis(r, s.review), s.fulfilled, s.reserved, s.ready, decimal(s.total), decimal(s.fees),
       decimal(s.collected), decimal(s.advance), decimal(s.due), s.order ? s.order.paidDate ?? '' : s.date,
       s.cancelled, decimal(s.refund), s.id, i.physical, i.unmatched,
     ])

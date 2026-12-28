@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import path from 'node:path'
 import fs from 'node:fs'
 import os from 'node:os'
-import { blank, demo, UnsupportedVersion } from '../src/model'
+import { blank, calculate, demo, needsFormat6, SCHEMA_VERSION, UnsupportedVersion, validate } from '../src/model'
 import { LIMIT, readBackup, writeBackup } from '../desktop/backup'
 import { Store } from '../desktop/store'
 import { conversion } from '../src/ledger'
@@ -27,8 +27,45 @@ test('Exact UTF-8 boundary, invalid data, invalid encoding and newer version', t
     fs.writeFileSync(file, invalid)
     assert.throws(() => readBackup(file), /Invalid backup/)
   }
-  fs.writeFileSync(file, JSON.stringify({ ...d, schemaVersion: 6 }))
+  fs.writeFileSync(file, JSON.stringify({ ...d, schemaVersion: SCHEMA_VERSION + 1 }))
   assert.throws(() => readBackup(file), UnsupportedVersion)
+})
+
+test('Icon and price upgrade preserves legacy costs and checkpoints the later costing change', t => {
+  const file = temp(t)
+  const store = new Store(path.dirname(file))
+  const original = demo({ ...blank(), schemaVersion: 3 })
+  store.save(original)
+  const shop = structuredClone(original)
+  shop.items[0].icon = '🎧'
+  assert.equal(needsFormat6(shop), true)
+  assert.throws(() => validate(shop), /format 6/)
+  shop.schemaVersion = 6
+  shop.legacyCosting = true
+  assert.equal(calculate(shop).profit, calculate(original).profit)
+  shop.items[0].batches[0].costDigit = 5
+  store.save(shop)
+  const saved = store.read().data
+  assert.equal(calculate(saved).legacy, true)
+  writeBackup(file, saved)
+  assert.deepEqual(readBackup(file).data, shop)
+  const converted = conversion(saved)
+  store.save(converted)
+  assert.equal(calculate(store.read().data).legacy, false)
+  assert.equal(converted.schemaVersion, 6)
+  assert.equal(converted.items[0].icon, '🎧')
+  const snapshots = store.preMigrationBackups().map(name => readBackup(path.join(store.folder, name)).data)
+  assert.deepEqual(snapshots.find(d => d.schemaVersion === 3), original)
+  assert.deepEqual(snapshots.find(d => d.schemaVersion === 6), shop)
+})
+
+test('Icons reject external references and oversized data', () => {
+  const shop = demo({ ...blank(), schemaVersion: 6 })
+  validate(shop)
+  for (const icon of ['https://example.org/image', 'data:image/svg+xml,<svg/>', 'data:image/webp;base64,UklGR' + 'A'.repeat(16000)]) {
+    shop.items[0].icon = icon
+    assert.throws(() => validate(shop))
+  }
 })
 
 test('Compact fallback, oversized refusal and atomic read-back protect the previous file', t => {

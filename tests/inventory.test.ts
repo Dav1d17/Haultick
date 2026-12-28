@@ -20,6 +20,10 @@ import {
   today,
   other,
   parseMoney,
+  purchaseAmounts,
+  saleUnitPrice,
+  batchCost,
+  decimal,
   percent,
   money,
   allocate,
@@ -121,6 +125,28 @@ test('Stock transitions, oversell flags and stock after edits or deletion', () =
   assert.equal(calculate(d).left, 10)
   assert.equal(calculate(d).items[0].status, 'In Stock')
 })
+test('Three-place prices round once per batch and survive edits and exports', async () => {
+  assert.equal(parseMoney('26.285', 2), 5257)
+  assert.deepEqual(saleUnitPrice(5257, 2), { price: '26.285', locked: undefined })
+  assert.deepEqual(saleUnitPrice(100, 3), { price: '0.333', locked: 100 })
+  assert.equal(parseMoney('.005'), 1)
+  assert.equal(parseMoney('.004'), 0)
+  assert.equal(batchCost({ qty: 3, ...purchaseAmounts('1.001', '.002') }), 301)
+  const d = fixture([], 0, 2)
+  d.schemaVersion = 6
+  Object.assign(d.items[0].batches[0], purchaseAmounts('26.285', '0'))
+  const saved = validate(JSON.parse(JSON.stringify(d)))
+  const b = saved.items[0].batches[0]
+  assert.equal(decimal(b.cost, b.costDigit), '26.285')
+  assert.equal(calculate(saved).spent, 5257)
+  assert.ok(csv(saved).includes('26.285'))
+  const book = new Excel.Workbook()
+  await book.xlsx.load(await xlsx(saved) as unknown as Excel.Buffer)
+  const cell = book.worksheets[1].getCell('D2')
+  assert.equal(cell.value, 26.285)
+  assert.match(cell.numFmt, /0[.]000$/)
+})
+
 test('Agorot parsing, allocation, overflow and precision', () => {
   for (const [s, n] of [
     ['.01', 1],
@@ -129,7 +155,7 @@ test('Agorot parsing, allocation, overflow and precision', () => {
     ['99.99', 9999],
   ] as const)
     assert.equal(parseMoney(s), n)
-  for (const s of ['-1', '1.111', 'NaN', 'Infinity', '1e3', '9007199254740992'])
+  for (const s of ['-1', '1.1111', 'NaN', 'Infinity', '1e3', '9007199254740992'])
     assert.throws(() => parseMoney(s))
   const d = fixture([sale(), sale(1, 4000, 0, 'b'), sale(1, 4000, 0, 'c')], 0, 3)
   d.schemaVersion = 3 // Legacy ordering and backdating.

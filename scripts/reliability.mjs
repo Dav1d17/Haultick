@@ -141,7 +141,7 @@ try {
     await press('Use 2 purchased')
     await page.locator('#sale-price').fill('50')
     assert(await button('Sell 1 and reserve 1').isDisabled())
-    await page.locator('dialog select').selectOption('paid')
+    await page.locator('dialog select:has(option[value=paid])').selectOption('paid')
     await page.locator('dialog button[type=submit]').evaluate(el => { el.click(); el.click() })
     await closed()
     assert.equal(read().sales.length, 1)

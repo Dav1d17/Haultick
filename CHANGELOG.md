@@ -2,6 +2,16 @@
 
 All notable changes to Haultick are documented in this file.
 
+## [1.1.0] - 2026-12-28
+
+- Choose the batch you sold from to see the actual cost and profit.
+- Choose from 20 languages in Settings.
+- Switch between Overview, Sales and Inventory in Management.
+- Filter orders by fulfillment and payment, browse products by category and find overdue shipments.
+- Give products a preset icon or a local image. Icons travel with JSON backups.
+- Enter prices with up to three decimals. Purchase and per-unit sale calculations round after multiplication.
+- Fix tracking searches, movement date searches and the compact sales count.
+
 ## [1.0.5] - 2026-12-22
 
 - Compare profit, fees and refunds by day, month or year while keeping balances current.

@@ -1,3 +1,4 @@
+import { categoryText, tr } from './i18n'
 import { useMemo, useState } from 'react'
 import {
   ArrowRight,
@@ -28,9 +29,10 @@ import {
 } from './model'
 import { count, type Ask } from './Review'
 import type { Scope } from './Management'
+import { monthsOfYear } from './i18n'
+import { locale } from './language'
 import art from './art.svg'
 
-const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 // Consistent semantics across KPI cards & charts: Spent = slate, Revenue = indigo accent, Profit = emerald green.
 const colors = ['var(--slate)', 'var(--accent)', 'var(--green)']
 const signed = (n: number) => (n < 0 ? 'negative' : n > 0 ? 'positive' : '')
@@ -42,7 +44,7 @@ function Legend({ monthly = false }) {
         monthly && !k ? null : (
           <span key={l}>
             <i style={{ background: colors[k] }} />
-            {l}
+            {tr(l)}
           </span>
         ),
       )}
@@ -71,12 +73,12 @@ function Categories({ r, jump }: { r: Report; jump: (s: Scope) => void }) {
             key={name}
             className="category"
             aria-label={
-              categoryLabel(name) +
-              ' · spent ' +
+              categoryText(categoryLabel(name)) +
+              tr(' · spent ') +
               fmt(item.spent) +
-              ' · revenue ' +
+              tr(' · revenue ') +
               fmt(item.revenue) +
-              ' · profit ' +
+              tr(' · profit ') +
               fmt(item.profit)
             }
             onMouseEnter={() => choose(name)}
@@ -85,7 +87,7 @@ function Categories({ r, jump }: { r: Report; jump: (s: Scope) => void }) {
             onBlur={() => choose(undefined)}
             onClick={() => jump({ category: name })}
           >
-            <bdi className="truncate">{categoryLabel(name)}</bdi>
+            <bdi className="truncate">{categoryText(categoryLabel(name))}</bdi>
             <span className="bars">
               <i style={{ left: neg * width + '%' }} />
               {[item.spent, item.revenue, item.profit].map((v, j) => (
@@ -104,11 +106,11 @@ function Categories({ r, jump }: { r: Report; jump: (s: Scope) => void }) {
       </div>
       {t && (
         <div className="tip">
-          <bdi>{categoryLabel(focus!)}</bdi>
+          <bdi>{categoryText(categoryLabel(focus!))}</bdi>
           <br />
-          Spent <span className="num">{fmt(t.spent)}</span> · Revenue{' '}
-          <span className="num">{fmt(t.revenue)}</span> · Profit{' '}
-          <span className="num">{fmt(t.profit)}</span> · {t.sold} sold
+          {tr("Spent ")}<span className="num">{fmt(t.spent)}</span>{tr(" · Revenue")}{' '}
+          <span className="num">{fmt(t.revenue)}</span>{tr(" · Profit")}{' '}
+          <span className="num">{fmt(t.profit)}</span> · {t.sold}{tr(" sold")}
         </div>
       )}
     </div>
@@ -116,6 +118,7 @@ function Categories({ r, jump }: { r: Report; jump: (s: Scope) => void }) {
 }
 
 function Monthly({ r, year, currentYear, currentMonth }: { r: Report; year: string; currentYear: string; currentMonth: number }) {
+  const labels = monthsOfYear()
   const [pointer, set] = useState<number | null>(null)
   const [active, activate] = useState(0)
   const [focused, focus] = useState(false)
@@ -141,9 +144,9 @@ function Monthly({ r, year, currentYear, currentMonth }: { r: Report; year: stri
 
   return (
     <div className="plot" onMouseLeave={() => set(null)}
-      role="slider" tabIndex={0} aria-label={'Monthly performance ' + year}
+      role="slider" tabIndex={0} aria-label={tr('Monthly performance ') + year}
       aria-valuemin={1} aria-valuemax={12} aria-valuenow={active + 1}
-      aria-valuetext={labels[active] + ' ' + year + ' · Revenue ' + fmt(series[0][active]) + ' · Profit ' + fmt(series[1][active])}
+      aria-valuetext={labels[active] + ' ' + year + tr(' · Revenue ') + fmt(series[0][active]) + tr(' · Profit ') + fmt(series[1][active])}
       onFocus={() => focus(true)} onBlur={() => focus(false)}
       onKeyDown={e => {
         const next = new Map([['ArrowRight', active + 1], ['ArrowUp', active + 1],
@@ -197,7 +200,7 @@ function Monthly({ r, year, currentYear, currentMonth }: { r: Report; year: stri
             className="month"
             aria-hidden="true"
             onClick={() => activate(j)}
-            key={m}
+            key={j}
             style={{ left: x(j) + '%' }}
             onMouseEnter={() => set(j)}
           >
@@ -213,9 +216,9 @@ function Monthly({ r, year, currentYear, currentMonth }: { r: Report; year: stri
         <div className="tip" style={hover < 6 ? { right: 0 } : { left: 0, right: 'auto' }}>
           {labels[hover]} {year}
           <br />
-          Revenue <span className="num">{fmt(series[0][hover])}</span>
+          {tr("Revenue ")}<span className="num">{fmt(series[0][hover])}</span>
           <br />
-          Profit <span className="num">{fmt(series[1][hover])}</span>
+          {tr("Profit ")}<span className="num">{fmt(series[1][hover])}</span>
         </div>
       )}
     </div>
@@ -229,9 +232,9 @@ function Empty({ monthly = false }) {
       <div>
         <Icon size={25} />
       </div>
-      <b>{monthly ? 'No sales in this year' : 'No category data yet'}</b>
+      <b>{monthly ? tr('No sales in this year') : tr('No category data yet')}</b>
       <span>
-        {monthly ? 'Record a sale to see monthly trends.' : 'Add an item to compare categories.'}
+        {monthly ? tr('Record a sale to see monthly trends.') : tr('Add an item to compare categories.')}
       </span>
     </div>
   )
@@ -248,7 +251,7 @@ export function Badge({ item }: { item: Row; compact?: boolean }) {
           : item.status === 'Low Stock'
             ? 'low'
             : 'good'
-  return <span className={'badge ' + cls}>{item.status}</span>
+  return <span className={'badge ' + cls}>{tr(item.status)}</span>
 }
 
 export function Dashboard({
@@ -271,6 +274,7 @@ export function Dashboard({
   select: (id: string) => void
 }) {
   const fmt = (n: number) => money(n, r.currency)
+  const labels = monthsOfYear()
   const nowStr = today()
   const current = nowStr.slice(0, 4)
   const currentMonth = Math.max(0, Math.min(11, Number(nowStr.slice(5, 7)) - 1))
@@ -299,8 +303,8 @@ export function Dashboard({
   )
   const counts = (n: number) =>
     Math.abs(n) > 999999
-      ? n.toLocaleString('en', { notation: 'compact', maximumFractionDigits: 1 })
-      : n.toLocaleString('en')
+      ? n.toLocaleString(locale(), { notation: 'compact', maximumFractionDigits: 1 })
+      : n.toLocaleString(locale())
   const breakdown = (title: string) => {
     const r = full
     const repaid = r.sales.reduce((sum, sale) => sum + BigInt(sale.refund), 0n)
@@ -308,33 +312,33 @@ export function Dashboard({
     const display = (amount: bigint) => amount <= BigInt(Number.MAX_SAFE_INTEGER)
       ? fmt(Number(amount)) : (amount / 100n) + '.' + String(amount % 100n).padStart(2, '0') + ' ' + r.currency
     return ask({
-      title: title + ' · All time', accept: 'Done', informational: true,
+      title: title + tr(' · All time'), accept: tr('Done'), informational: true,
       content: <>
-        <p>Profit follows fulfillment. Cash follows payments and purchases, including incoming stock.</p>
+        <p>{tr("Profit follows fulfillment. Cash follows payments and purchases, including incoming stock.")}</p>
         <table><tbody>
-          <tr><th>Gross receipts</th><td className="num">{display(gross)}</td></tr>
-          <tr><th>Repaid</th><td className="num">{display(repaid)}</td></tr>
+          <tr><th>{tr("Gross receipts")}</th><td className="num">{display(gross)}</td></tr>
+          <tr><th>{tr("Repaid")}</th><td className="num">{display(repaid)}</td></tr>
           {([
           ['Earned revenue', r.revenue], ['Recognized fees', r.fees], ['Cost of goods sold', r.cogs],
           ['Write-offs', r.writeOff], ['Profit so far', r.profit], ['Collected after repayments', r.collected],
           ['Paid fees after credits', r.paidFees], ['Purchases including extras', r.spent],
           ['Net cash', r.net], ['Stock on hand including holds', r.stock],
           ['Incoming cost', r.inTransitValue], ['Advances in cash', r.advance], ['Still due', r.due],
-        ] as const).map(([label, value]) => <tr key={label}><th>{label}</th><td className="num">{fmt(value)}</td></tr>)}</tbody></table>
-        {r.sales.some(s => s.review) ? <p>Pending costs can change these figures. Review flagged sales first.</p>
+        ] as const).map(([label, value]) => <tr key={label}><th>{tr(label)}</th><td className="num">{fmt(value)}</td></tr>)}</tbody></table>
+        {r.sales.some(s => s.review) ? <p>{tr("Pending costs can change these figures. Review flagged sales first.")}</p>
           : r.advance || r.due || r.paidFees !== r.fees
-            ? <p>Advances count as cash before fulfillment. Unpaid amounts enter cash on collection. Paid and recognized fees can differ.</p>
-            : <p>Profit less stock and incoming costs gives net cash.</p>}
+            ? <p>{tr("Advances count as cash before fulfillment. Unpaid amounts enter cash on collection. Paid and recognized fees can differ.")}</p>
+            : <p>{tr("Profit less stock and incoming costs gives net cash.")}</p>}
         {!r.sales.some(s => s.review) && !r.advance && !r.due && r.fees === r.paidFees &&
           <p className="num">{fmt(r.profit)} − {fmt(r.stock)} − {fmt(r.inTransitValue)} = {fmt(r.net)}</p>}
-        <p className="num">{fmt(r.revenue)} − {fmt(r.fees)} − {fmt(r.cogs)} − {fmt(r.writeOff)} = {fmt(r.profit)} profit</p>
-        <p className="num">{fmt(r.collected)} − {fmt(r.paidFees)} − {fmt(r.spent)} = {fmt(r.net)} cash</p>
+        <p className="num">{fmt(r.revenue)} − {fmt(r.fees)} − {fmt(r.cogs)} − {fmt(r.writeOff)} = {fmt(r.profit)}{tr(" profit")}</p>
+        <p className="num">{fmt(r.collected)} − {fmt(r.paidFees)} − {fmt(r.spent)} = {fmt(r.net)}{tr(" cash")}</p>
       </>,
     })
   }
   const monthlyTable = () => void ask({
-    title: 'Monthly performance · ' + year, accept: 'Done', informational: true,
-    content: <table><thead><tr><th>Month</th><th>Revenue</th><th>Profit</th></tr></thead>
+    title: tr('Monthly performance · ') + year, accept: tr('Done'), informational: true,
+    content: <table><thead><tr><th>{tr("Month")}</th><th>{tr("Revenue")}</th><th>{tr("Profit")}</th></tr></thead>
       <tbody>{labels.map((label, k) => {
         const row = r.months.get(year + '-' + String(k + 1).padStart(2, '0'))
         return <tr key={label}><th>{label}</th><td className="num">{fmt(row?.revenue ?? 0)}</td>
@@ -359,9 +363,9 @@ export function Dashboard({
       'green',
       'Revenue less fees and cost of goods sold',
       'See breakdown →',
-      () => period === 'All time' ? breakdown('Profit so far') : ask({
-        title:period + ' · Profit', informational:true, accept:'Done',
-        content:<p>{fmt(r.revenue)} earned − {fmt(r.fees)} fees − {fmt(r.cogs)} cost − {fmt(r.writeOff)} written off = {fmt(r.profit)}</p>
+      () => period === 'All time' ? breakdown(tr('Profit so far')) : ask({
+        title:tr(period) + tr(' · Profit'), informational:true, accept:tr('Done'),
+        content:<p>{fmt(r.revenue)}{tr(" earned − ")}{fmt(r.fees)}{tr(" fees − ")}{fmt(r.cogs)}{tr(" cost − ")}{fmt(r.writeOff)}{tr(" written off = ")}{fmt(r.profit)}</p>
       }),
     ],
     [
@@ -371,7 +375,7 @@ export function Dashboard({
       'slate',
       'Cash collected after refunds, less paid selling fees and total spent',
       'See breakdown →',
-      () => breakdown('Net cash'),
+      () => breakdown(tr('Net cash')),
     ],
     ['Profit Margin', percent(r.margin), Percent, 'green', 'Profit divided by gross sales', '', undefined],
     [
@@ -380,9 +384,9 @@ export function Dashboard({
       Boxes,
       'purple',
       r.inTransitValue > 0
-        ? `Delivered stock at weighted cost · +${fmt(r.inTransitValue)} on the way`
+        ? tr("Delivered stock at weighted cost · +") + (fmt(r.inTransitValue)) + tr(" on the way")
         : 'Remaining delivered inventory at weighted cost',
-      r.inTransitValue > 0 ? `View ${fmt(r.inTransitValue)} incoming →` : '',
+      r.inTransitValue > 0 ? tr("View ") + (fmt(r.inTransitValue)) + tr(" incoming →") : '',
       r.inTransitValue > 0 ? () => manage({ onTheWay: true }) : undefined,
     ],
     [
@@ -391,9 +395,9 @@ export function Dashboard({
       PackageCheck,
       'blue',
       r.onTheWay > 0
-        ? `Units sold and delivered stock left · +${r.onTheWay} on the way`
+        ? tr("Units sold and delivered stock left · +") + (r.onTheWay) + tr(" on the way")
         : 'Units sold and remaining across all items',
-      r.onTheWay > 0 ? `View ${counts(r.onTheWay)} incoming →` : '',
+      r.onTheWay > 0 ? tr("View ") + (counts(r.onTheWay)) + tr(" incoming →") : '',
       r.onTheWay > 0 ? () => manage({ onTheWay: true }) : undefined,
     ],
     [
@@ -402,7 +406,7 @@ export function Dashboard({
       TriangleAlert,
       'orange',
       'Low stock, sold out and oversold items',
-      r.alerts.length ? 'View ' + count(r.alerts.length, 'alert') + ' →' : '',
+      r.alerts.length ? tr('View ') + count(r.alerts.length, 'alert') + ' →' : '',
       r.alerts.length > 0 ? () => manage({ alerts: true }) : undefined,
     ],
   ] as const
@@ -410,16 +414,16 @@ export function Dashboard({
   if (!r.items.length && !r.sales.length) return (
         <section className="welcome">
           <div>
-            <h2>Start tracking your inventory</h2>
-            <p>Add your first item to track purchases, incoming hauls, sales, and profit in one place.</p>
+            <h2>{tr("Start tracking your inventory")}</h2>
+            <p>{tr("Add your first item to track purchases, incoming hauls, sales, and profit in one place.")}</p>
             <button className="primary" onClick={add}>
-              <Plus /> Add your first item
+              <Plus />{tr(" Add your first item")}
             </button>
             <div className="welcomeActions">
-              {restore && <button className="link" onClick={restore}>Restore backup</button>}
-              {sample && <button className="link" onClick={sample}>Try sample inventory</button>}
+              {restore && <button className="link" onClick={restore}>{tr("Restore backup")}</button>}
+              {sample && <button className="link" onClick={sample}>{tr("Try sample inventory")}</button>}
             </div>
-            {sample && <small>Explore without saving. Choose Exit sample to return here.</small>}
+            {sample && <small>{tr("Explore without saving. Choose Exit sample to return here.")}</small>}
           </div>
           <img src={art} alt="" />
         </section>
@@ -429,14 +433,14 @@ export function Dashboard({
   return (
     <div className="stack">
       {(r.reserved > 0 || r.due > 0) && <p className="policy">
-        {r.physical} on hand · {r.ready} held here · {r.reserved - r.ready} reserved incoming · {fmt(r.advance)} advances · {fmt(r.due)} due
+        {r.physical}{tr(" on hand · ")}{r.ready}{tr(" held here · ")}{r.reserved - r.ready}{tr(" reserved incoming · ")}{fmt(r.advance)}{tr(" advances · ")}{fmt(r.due)}{tr(" due")}
       </p>}
       <div className="metrics">
         {cards.map(([name, value, Icon, tone, title, sub, onClick], k) => {
           const clickable = Boolean(onClick)
           return (
             <section
-              title={title + ' · ' + (k === 6 ? r.sold + ' | ' + r.left : value)}
+              title={tr(title) + ' · ' + (k === 6 ? r.sold + ' | ' + r.left : value)}
               key={name}
               className={'metric' + (clickable ? ' clickable' : '')}
               role={clickable ? 'button' : undefined}
@@ -454,7 +458,7 @@ export function Dashboard({
               }
             >
               <div className="flex items-center justify-between">
-                <span>{name}</span>
+                <span>{tr(name)}</span>
                 <i className={'tile ' + tone}>
                   <Icon size={18} />
                 </i>
@@ -488,7 +492,7 @@ export function Dashboard({
                   )}
                 </strong>
                 {sub ? (
-                  <small className="metricSub num">{sub}</small>
+                  <small className="metricSub num">{tr(sub)}</small>
                 ) : k >= 4 && hasRow2Sub ? (
                   <small className="metricSub" aria-hidden="true">
                     &nbsp;
@@ -502,16 +506,16 @@ export function Dashboard({
       <div className="pair">
         <section className="chart">
           <div className="chartHead">
-            <h3>Category Summary</h3>
+            <h3>{tr("Category Summary")}</h3>
           </div>
           {r.items.length > 0 && <Legend />}
           {r.items.length ? <Categories r={r} jump={manage} /> : <Empty />}
         </section>
         <section className="chart">
           <div className="chartHead">
-            <h3>Monthly Performance</h3>
-            <button className="link ml-auto" onClick={monthlyTable}>Table</button>
-            <span className="hint">Full year</span><select aria-label="Chart year" value={year} onChange={(e) => set(e.target.value)}>
+            <h3>{tr("Monthly Performance")}</h3>
+            <button className="link ml-auto" onClick={monthlyTable}>{tr("Table")}</button>
+            <span className="hint">{tr("Full year")}</span><select aria-label={tr("Chart year")} value={year} onChange={(e) => set(e.target.value)}>
               {years.map((y) => (
                 <option key={y}>{y}</option>
               ))}
@@ -524,14 +528,14 @@ export function Dashboard({
       {!!r.items.length && (
         <section className="insight">
           <span>
-            Est. remaining sales{' '}
+            {tr("Est. remaining sales")}{' '}
             <b className="num">{remaining.value === null ? '—' : fmt(remaining.value)}</b>
           </span>
           <small>
             {remaining.covered
-              ? 'Based on past unit averages for ' + remaining.covered + ' delivered units, before fees.'
-              : 'No priced stock remaining.'}{' '}
-            {remaining.unpriced ? remaining.unpriced + ' units without sales history excluded.' : ''}
+              ? tr('Based on past unit averages for ') + remaining.covered + tr(' delivered units, before fees.')
+              : tr('No priced stock remaining.')}{' '}
+            {remaining.unpriced ? remaining.unpriced + tr(' units without sales history excluded.') : ''}
           </small>
         </section>
       )}
@@ -539,16 +543,16 @@ export function Dashboard({
         <section>
           <h3>
             <Trophy className="text-[var(--accent)]" size={18} />
-            Top Items by Total Profit
+            {tr("Top Items by Total Profit")}
           </h3>
-          {!top.length && <p>Items will rank here after your first sale.</p>}
+          {!top.length && <p>{tr("Items will rank here after your first sale.")}</p>}
           {top.map((i, k) => (
             <button key={i.id} className="rank" onClick={() => select(i.id)}>
               <span className="order">{k + 1}</span>
               <b dir="auto" className="truncate">
                 {i.name}
               </b>
-              <small>{i.sold} {i.returned ? 'net sold' : 'sold'}</small>
+              <small>{i.sold} {i.returned ? tr('net sold') : tr('sold')}</small>
               <strong className={'num ' + signed(i.profit)}>{fmt(i.profit)}</strong>
             </button>
           ))}
@@ -557,18 +561,18 @@ export function Dashboard({
           <div className="flex items-center justify-between">
             <h3>
               <TriangleAlert className="attention" size={18} />
-              Needs Attention
+              {tr("Needs Attention")}
             </h3>
             {r.alerts.length > 5 && (
               <button className="link" onClick={() => manage({ alerts: true })}>
-                View all <ArrowRight />
+                {tr("View all ")}<ArrowRight />
               </button>
             )}
           </div>
           {!r.alerts.length && !r.inTransitItems.length && (
             <p className="flex items-center gap-2">
               <CircleCheck size={17} className="positive" />
-              No stock alerts
+              {tr("No stock alerts")}
             </p>
           )}
           {r.alerts.slice(0, 5).map((i) => (
@@ -576,7 +580,7 @@ export function Dashboard({
               <b dir="auto" className="truncate">
                 {i.name}
               </b>
-              <small>{i.left} left</small>
+              <small>{i.left}{tr(" left")}</small>
               <Badge item={i} />
             </button>
           ))}
@@ -584,10 +588,10 @@ export function Dashboard({
             <button className="rank" onClick={() => manage({ onTheWay: true })}>
               <Truck size={15} className="text-[var(--blue)] shrink-0" />
               <b className="truncate">
-                {count(r.onTheWay, 'unit')} incoming · {count(r.inTransitBatches, 'batch', 'batches')} · {count(r.inTransitItems.length, 'product')}
+                {count(r.onTheWay, 'unit')}{tr(" incoming · ")}{count(r.inTransitBatches, 'batch', 'batches')} · {count(r.inTransitItems.length, 'product')}
               </b>
               <small className="num">{fmt(r.inTransitValue)}</small>
-              <span className="badge transit">On the Way</span>
+              <span className="badge transit">{tr("On the Way")}</span>
             </button>
           )}
         </section>

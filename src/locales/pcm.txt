@@ -1,0 +1,757 @@
+Check am
+Dashboard
+Manage
+Settings
+Close panel
+Quick actions
+Find item, category, tracking number or action
+Nothing to undo. Save change first
+No item or action match wetin you search
+Actions and items
+Overview
+All time
+sale
+Comot changes
+Continue to edit
+You go lose wetin you never save. Undo dey work only after you save
+Dis row no dey di filtered list again. Check wetin you search or clear filters
+Computer storage no dey available. Restart Haultick
+Dis data version no dey supported
+Data version newer. Update Haultick before you save
+We no fit read local data. Check data folder and restart
+Local data dey protected. Check recovery message
+Use format
+Upgrade and continue
+Format
+dey add
+item icons and buying prices wit three decimal places
+item variants, SKUs and returns
+Old app versions no fit open dis stock list. Your costing method no go change
+If stock file dey, Haultick go verify recovery copy before e save. If you restore am, later changes go clear
+Dis go add units wey no match. Check stock and purchase dates first
+Check correction
+Apply correction
+Stock don change. Check backup again before you restore
+Preview don expire. Check backup again
+Archive older recovery copies wey get name for snapshots folder before you try again
+Data don change for disk. Open Haultick again
+E still dey save. Try again
+Stock list must empty before demo go work
+Backup no valid or e no dey readable. Nothing change
+Check names, dates, quantities and amounts
+Save fail. Check free space and permissions
+Use desktop app to save verified recovery copy
+Check moving average
+Use moving average
+Cost dey follow dates wey goods enter and orders complete. IDs, amounts, dates, notes and settings no go change
+For same day, goods wey enter come first, then sales by ID
+Confirm purchase date as date wey goods enter for
+unit
+Check am
+wey dem sell before goods enter go dey reserved. Confirm say dem don pay in full and orders still dey wait
+We go save verified local copy first. Old apps no fit open dis format. Use Undo or restore di copy to go back
+Moving average don start
+Change don reverse
+Batch don mark as delivered
+Light theme
+Dark theme
+Export don save
+Backup don verify and save
+Backup don verify. Reminder no fit reset
+We no fit check for updates
+We no fit download update
+Wait make e finish to save
+We no fit restart to install update
+Add item to stock first
+Keep original sale. Correct di last return first
+Keep payment and delivery history. Manage di order to cancel units wey remain
+Don delete
+Keep linked records
+I understand
+Close
+If you delete dis
+e go remove purchase history wey dey linked to
+Correct di purchase or check linked sales first
+reserved
+Delete item
+Delete purchase
+Delete
+Comot
+from stock and spending for
+Returns and refunds
+Edit item
+Edit purchase
+Restock item
+Add item
+Manage order
+Edit sale
+Copy sale
+Record sale
+item
+Time for backup
+Undo last change
+Export JSON backup
+Change theme
+Light
+Dark
+Undo
+Dismiss
+Clear notification
+Main menu
+Leave sample
+Use light mode
+Use dark mode
+Theme wey you choose
+Minimise
+Maximise / Restore
+Sample stock · Changes go clear when you comot or close Haultick
+Open settings
+Data folder no gree open
+Open data folder
+Old all-time average
+Check am · Cost still dey pending
+Start with purchase or try sample shop
+Earnings follow delivery and return dates. Cash, stock and reservations show as dem be now
+Layout don save
+Report period
+wey dem order
+wey dem deliver
+wey dem return
+net · Fees
+Deliveries and returns
+Done
+Cost of goods sold
+Stock wey dem write off
+Order delivery
+Write-off
+See movements
+Money spent
+Revenue
+Profit
+Home
+No sales for dis year
+No category data yet
+Record sale to see monthly trends
+Add item to compare categories
+Check quantity
+E don finish
+Stock don low
+Profit follow delivery. Cash follow payments and purchases, even goods wey still dey road
+All money wey enter
+Money wey you pay back
+Fees wey don count
+Cost of goods wey you sell
+Money wey remain after repayments
+Fees you pay after credits
+Purchases plus extra costs
+Stock wey dey here plus reserved ones
+Cost of goods wey dey road
+Advance wey enter cash
+Wey remain to pay
+Pending costs fit change these figures. Check flagged sales first
+Advance count as cash before delivery. Debt enter cash when you collect am. Fees you pay fit differ from fees wey count
+Remove stock and incoming costs from profit to get net cash
+Money spent for period
+Purchases plus shipping, extras and batches wey dey road
+Revenue wey you earn
+Revenue for units wey you deliver before fees
+Profit till now
+Profit for period
+Revenue minus fees and cost of goods wey you sell
+See breakdown
+Fees
+Cost
+wey you write off
+Net cash
+Money wey you collect after refunds, minus sales fees wey you pay and all expenses
+Profit margin
+Profit divide by total sales
+Value of stock wey remain
+Stock wey arrive at weighted cost
+For road
+Delivered stock wey remain at weighted cost
+View
+Net sold | Available
+Sold | Available
+Units wey you sell and delivered stock wey remain
+Units wey you sell and wetin remain for all items
+Stock wey low, finish or sell pass wetin dey
+alert
+Start to track your stock
+Add your first item to track purchases, goods wey dey come, sales and profit for one place
+Add your first item
+Restore backup
+Try sample stock
+Try am without saving. Choose Leave sample to come back here
+wey dey here
+wey dem reserve here
+wey dem reserve for road
+advance payments
+Category summary
+Monthly performance
+Table
+Full year
+Chart year
+Expected sales wey remain
+From past average per unit for
+units wey arrive, before fees
+No stock with price remain
+units wey no get sales history no count
+Top items by total profit
+Items go rank here after your first sale
+net sold
+Check these ones
+See all
+No stock alerts
+remain
+product
+Management views
+All products
+wey dey come
+E don pass due date
+All orders
+Ready to ship
+Dey wait for stock
+Payment don due
+Don adjust
+Sales
+edit
+More actions
+More
+Make copy
+Delete sale
+Search
+Don filter
+Filter
+Reset
+Show more
+Wey you just add
+dey wait
+Yesterday
+Dey stock
+Stock value
+Name
+Lowest stock
+Highest profit
+Highest balance
+Newest date
+Oldest date
+Highest price
+When e arrive
+more dey available
+don reserve
+Stock filters
+Order filters
+Management panel
+Items and costs
+Sales record
+Clear dashboard filter
+Item wey you remove
+Stock alerts
+products
+Clear filter
+Inventory
+items or tracking
+Filter by category
+All categories
+Show items wey get batches for road
+Item filters
+Status
+All statuses
+Sort items
+Totals for items wey show
+Total stock wey show
+No shipment match
+Clear filters
+We no know carrier
+Choose shipment
+Receive part
+Units wey arrive
+Receive
+Mark as delivered
+No item match
+No stock yet
+Don arrive
+Don buy
+dey come for
+Mark incoming batch as delivered
+Choose which of
+shipments don arrive
+Restock
+Sell
+Resize panels
+Drag to resize · Double-click to reset
+sales, dates or channels
+Sales filters
+Date to use
+Order
+Order date
+Today
+End date come before start date
+Channel
+All channels
+Sort sales
+Show all orders
+Show orders
+Totals for sales wey show
+Total sales wey show
+wey you earn
+Margin
+Net units
+units
+No movement match
+No sale match
+No sales yet
+Add item for stock first before you fit record sale
+each
+Adjustment
+adjustments
+Tracking note don copy
+Tracking note no gree copy
+Alert when e reach
+Moving average when you deliver
+cost still dey pending
+don sell
+dey available
+Total cost
+Average unit cost
+Price per unit · Lowest
+Average
+Highest
+Dem don return all units wey you deliver
+You don cover cost
+ahead
+You never recover cost
+more units to cover cost
+average after fees
+E pass stock wey remain
+Net receipts
+Purchase batches
+units wey arrive
+Average cost
+units wey dey come
+expected average cost
+wey you assign to sales
+extra
+Total
+Wey dem expect
+don arrive
+batch
+dey road · When e arrive
+Receive part
+Copy tracking note
+Mark batch as delivered
+Delete batch
+Hide
+Show
+completed batches
+Sales history
+for
+Online
+cash
+Card
+Marketplace
+Cancel
+Notes
+Enter item name
+Purchase don change. Open di item again
+Choose restock or use another name
+Wey dey use am already
+Edit or restock dat item, or correct di label and SKU
+Item don update
+Check quantity and amounts
+Purchase don update
+Stock wey dey come don enter
+Item wey dey come don enter
+Stock don enter
+Item don enter
+Item name
+Wetin you buy
+dey already
+average cost
+Na only purchase details go enter. Category and alert wey you type go stay till you leave dis form
+Keep dis purchase and choose how you wan continue
+Restock item wey dey already
+Create variant
+Use another name
+Variant label
+or SKU
+No be must
+Size, colour or condition
+SKU (no be must
+purchase
+You dey add batch to
+At
+Quantity wey you buy
+Cost for each
+Shipping / Extra
+Purchase date
+Delivery status
+Expected date
+Date wey e arrive
+Tracking / Note
+Carrier, tracking number or note
+categories
+Choose or type your own
+Quantity wey go trigger low stock alert
+Save as suggestion
+Old purchases and sales for dis product go move to di new category for reports. Amounts go stay di same
+Unit cost plus delivery
+New average
+E count for total spent · E no go count for stock till e arrive
+Save changes
+Add stock
+Item wey you sell
+Search stock
+Amount too big
+Check price and quantity first
+Choose item from stock
+Check quantity, amounts and payment
+Sale don update
+Sale don copy
+Sale don enter
+Choose
+above di page heading before you record new sales. You still fit correct old records
+Old prices
+Quantity wey you sell
+Price wey you sell am
+Price mode
+per unit
+price
+Unit price don round up or down. We go keep di exact
+total till you change price or quantity
+Sale fees
+Sale date
+wey dem request
+to deliver now
+reserved · Batch
+Payment
+Choose payment status
+Dem don pay all
+Dem never pay
+wey remain to pay
+advance
+Fees when dem pay
+now
+Use
+Don buy
+Correct quantity
+Payment / Channel
+Cash, card, eBay, PayPal
+Break-even
+Correct quantity or date
+and reserve
+Record preorder
+Choose PNG, JPEG or WebP image wey no pass 8 MB
+Try smaller picture
+Item icon
+Change icon
+Choose or upload
+Item picture
+We no fit read dis picture
+E dey load
+Upload picture
+Remove icon
+PNG, JPEG or WebP wey no pass 8 MB. Small square picture go stay with your stock
+Check price and fees
+Order don update
+don pay
+Original reservation
+from batch
+don cancel
+Order action
+Choose wetin to do
+Deliver units wey arrive
+Record full payment
+Cancel reservation wey remain
+Correct order details
+Original total
+Original fees
+Date e take effect
+Units to deliver
+Record
+wey you collect and
+for fees
+Release
+Confirm say you pay back
+and collect back
+Na only wetin you deliver dem still need pay for
+Dis go save di adjustment for dis device
+Confirm cancellation
+wey you fit sell
+wey spoil
+reason
+Correct last adjustment
+Record adjustment
+Confirm adjustment
+Dey replace
+refund
+Fees wey dem credit back
+Dis go record repayment for dat date. Haultick no dey send money
+Adjustment don correct
+Adjustment don enter
+Finish or cancel reservations and record payment first. Na only units wey dem pay for and you deliver fit come back
+Start new adjustment
+wey dem fit return
+wey you fit refund
+fees wey you fit get back
+Start with units wey you deliver first. Enter actual refund and fees wey dem return. Leave credit for zero if dem keep di fees
+Date wey dem return goods and you pay back
+Wetin to do
+Restock ones wey you fit sell
+Write off ones wey spoil
+Refund only
+Money to refund
+Reason (no be must
+Check adjustment
+Don copy
+E no gree copy. Select di text copy am yourself
+Browser no gree open. Copy di number track am yourself
+Delivery company
+Auto
+Copy
+Open
+for your browser with
+Track package
+Enter only di tracking number. Put other details for Notes
+No transaction
+theme · Low stock when e reach
+Category
+Checks when app start
+off
+on
+Old average
+Moving average
+Money spent
+Stock
+For road
+sale wey dey already
+wey change affect
+Month
+wey profit or cost change
+Measure
+Current
+Proposed
+Remove sale
+Check free space and file permissions. Choose folder outside app data folder
+Release notes
+Wetin new for v
+Full notes
+No summary for dis update
+Currency to show (na symbol only — no exchange rate conversion
+Search currency (USD, EUR, ILS, JPY
+No currency match
+Update don land
+Update dey download
+Recovery history
+Copies dey dis device. You fit only read preview. Choose Restore and check both stock lists before you replace
+We no fit read recovery history. Check data folder
+Dey read local copies
+No snapshot for dis device yet
+No dey available · E no dey readable, e too big or e no match
+Preview
+restore
+Settings don update
+Check category change
+Apply change
+Move
+From
+To
+Old sales and purchases go show together with
+other product
+for dis category. Amounts no go change. You fit undo dis change
+Enter category name wey nobody don use
+Category name don change
+Category don enter
+Check restore
+Backup don verify
+Replace stock list
+File don change
+Wey you choose
+If you restore format
+old versions no go fit open dis stock list
+Dis go replace all records and settings, even layout and backup reminders. Undo go clear. If profile dey, we go save recovery copy for dis device first
+Read-only check pass. Your stock and backup reminder no change
+Backup don restore
+Debug info don copy (no private data
+We no fit copy debug info
+External link no gree open
+Na sample only. Changes go clear when you comot. Backup and wipe no dey work for here
+Preferences
+Appearance
+system
+Currency wey go show na
+Default low stock alert
+For new items
+Use whole number from 0 to 99,999,999
+Category suggestions
+Choose name to change am. If you remove suggestion, products and reports no go change
+Click to change category name
+Change name
+Remove preset
+Suggestion don comot · Products no change
+Change category name
+New category
+Save
+Add
+Move products
+From category
+Choose category
+New category (leave am empty to clear
+Products don move
+Check move
+Backup and export
+E don reach
+days since you last back up JSON yourself
+new entries since you last back up JSON yourself
+Try export one copy
+Excel and CSV get
+movements and all-time records. JSON always get di full stock list
+Export JSON
+Restore JSON
+Verify backup
+Restore go replace records and settings and clear Undo. Export backup first
+Last time e save
+Nothing change yet
+out of 20 backups for dis device (new ones dey replace old ones
+Last verified JSON wey you export yourself
+Nothing don enter
+Keep copy for another device
+About and updates
+Portable
+100% for your device — no cloud, no tracking
+Portable version — check GitHub Releases for new versions
+Releases
+Ready to check for updates
+Download v
+Restart and install
+Dey check
+Check for updates
+Update download
+Automatic update check don start
+Automatic update check don stop
+Check for updates when app start (read-only GitHub check
+Copy debug info
+List of changes
+Report problem
+Danger area
+Clear all data
+All data don clear
+Delete all items, sales, settings and backups for dis device
+Type WIPE to confirm
+Clear data forever
+Enter amount with up to three digits after decimal point
+Check dates and quantity wey arrive against purchase
+Mark final part as delivered
+Stock wey dey road no fit get final receipt date
+Na only
+dey available. Check purchases and dates wey goods arrive
+no match. Correct quantity or record purchase wey miss
+Reservation pass matching purchase wey dey road. Check di batch and dates
+You reserve too many units
+Record payment first and keep adjustments in date order
+Finish or cancel reservations wey remain before you record return
+Check units wey remain, refund amount and fees wey you fit recover
+Payment must come after order
+Check dates wey you deliver
+Na only reserved units wey don arrive you fit deliver
+Check payment date after cancellation
+Cancellation date come before delivery
+Cancellation date no fit come before payment wey you record
+No reservation to cancel
+No item match di sale
+Order balance no correct
+Dem return too many units
+Amount or quantity pass di limit
+Dis data version no dey supported. Update Haultick before you change dis profile
+Electronics
+Clothes
+Accessories
+Collectibles
+Use positive amount or zero with up to three digits after decimal point
+No category
+custom
+Don collect
+Stock figures no balance
+Item icons and purchases with three decimal places need format 6
+Variants, SKUs and returns need format 5
+SKU already dey for
+Restock am or correct SKU
+Names or IDs repeat
+Dis record need schema 4
+Check quantity wey dey come
+Check costing before you receive part
+entries
+items
+batches
+Currency display
+E dey for desktop app
+Automatic updates dey for desktop app wey you install
+Protected stock
+We no fit verify recovery copy
+Recovery copies don reach limit. Archive old ones first
+We don restore di last good copy. Check your latest changes
+We no fit read data for dis device. Restore good backup for Settings
+Stock for dis device don change. Open Haultick again before you save
+You no fit delete sale wey get returns
+Keep original sale and earlier adjustments as dem be
+Stock don save. Some old backups no gree clear. Check data folder
+We no fit reach GitHub. Check your internet and try again
+You don reach GitHub request limit. Try again after few minutes
+We never see update feed. Check GitHub Releases yourself
+We no fit verify update. Download latest installer from GitHub Releases
+We no fit check for updates now. Try again later
+Portable version — download updates yourself from GitHub Releases
+Updates inside app dey for Windows version wey you install
+Dey check for updates
+Update v
+You get latest version
+Ready to install
+Backup wey dey rotate
+Before restore
+Before data migration
+Backup size na
+bytes. Limit na
+bytes (25 MiB). Keep di original. Try reduce copy size offline or close app and copy im data folder
+Choose JSON file
+Backup change as we dey read am. Choose am again
+Backup no valid. Check JSON and stock records. Nothing change
+We no fit verify backup. Nothing change
+We no fit load recovery history
+Stock don change since we prepare dis save
+We no fit open data folder
+Dis month
+Dis year
+Export outside app data folder
+Language
+other products
+purchases
+months
+sales wey dey already
+alerts
+Language no gree save
+date
+Total revenue
+Every month
+Total money spent
+Total wey you sell for
+Start
+Ready
+Records
+Before
+After
+Error
+Help
+dey wait for delivery
+See details
+Settings don save
+Choose Haultick backup to check
+Sell from
+Sell from dis batch
+Units wey dey dis batch for sale date no reach
+Choose batch wey don arrive or use automatic costing for preorders
+batch selection, item icons and purchase prices with three decimal places
+Automatic sales use oldest units wey dey available first. If you choose batch, im cost go separate from moving average
+Choose di batch wey you sell from to see di real cost and profit
+Choose from 20 languages for Settings
+For Management, switch between Overview, Sales and Inventory
