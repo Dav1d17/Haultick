@@ -701,7 +701,7 @@ function App() {
           <Gear />
           {gearBadge && <i className="gearDot" aria-hidden="true" />}
         </button>
-        <div className="window">
+        {!isMac && <div className="window">
           {[Minus, Square, X].map((Icon, k) => {
             const label = tr(['Minimize', 'Maximize / Restore', 'Close'][k])
             return (
@@ -715,7 +715,7 @@ function App() {
               </button>
             )
           })}
-        </div>
+        </div>}
       </header>
       <main className={'scroll' + (page ? ' managePage' : '')} key={page + '-' + inventoryKey}>
         <div className="content">

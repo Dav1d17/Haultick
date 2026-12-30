@@ -42,7 +42,7 @@ async function launch(userDataDir = profile) {
     if (['error', 'warning'].includes(m.type())) errors.push(m.type() + ': ' + m.text())
   })
   const actualUserData = await app.evaluate(({ app }) => app.getPath('userData'))
-  assert.equal(path.resolve(actualUserData), path.resolve(userDataDir))
+  assert.equal(fs.realpathSync(actualUserData), fs.realpathSync(userDataDir))
   await page.locator('h1').waitFor()
 }
 

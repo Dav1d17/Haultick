@@ -15,7 +15,8 @@
     "build": "vite build && node scripts/bundle.mjs",
     "dist:win": "electron-builder --win nsis portable --x64 --publish never && node scripts/distribute.mjs",
     "portable": "electron-builder --win portable --x64 --publish never && node scripts/distribute.mjs",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "dist:mac": "electron-builder --mac dmg --universal --publish never"
   },
   "build": {
     "appId": "com.haultick.desktop",
@@ -76,7 +77,10 @@
         "dmg"
       ],
       "icon": "build/icon.png",
-      "category": "public.app-category.business"
+      "category": "public.app-category.business",
+      "artifactName": "Haultick-${version}-mac-universal.${ext}",
+      "identity": "-",
+      "hardenedRuntime": false
     }
   },
   "dependencies": {

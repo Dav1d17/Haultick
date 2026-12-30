@@ -355,6 +355,7 @@ function getCompactFormatter(currency: Currency) {
       currency,
       currencyDisplay: 'symbol',
       notation: 'compact',
+      minimumFractionDigits: 0,
       maximumFractionDigits: 2,
     })
     compactFormatters.set(language + currency, f)

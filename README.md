@@ -5,6 +5,7 @@
 <p align="center">
   <a href="#showcase">Showcase</a> &nbsp; · &nbsp;
   <a href="#features">Features</a> &nbsp; · &nbsp;
+  <a href="#macos">macOS</a> &nbsp; · &nbsp;
   <a href="#windows">Windows</a> &nbsp; · &nbsp;
   <a href="https://github.com/Dav1d17/Haultick/releases">Releases</a> &nbsp; · &nbsp;
   <a href="#development">Development</a>
@@ -127,6 +128,16 @@ Haultick keeps 20 prior business states. Purchases, sales, product details, cate
 
 Everything is stored on your computer. There are no accounts, no cloud sync, no analytics, and no tracking (see [PRIVACY.md](PRIVACY.md)). If you check for updates, the app only pulls public release info from GitHub Releases and never sends your inventory data.
 
+## macOS
+
+Download the universal DMG from [GitHub Releases](https://github.com/Dav1d17/Haultick/releases). It includes Apple silicon and Intel builds and requires macOS 12 Monterey or later.
+
+1. Open the disk image and drag Haultick into Applications.
+2. Eject the disk image and open Haultick from Applications.
+3. This build is ad-hoc signed and has no Apple notarization. If macOS blocks it, verify the download against `SHA256SUMS-mac.txt` and review [Apple’s guidance](https://support.apple.com/en-us/102445) before deciding whether to open it.
+
+Use Command in place of Ctrl for the shortcuts above. Inventory stays in `~/Library/Application Support/Haultick`. To move from Windows, export a JSON backup and restore it on the Mac. For updates, back up your inventory, quit Haultick and replace the app from Releases.
+
 ## Windows
 
 Choose a Windows x64 build from [GitHub Releases](https://github.com/Dav1d17/Haultick/releases).
@@ -134,7 +145,7 @@ Choose a Windows x64 build from [GitHub Releases](https://github.com/Dav1d17/Hau
 - `Haultick-Setup-*.exe` (recommended): Installs per-user with no admin prompt. Adds Start Menu and Desktop shortcuts and supports in-app updates.
 - `Haultick-Portable-*.exe`: Standalone exe that runs without installing from any folder or USB drive.
 
-Both versions use the same save folder (`%AppData%\Haultick` on Windows, `~/Library/Application Support/Haultick` on macOS), so switching between them keeps your data. Fresh installs with no existing save file start completely blank.
+Both Windows versions use the same save folder (`%AppData%\Haultick`), so switching between them keeps your data. Fresh installs with no existing save file start completely blank.
 
 > Note: Builds are unsigned right now, so Windows SmartScreen may show a "Windows protected your PC" warning the first time you run them. Click **More info > Run anyway**. You can verify the files using `SHA256SUMS.txt` on the release page.
 
@@ -161,6 +172,10 @@ pnpm test
 
 # Build renderer, Electron main/preload, and icons
 pnpm build
+
+# On macOS, build a universal disk image in release/
+pnpm dist:mac
+pnpm smoke release/mac-universal/Haultick.app/Contents/MacOS/Haultick
 
 # Package Windows installer, portable exe, blockmap, latest.yml, and SHA256SUMS.txt into dist/
 pnpm dist:win

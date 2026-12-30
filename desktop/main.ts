@@ -121,7 +121,7 @@ function create() {
   const background = () => (nativeTheme.shouldUseDarkColors ? '#111521' : '#f6f7fb')
   const w = (win = new BrowserWindow({
     ...clampWindow(display.workArea, prior),
-    frame: false,
+    frame: process.platform === 'darwin',
     backgroundColor: background(),
     show: false,
     title: 'Haultick',
@@ -138,7 +138,7 @@ function create() {
       devTools: !app.isPackaged,
     },
   }))
-  w.setMenu(null)
+  if (process.platform !== 'darwin') w.setMenu(null)
   w.webContents.setWindowOpenHandler(({ url: targetUrl }) => {
     const safeUrl = isSafeHttpsUrl(targetUrl)
     if (safeUrl) void shell.openExternal(safeUrl)
@@ -170,12 +170,14 @@ function create() {
   })
 
   const portable = isPortableRuntime()
+  // Only Windows installers have a published update feed.
+  const supportsUpdates = process.platform === 'win32' && app.isPackaged
   const updater = new UpdateController({
     currentVersion: app.getVersion(),
-    isPackaged: app.isPackaged,
+    isPackaged: supportsUpdates,
     isPortable: portable,
     updateConfigPath: defaultUpdateConfigPath(),
-    adapter: app.isPackaged && !portable ? autoUpdater : undefined,
+    adapter: supportsUpdates && !portable ? autoUpdater : undefined,
     onStateChange: (next) => {
       if (!w.isDestroyed()) w.webContents.send('updater:state', next)
     },
@@ -185,7 +187,7 @@ function create() {
     },
   })
 
-  if (initialAutoCheck && app.isPackaged && !portable) {
+  if (initialAutoCheck && supportsUpdates && !portable) {
     const timer = setTimeout(() => {
       if (!w.isDestroyed()) void updater.checkForUpdates()
     }, 6000)
