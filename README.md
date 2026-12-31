@@ -3,12 +3,12 @@
 </h1>
 
 <p align="center">
-  <a href="#macos">
-    <img src="docs/images/download-macos.svg" width="212" height="52" alt="Install Haultick v1.1.0 for macOS (universal)">
-  </a>
-  &nbsp;&nbsp;
   <a href="https://github.com/Dav1d17/Haultick/releases/download/v1.1.0/Haultick-Setup-1.1.0.exe">
     <img src="docs/images/download-windows.svg" width="212" height="52" alt="Download Haultick v1.1.0 for Windows (Setup EXE)">
+  </a>
+  &nbsp;&nbsp;
+  <a href="#macos">
+    <img src="docs/images/download-macos.svg" width="212" height="52" alt="Install Haultick v1.1.0 for macOS (universal)">
   </a>
 </p>
 
