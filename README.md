@@ -3,6 +3,16 @@
 </h1>
 
 <p align="center">
+  <a href="https://github.com/Dav1d17/Haultick/releases/download/v1.1.0/Haultick-1.1.0-mac-universal.dmg">
+    <img src="docs/images/download-macos.svg" width="212" height="52" alt="Download Haultick v1.1.0 for macOS (universal DMG)">
+  </a>
+  &nbsp;&nbsp;
+  <a href="https://github.com/Dav1d17/Haultick/releases/download/v1.1.0/Haultick-Setup-1.1.0.exe">
+    <img src="docs/images/download-windows.svg" width="212" height="52" alt="Download Haultick v1.1.0 for Windows (Setup EXE)">
+  </a>
+</p>
+
+<p align="center">
   <a href="#showcase">Showcase</a> &nbsp; · &nbsp;
   <a href="#features">Features</a> &nbsp; · &nbsp;
   <a href="#macos">macOS</a> &nbsp; · &nbsp;
