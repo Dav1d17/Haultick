@@ -3,8 +3,8 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/Dav1d17/Haultick/releases/download/v1.1.0/Haultick-1.1.0-mac-universal.dmg">
-    <img src="docs/images/download-macos.svg" width="212" height="52" alt="Download Haultick v1.1.0 for macOS (universal DMG)">
+  <a href="#macos">
+    <img src="docs/images/download-macos.svg" width="212" height="52" alt="Install Haultick v1.1.0 for macOS (universal)">
   </a>
   &nbsp;&nbsp;
   <a href="https://github.com/Dav1d17/Haultick/releases/download/v1.1.0/Haultick-Setup-1.1.0.exe">
@@ -140,13 +140,53 @@ Everything is stored on your computer. There are no accounts, no cloud sync, no 
 
 ## macOS
 
-Download the universal DMG from [GitHub Releases](https://github.com/Dav1d17/Haultick/releases). It includes Apple silicon and Intel builds and requires macOS 12 Monterey or later.
+The macOS build is ad-hoc signed and has no Apple notarization, so macOS Gatekeeper blocks copies downloaded in a browser. **Install using Terminal** below to verify the download and install cleanly to `/Applications`. It includes Apple silicon and Intel builds and requires macOS 12 Monterey or later.
 
-1. Open the disk image and drag Haultick into Applications.
-2. Eject the disk image and open Haultick from Applications.
-3. This build is ad-hoc signed and has no Apple notarization. If macOS blocks it, verify the download against `SHA256SUMS-mac.txt` and review [Apple’s guidance](https://support.apple.com/en-us/102445) before deciding whether to open it.
+1. **Quit Haultick** if it is already open (and back up your inventory if updating).
+2. **Open Terminal:** press **⌘ Space**, type `Terminal`, and press **Return**.
+3. **Copy and paste this command**, then press **Return**:
 
-Use Command in place of Ctrl for the shortcuts above. Inventory stays in `~/Library/Application Support/Haultick`. To move from Windows, export a JSON backup and restore it on the Mac. For updates, back up your inventory, quit Haultick and replace the app from Releases.
+```sh
+(
+  set -e
+  dir=$(mktemp -d)
+  trap 'hdiutil detach "$dir/mnt" -quiet 2>/dev/null || true; rm -rf "$dir"' EXIT
+  curl -fL "https://github.com/Dav1d17/Haultick/releases/download/v1.1.0/Haultick-1.1.0-mac-universal.dmg" -o "$dir/Haultick-1.1.0-mac-universal.dmg"
+  curl -fL "https://github.com/Dav1d17/Haultick/releases/download/v1.1.0/SHA256SUMS-mac.txt" -o "$dir/SHA256SUMS-mac.txt"
+  (cd "$dir" && shasum -a 256 -c SHA256SUMS-mac.txt)
+  hdiutil attach "$dir/Haultick-1.1.0-mac-universal.dmg" -mountpoint "$dir/mnt" -nobrowse -quiet
+  rm -rf /Applications/Haultick.app
+  ditto "$dir/mnt/Haultick.app" /Applications/Haultick.app
+  hdiutil detach "$dir/mnt" -quiet
+)
+```
+
+4. When it finishes, open **Haultick** from **Applications** (or press **⌘ Space** and search `Haultick`).
+
+This command downloads the universal disk image to a temporary folder, checks its SHA-256 checksum, installs `Haultick.app` in `/Applications`, and deletes the temporary folder.
+
+<details>
+<summary><strong>Prefer to download the .dmg manually?</strong></summary>
+
+**[Download the universal Mac DMG](https://github.com/Dav1d17/Haultick/releases/download/v1.1.0/Haultick-1.1.0-mac-universal.dmg)** · [SHA-256 checksum](https://github.com/Dav1d17/Haultick/releases/download/v1.1.0/SHA256SUMS-mac.txt)
+
+1. Open the disk image and drag **Haultick** into **Applications**.
+2. Eject the disk image and open **Haultick** from **Applications**.
+
+If macOS shows **"Apple could not verify…"** when you open it:
+
+1. Click **Done** (not **Move to Trash**).
+2. Open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to `Haultick`.
+
+Or, after checking the SHA-256 checksum, remove the quarantine flag in Terminal:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/Haultick.app
+```
+
+</details>
+
+Use Command in place of Ctrl for the shortcuts above. Inventory stays in `~/Library/Application Support/Haultick`. To move from Windows, export a JSON backup and restore it on the Mac. For updates, back up your inventory, quit Haultick and run the Terminal install command again (or replace the app from Releases).
 
 ## Windows
 
