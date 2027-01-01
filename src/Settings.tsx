@@ -390,10 +390,10 @@ export function Settings({
       <h4>{tr("Preferences")}</h4>
       <div className="settingRow">
         <label htmlFor="language">{tr('Language')}</label>
-        <select id="language" value={language} dir="auto"
+        <select id="language" value={language}
           onChange={e => { if (isLanguage(e.target.value)) changeLanguage(e.target.value) }}>
           {Object.entries(languages).map(([code, name]) =>
-            <option key={code} lang={code} value={code} dir="auto">{name}</option>)}
+            <option key={code} lang={code} value={code}>{'\u2068' + name + '\u2069'}</option>)}
         </select>
       </div>
       <div className="settingRow">

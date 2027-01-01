@@ -2,6 +2,11 @@
 
 All notable changes to Haultick are documented in this file.
 
+## [1.2.1] - 2027-01-01
+
+- Fix mixed RTL/LTR alignment in the Settings language selector so all languages align consistently with the active UI direction.
+- Isolate mixed-script language names so parentheses and punctuation render cleanly in both RTL and LTR modes.
+
 ## [1.2.0] - 2027-01-01
 
 - Add several products to one sale and set unit prices or item totals independently.

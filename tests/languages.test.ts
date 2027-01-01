@@ -28,3 +28,10 @@ test('All literal translation calls resolve to catalog entries', () => {
   }
   assert.deepEqual([...missing], [])
 })
+test('Language selector avoids per-option dir="auto" and isolates option labels', () => {
+  const settings = fs.readFileSync('src/Settings.tsx', 'utf8')
+  const match = settings.match(/<select id="language"[\s\S]*?<\/select>/)
+  assert.ok(match)
+  assert.ok(!match[0].includes('dir="auto"'))
+  assert.ok(match[0].includes('\\u2068') && match[0].includes('\\u2069'))
+})

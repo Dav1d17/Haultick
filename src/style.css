@@ -1225,6 +1225,13 @@ footer {
   padding-inline: 12px;
   min-width: 165px;
   font-size: 13px;
+  text-align: start;
+}
+.settingRow #language option {
+  direction: inherit;
+  text-align: start;
+  background: var(--surface);
+  color: var(--text);
 }
 .settingBlock {
   display: flex;
