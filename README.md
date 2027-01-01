@@ -4,11 +4,11 @@
 
 <p align="center">
   <a href="https://github.com/Dav1d17/Haultick/releases/download/v1.2.0/Haultick-Setup-1.2.0.exe">
-    <img src="docs/images/download-windows.svg" width="212" height="52" alt="Download Haultick v1.2.0 for Windows (Setup EXE)">
+    <img src="docs/images/download-windows.svg?v=1.2.0" width="212" height="52" alt="Download Haultick v1.2.0 for Windows (Setup EXE)">
   </a>
   &nbsp;&nbsp;
   <a href="#macos">
-    <img src="docs/images/download-macos.svg" width="212" height="52" alt="Install Haultick v1.2.0 for macOS (universal)">
+    <img src="docs/images/download-macos.svg?v=1.2.0" width="212" height="52" alt="Install Haultick v1.2.0 for macOS (universal)">
   </a>
 </p>
 
@@ -21,7 +21,9 @@
   <a href="#development">Development</a>
 </p>
 
-**Haultick** is a desktop app for resellers. Track what you paid, what’s still on the way, and how much you earned after fees. Your inventory stays on your computer. No account or cloud sync required.
+**Haultick** helps resellers track inventory, incoming orders, and profit after fees on Windows and macOS. Your inventory stays on your computer. No account or cloud sync required.
+
+**[New in v1.2.0](https://github.com/Dav1d17/Haultick/releases/tag/v1.2.0)** · Sell several products in one sale. Set prices separately or enter one total and split it by quantity.
 
 ## Showcase
 
@@ -76,7 +78,7 @@ Under **Settings → Language**, choose from 20 interface languages. This prefer
 
 New inventories use format 4. An in-stock purchase enters the cost pool on its receipt date, or the purchase date for an immediate receipt. The moving average includes shipping and the remaining cost of stock on hand. Automatic sales take the oldest available units first and assign cost from that pool. Later receipts leave earlier profit alone. Backdated corrections that change an existing sale show their impact before saving. Reports use the fulfillment month. Sales Log date filters select orders by order date by default.
 
-**Selling from a particular batch.** In Sales, choose a product and use **Sell from** to select a received batch. You can also open the product in Inventory and choose **Sell from this batch**. For an earlier ordinary sale, open it in Sales and change the selection. Record separate sales for different batches. Reserved units are unavailable, and preorders use automatic costing. Returned sellable units go back to their original batch at their recorded cost.
+**Selling from a particular batch.** In Sales, choose a product and use **Sell from** to select a received batch. You can also open the product in Inventory and choose **Sell from this batch**. For an earlier ordinary sale, open it in Sales and change the selection. Each product in a sale can use its own batch. To sell the same product from two batches, record separate sales. Reserved units are unavailable, and preorders use automatic costing. Returned sellable units go back to their original batch at their recorded cost.
 
 Selected units carry the batch cost including shipping and are excluded from the moving average from receipt. This can change earlier automatic sales for that product. Review the impact before saving.
 
@@ -191,14 +193,14 @@ Use Command in place of Ctrl for the shortcuts above. Inventory stays in `~/Libr
 
 ## Windows
 
-Choose a Windows x64 build from [GitHub Releases](https://github.com/Dav1d17/Haultick/releases).
+Choose a Windows x64 download for [Haultick v1.2.0](https://github.com/Dav1d17/Haultick/releases/tag/v1.2.0).
 
-- `Haultick-Setup-*.exe` (recommended): Installs per-user with no admin prompt. Adds Start Menu and Desktop shortcuts and supports in-app updates.
-- `Haultick-Portable-*.exe`: Standalone exe that runs without installing from any folder or USB drive.
+- **[Windows installer](https://github.com/Dav1d17/Haultick/releases/download/v1.2.0/Haultick-Setup-1.2.0.exe)** (recommended) adds Start Menu and desktop shortcuts and supports in-app updates.
+- **[Windows portable](https://github.com/Dav1d17/Haultick/releases/download/v1.2.0/Haultick-Portable-1.2.0.exe)** runs from a folder or USB drive without installation.
 
 Both Windows versions use the same save folder (`%AppData%\Haultick`), so switching between them keeps your data. Fresh installs with no existing save file start completely blank.
 
-> Note: Builds are unsigned right now, so Windows SmartScreen may show a "Windows protected your PC" warning the first time you run them. Click **More info > Run anyway**. You can verify the files using `SHA256SUMS.txt` on the release page.
+> Note: Builds are unsigned right now, so Windows SmartScreen may show a "Windows protected your PC" warning the first time you run them. Click **More info > Run anyway**. You can verify the files using [SHA256SUMS.txt](https://github.com/Dav1d17/Haultick/releases/download/v1.2.0/SHA256SUMS.txt).
 
 ### Updates
 
