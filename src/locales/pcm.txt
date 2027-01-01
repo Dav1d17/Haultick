@@ -755,3 +755,6 @@ Automatic sales use oldest units wey dey available first. If you choose batch, i
 Choose di batch wey you sell from to see di real cost and profit
 Choose from 20 languages for Settings
 For Management, switch between Overview, Sales and Inventory
+For each item
+Total sale
+Share am by quantity

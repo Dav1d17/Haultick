@@ -755,3 +755,6 @@ Automatische Verkäufe verwenden zuerst die ältesten verfügbaren Einheiten. Be
 Wähle die verkaufte Charge, um die tatsächlichen Kosten und den Gewinn zu sehen
 In den Einstellungen stehen 20 Sprachen zur Wahl
 Wechsle in der Verwaltung zwischen Übersicht, Verkäufen und Bestand
+Pro Artikel
+Gesamtpreis
+Nach Stückzahl aufgeteilt

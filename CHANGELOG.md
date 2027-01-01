@@ -2,6 +2,14 @@
 
 All notable changes to Haultick are documented in this file.
 
+## [1.2.0] - 2027-01-01
+
+- Add several products to one sale and set unit prices or item totals independently.
+- Enter one sale total to split it by quantity and preview each item's share and profit.
+- Enter fees once. Haultick distributes them by price, or by quantity for a free sale.
+- Select a sale number in the Sales Log to see all its items together.
+- Match items by Sale ID in CSV and Excel exports. Edit, return or refund individual items.
+
 ## [1.1.0] - 2026-12-28
 
 - Choose the batch you sold from to see the actual cost and profit.

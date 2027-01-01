@@ -1,3 +1,4 @@
+import { saleCount } from '../src/saleGroup'
 import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
@@ -21,7 +22,7 @@ export function history(folder: string): RecoveryPoint[] {
   return points(folder).map(({ file, id, reason }) => {
     try {
       const { data, modified } = readBackup(file)
-      return { id, reason, modified, products: data.items.length, sales: data.sales.length }
+      return { id, reason, modified, products: data.items.length, sales: saleCount(data.sales) }
     } catch {
       return { id, reason, modified: undefined }
     }

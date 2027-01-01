@@ -755,3 +755,6 @@ Penjualan otomatis menggunakan stok terlama dahulu. Memilih batch memisahkan bia
 Pilih batch yang terjual untuk melihat biaya dan laba sebenarnya
 Pilih dari 20 bahasa di Pengaturan
 Beralih antara Ringkasan, Penjualan, dan Inventaris di Manajemen
+Per barang
+Total penjualan
+Dibagi berdasarkan jumlah

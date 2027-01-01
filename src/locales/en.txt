@@ -755,3 +755,6 @@ Automatic sales use the oldest available units first. Selecting a batch separate
 Choose the batch you sold from to see the actual cost and profit
 Choose from 20 languages in Settings
 Switch between Overview, Sales and Inventory in Management
+By item
+Sale total
+Split by quantity

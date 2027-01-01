@@ -755,3 +755,6 @@ Les ventes automatiques utilisent les unités disponibles les plus anciennes en 
 Sélectionnez le lot vendu pour voir le coût et le bénéfice réels
 Choisissez parmi 20 langues dans les paramètres
 Dans Gestion, passez de la vue d’ensemble aux ventes ou au stock
+Par article
+Total de la vente
+Répartition selon les quantités

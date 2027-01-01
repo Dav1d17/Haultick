@@ -2230,3 +2230,8 @@ input, textarea, select, .search {
 
 .batchPicker select { width: 100%; display: block; padding: 8px; margin-block: 6px; text-overflow: ellipsis; }
 .batchPicker small { display: block; font-weight: 400; }
+
+.saleLine { min-width: 0; }
+.saleLine + .saleLine { border-top: 1px solid var(--line2); padding-top: 12px; }
+.saleLink + .entryMain { padding-top: 3px; }
+.saleLine input[readonly] { background: var(--bg); }

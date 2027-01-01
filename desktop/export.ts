@@ -1,3 +1,4 @@
+import { saleGroup } from '../src/saleGroup'
 import { periodReport, type Period } from '../src/reporting'
 import { today } from '../src/model'
 import Excel from 'exceljs'
@@ -129,7 +130,7 @@ function tables(r: Report): Table[] {
           'Margin',
           'Payment / Channel',
           'Notes', 'Fulfilled', 'Reserved', 'Ready', 'Original price', 'Original fees', 'Collected',
-          'Advance', 'Due', 'Cost policy', 'Paid', 'Cancelled units', 'Repaid', 'Order ID',
+          'Advance', 'Due', 'Cost policy', 'Paid', 'Cancelled units', 'Repaid', 'Order ID', 'Sale ID',
         ],
         ...r.sales.map((s) => [
           s.name,
@@ -142,7 +143,7 @@ function tables(r: Report): Table[] {
           s.margin,
           s.channel,
           s.notes, s.fulfilled, s.reserved, s.ready, s.total, s.fees, s.collected, s.advance, s.due,
-          s.batchId ? 'Batch ' + s.batchId : basis(r, s.review), s.order ? s.order.paidDate ?? '' : s.date, s.cancelled, s.refund, s.id,
+          s.batchId ? 'Batch ' + s.batchId : basis(r, s.review), s.order ? s.order.paidDate ?? '' : s.date, s.cancelled, s.refund, s.id, saleGroup(s.id) ?? s.id,
         ]),
       ],
       money: [3, 4, 5, 6, 13, 14, 15, 16, 17, 21],
@@ -230,6 +231,7 @@ export async function xlsx(d: Data, period?:Period) {
 export function csv(d: Data, period?:Period) {
   const r = calculate(d)
   const code = r.currency
+  const grouped = r.sales.some(s => saleGroup(s.id))
   const rows: Cell[][] = [
     [
       'Type',
@@ -253,7 +255,7 @@ export function csv(d: Data, period?:Period) {
       'Expected Date',
       'Delivered Date',
       'Tracking / Note', 'Cost policy', 'Fulfilled', 'Reserved', 'Ready', 'Original price', 'Original fees',
-      'Collected', 'Advance', 'Due', 'Paid', 'Cancelled units', 'Repaid', 'Record ID', 'On hand', 'Pending cost units',
+      'Collected', 'Advance', 'Due', 'Paid', 'Cancelled units', 'Repaid', 'Record ID', 'On hand', 'Pending cost units', ...(grouped ? ['Sale ID'] : []),
     ],
   ]
   for (const i of r.items) {
@@ -279,7 +281,7 @@ export function csv(d: Data, period?:Period) {
         deliveryLabel(b.deliveryStatus),
         b.expectedDate ?? '',
         b.deliveredDate ?? '',
-        b.trackingNote ?? '', basis(r, !!i.unmatched), '', r.waiting.get(b.id) ?? 0, '', '', '', '', '', '', '', '', '', b.id, i.physical, i.unmatched,
+        b.trackingNote ?? '', basis(r, !!i.unmatched), '', r.waiting.get(b.id) ?? 0, '', '', '', '', '', '', '', '', '', b.id, i.physical, i.unmatched, ...(grouped ? [''] : []),
       ])
   }
   const lookup = new Map(r.items.map((i) => [i.id, i]))
@@ -308,7 +310,7 @@ export function csv(d: Data, period?:Period) {
       '',
       '', s.batchId ? 'Batch ' + s.batchId : basis(r, s.review), s.fulfilled, s.reserved, s.ready, decimal(s.total), decimal(s.fees),
       decimal(s.collected), decimal(s.advance), decimal(s.due), s.order ? s.order.paidDate ?? '' : s.date,
-      s.cancelled, decimal(s.refund), s.id, i.physical, i.unmatched,
+      s.cancelled, decimal(s.refund), s.id, i.physical, i.unmatched, ...(grouped ? [saleGroup(s.id) ?? s.id] : []),
     ])
   }
   if (r.items.some(i => i.sku || i.variant)) {

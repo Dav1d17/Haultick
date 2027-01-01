@@ -1,3 +1,4 @@
+import { saleCount } from './saleGroup'
 import { locale, language } from './language'
 import { z } from 'zod'
 import type { AppInfo } from './api'
@@ -683,7 +684,7 @@ export function markBatchDelivered(
 }
 
 export function nextEntriesSinceBackup(data: Data) {
-  const totalEntries = data.items.reduce((n, i) => n + i.batches.length, 0) + data.sales.length
+  const totalEntries = data.items.reduce((n, i) => n + i.batches.length, 0) + saleCount(data.sales)
   const base = data.entriesSinceBackup ?? (data.lastBackupAt ? 0 : totalEntries)
   return base + 1
 }
@@ -694,7 +695,7 @@ export function needsBackupNudge(data: Data, now = Date.now()): {
   daysSince: number | null
   entriesSince: number
 } {
-  const totalEntries = data.items.reduce((n, i) => n + i.batches.length, 0) + data.sales.length
+  const totalEntries = data.items.reduce((n, i) => n + i.batches.length, 0) + saleCount(data.sales)
   const entriesSince = data.entriesSinceBackup ?? (data.lastBackupAt ? 0 : totalEntries)
   if (!totalEntries) return { needed: false, reason: null, daysSince: null, entriesSince: 0 }
   const daysSince = data.lastBackupAt
@@ -725,7 +726,7 @@ export function formatDebugInfo(data: Data, info: AppInfo) {
     `Schema: v${data.schemaVersion}`,
     `Items: ${data.items.length}`,
     `Batches: ${batches} (On the Way: ${onTheWayBatches})`,
-    `Sales: ${data.sales.length}`,
+    `Sales: ${saleCount(data.sales)}`,
     `Currency display: ${data.currency}`,
   ].join('\n')
 }

@@ -755,3 +755,6 @@ Giao dịch tự động dùng hàng có sẵn lâu nhất trước. Chọn lô 
 Chọn lô đã bán để xem giá vốn và lợi nhuận thực tế
 Chọn một trong 20 ngôn ngữ trong Cài đặt
 Chuyển giữa Tổng quan, Bán hàng và Kho hàng trong Quản lý
+Theo mặt hàng
+Tổng tiền bán
+Chia theo số lượng

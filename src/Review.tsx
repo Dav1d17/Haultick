@@ -1,3 +1,4 @@
+import { saleCount } from './saleGroup'
 import { tr } from './i18n'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { money, type Data, type Report } from './model'
@@ -40,7 +41,7 @@ export function BackupSummary({ data, label }: { data: Data; label: string }) {
       ...(s.order?.shipments ?? []).map(p => p.date)]),
   ].filter(Boolean).sort()
   return <section className="reviewBlock">
-    <b>{label} · {count(data.items.length, 'item')} · {count(data.sales.length, 'sale')}</b>
+    <b>{label} · {count(data.items.length, 'item')} · {count(saleCount(data.sales), 'sale')}</b>
     <p>{dates.length ? dates[0] + ' – ' + dates.at(-1) : tr('No transactions')}</p>
     <p>{tr("Format ")}{data.schemaVersion} · {count(data.sales.reduce((n,s) => n + (s.returns?.length ?? 0),0),'adjustment')}</p>
     <p>{data.currency} · {tr(data.theme)}{tr(" theme · Low stock at ")}{data.low} · {count(data.categories.length, 'category', 'categories')}

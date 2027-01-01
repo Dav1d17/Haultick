@@ -755,3 +755,6 @@ Las ventas automáticas usan primero las unidades más antiguas disponibles. Ele
 Elige el lote vendido para ver el coste y el beneficio reales
 Selecciona uno de los 20 idiomas en Ajustes
 En Gestión, cambia entre Resumen, Ventas e Inventario
+Por artículo
+Total de la venta
+Repartido según la cantidad

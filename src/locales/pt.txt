@@ -755,3 +755,6 @@ As vendas automáticas usam as unidades disponíveis mais antigas primeiro. Esco
 Escolha o lote vendido para ver o custo e o lucro reais
 Escolha entre 20 idiomas nas configurações
 Na gestão, alterne entre visão geral, vendas e estoque
+Por item
+Total da venda
+Dividido por quantidade

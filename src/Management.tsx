@@ -1,3 +1,4 @@
+import { saleCount, saleGroup } from './saleGroup'
 import { categoryText, tr } from './i18n'
 import { showDate } from './i18n'
 import { language, rtl } from './language'
@@ -308,6 +309,18 @@ export function Management({ view, r, report, open, remove, deliver, initial, sp
     }
     return a.status ? products.filter(i => i.status === a.status) : products
   }, [products, incoming, a.onTheWayOnly, a.status])
+  const groups = useMemo(() => {
+    const totals = new Map<string, { count: number; total: number }>()
+    for (const s of r.sales) {
+      const group = saleGroup(s.id)
+      if (!group) continue
+      const value = totals.get(group) ?? { count: 0, total: 0 }
+      value.count++
+      value.total += s.total
+      totals.set(group, value)
+    }
+    return totals
+  }, [r.sales])
   const { sales: orders, movementRows } = useMemo(() => {
     const q = norm(b.q)
     const matchesOrder = (s: Report['sales'][number]) =>
@@ -333,6 +346,8 @@ export function Management({ view, r, report, open, remove, deliver, initial, sp
   }, [b, from, to, scope, r, byId, byMovement, report, language])
   const sales = useMemo(() => byMovement || b.queue === 'All orders' ? orders
     : orders.filter(orderMatches[b.queue]), [orders, byMovement, b.queue])
+  const visibleCount = useMemo(() => saleCount(sales), [sales])
+  const totalCount = useMemo(() => saleCount(r.sales), [r.sales])
   const scopedItem = scope.item ? byId.get(scope.item) : undefined
   const itemSummary = useMemo(() => {
     let reserved = 0, batches = 0, stock = 0
@@ -460,7 +475,7 @@ export function Management({ view, r, report, open, remove, deliver, initial, sp
         <button id="showInventory" aria-pressed={!salesPane} className={!salesPane ? 'active' : ''}
           onClick={() => showSales(false)}>{tr("Items & Costs · ")}{items.length}</button>
         <button aria-pressed={salesPane} className={salesPane ? 'active' : ''}
-          onClick={() => showSales(true)}>{tr("Sales Log · ")}{byMovement ? movementRows.length : sales.length}</button>
+          onClick={() => showSales(true)}>{tr("Sales Log · ")}{byMovement ? movementRows.length : visibleCount}</button>
       </div>}
       {(scoped || (view === 'Overview' && a.onTheWayOnly)) && (
         <button className="scope selected" title={tr("Clear dashboard filter")} onClick={() => {
@@ -716,7 +731,7 @@ export function Management({ view, r, report, open, remove, deliver, initial, sp
           <h3>
             <ReceiptText />{tr(" Sales Log")}{' '}
             <span className="counter">
-              {byMovement ? movementRows.length : sales.length === r.sales.length ? sales.length : sales.length + ' / ' + r.sales.length}
+              {byMovement ? movementRows.length : visibleCount === totalCount ? visibleCount : visibleCount + ' / ' + totalCount}
             </span>
           </h3>
           <div className="tools">
@@ -826,8 +841,17 @@ export function Management({ view, r, report, open, remove, deliver, initial, sp
                 )}
               </div>
             }
-            render={(s) => (
-              <div className="entry orderEntry" key={s.id}>
+            render={(s) => {
+              const group = saleGroup(s.id)
+              const linked = group && groups.get(group)
+              return <div className="entry orderEntry" key={s.id}>
+                {group && linked && <button className="link saleLink" onClick={() => {
+                  clearSalesPane()
+                  setB({ ...saleDefaults, q: group })
+                  document.getElementById('salesSearch')?.focus()
+                }}>
+                  {tr('Sale')} #{group.slice(0,8)} · {linked.count} {tr('items')} · {fmt(linked.total)}
+                </button>}
                 <button className="entryMain" onClick={() => open(s.returns ? {kind:'return',id:s.id} : { kind: 'sale', sale: s })}>
                   <div className="flex gap-2 items-center">
                     {(salesView || byId.get(s.itemId)?.icon) && <ItemIcon item={byId.get(s.itemId)!} />}
@@ -863,7 +887,7 @@ export function Management({ view, r, report, open, remove, deliver, initial, sp
                   <SaleActions sale={s} open={open} remove={remove} r={r} />
                 </div>
               </div>
-            )}
+            }}
           />}
         </section>
       </div>
