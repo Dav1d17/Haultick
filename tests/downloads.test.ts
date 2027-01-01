@@ -8,8 +8,8 @@ test('README download links and visible button artwork advertise the same releas
   assert.equal(new Set(versions).size, 1)
   const version = versions[0]
   for (const platform of ['windows', 'macos']) {
-    const path = 'docs/images/download-' + platform + '.svg'
-    assert.ok(readme.includes(path + '?v=' + version + '"'))
+    const path = 'docs/images/download-' + platform + '-v' + version + '.svg'
+    assert.ok(readme.includes(path + '"'))
     assert.ok(readFileSync(path, 'utf8').includes('>v' + version + '</text>'))
   }
   for (const file of ['Setup-' + version + '.exe', 'Portable-' + version + '.exe', version + '-mac-universal.dmg']) {

@@ -4,11 +4,11 @@
 
 <p align="center">
   <a href="https://github.com/Dav1d17/Haultick/releases/download/v1.2.0/Haultick-Setup-1.2.0.exe">
-    <img src="docs/images/download-windows.svg?v=1.2.0" width="212" height="52" alt="Download Haultick v1.2.0 for Windows (Setup EXE)">
+    <img src="docs/images/download-windows-v1.2.0.svg" width="212" height="52" alt="Download Haultick v1.2.0 for Windows (Setup EXE)">
   </a>
   &nbsp;&nbsp;
   <a href="#macos">
-    <img src="docs/images/download-macos.svg?v=1.2.0" width="212" height="52" alt="Install Haultick v1.2.0 for macOS (universal)">
+    <img src="docs/images/download-macos-v1.2.0.svg" width="212" height="52" alt="Install Haultick v1.2.0 for macOS (universal)">
   </a>
 </p>
 
