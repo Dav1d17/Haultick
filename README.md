@@ -3,12 +3,12 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/Dav1d17/Haultick/releases/download/v1.1.0/Haultick-Setup-1.1.0.exe">
-    <img src="docs/images/download-windows.svg" width="212" height="52" alt="Download Haultick v1.1.0 for Windows (Setup EXE)">
+  <a href="https://github.com/Dav1d17/Haultick/releases/download/v1.2.0/Haultick-Setup-1.2.0.exe">
+    <img src="docs/images/download-windows.svg" width="212" height="52" alt="Download Haultick v1.2.0 for Windows (Setup EXE)">
   </a>
   &nbsp;&nbsp;
   <a href="#macos">
-    <img src="docs/images/download-macos.svg" width="212" height="52" alt="Install Haultick v1.1.0 for macOS (universal)">
+    <img src="docs/images/download-macos.svg" width="212" height="52" alt="Install Haultick v1.2.0 for macOS (universal)">
   </a>
 </p>
 
@@ -152,10 +152,10 @@ The macOS build is ad-hoc signed and has no Apple notarization, so macOS Gatekee
   set -e
   dir=$(mktemp -d)
   trap 'hdiutil detach "$dir/mnt" -quiet 2>/dev/null || true; rm -rf "$dir"' EXIT
-  curl -fL "https://github.com/Dav1d17/Haultick/releases/download/v1.1.0/Haultick-1.1.0-mac-universal.dmg" -o "$dir/Haultick-1.1.0-mac-universal.dmg"
-  curl -fL "https://github.com/Dav1d17/Haultick/releases/download/v1.1.0/SHA256SUMS-mac.txt" -o "$dir/SHA256SUMS-mac.txt"
+  curl -fL "https://github.com/Dav1d17/Haultick/releases/download/v1.2.0/Haultick-1.2.0-mac-universal.dmg" -o "$dir/Haultick-1.2.0-mac-universal.dmg"
+  curl -fL "https://github.com/Dav1d17/Haultick/releases/download/v1.2.0/SHA256SUMS-mac.txt" -o "$dir/SHA256SUMS-mac.txt"
   (cd "$dir" && shasum -a 256 -c SHA256SUMS-mac.txt)
-  hdiutil attach "$dir/Haultick-1.1.0-mac-universal.dmg" -mountpoint "$dir/mnt" -nobrowse -quiet
+  hdiutil attach "$dir/Haultick-1.2.0-mac-universal.dmg" -mountpoint "$dir/mnt" -nobrowse -quiet
   rm -rf /Applications/Haultick.app
   ditto "$dir/mnt/Haultick.app" /Applications/Haultick.app
   hdiutil detach "$dir/mnt" -quiet
@@ -169,7 +169,7 @@ This command downloads the universal disk image to a temporary folder, checks it
 <details>
 <summary><strong>Prefer to download the .dmg manually?</strong></summary>
 
-**[Download the universal Mac DMG](https://github.com/Dav1d17/Haultick/releases/download/v1.1.0/Haultick-1.1.0-mac-universal.dmg)** · [SHA-256 checksum](https://github.com/Dav1d17/Haultick/releases/download/v1.1.0/SHA256SUMS-mac.txt)
+**[Download the universal Mac DMG](https://github.com/Dav1d17/Haultick/releases/download/v1.2.0/Haultick-1.2.0-mac-universal.dmg)** · [SHA-256 checksum](https://github.com/Dav1d17/Haultick/releases/download/v1.2.0/SHA256SUMS-mac.txt)
 
 1. Open the disk image and drag **Haultick** into **Applications**.
 2. Eject the disk image and open **Haultick** from **Applications**.
