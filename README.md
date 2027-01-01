@@ -3,12 +3,12 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/Dav1d17/Haultick/releases/download/v1.2.0/Haultick-Setup-1.2.0.exe">
-    <img src="docs/images/download-windows-v1.2.0.svg" width="212" height="52" alt="Download Haultick v1.2.0 for Windows (Setup EXE)">
+  <a href="https://github.com/Dav1d17/Haultick/releases/download/v1.2.1/Haultick-Setup-1.2.1.exe">
+    <img src="docs/images/download-windows-v1.2.1.svg" width="212" height="52" alt="Download Haultick v1.2.1 for Windows (Setup EXE)">
   </a>
   &nbsp;&nbsp;
   <a href="#macos">
-    <img src="docs/images/download-macos-v1.2.0.svg" width="212" height="52" alt="Install Haultick v1.2.0 for macOS (universal)">
+    <img src="docs/images/download-macos-v1.2.1.svg" width="212" height="52" alt="Install Haultick v1.2.1 for macOS (universal)">
   </a>
 </p>
 
@@ -23,7 +23,7 @@
 
 **Haultick** helps resellers track inventory, incoming orders, and profit after fees on Windows and macOS. Your inventory stays on your computer. No account or cloud sync required.
 
-**[New in v1.2.0](https://github.com/Dav1d17/Haultick/releases/tag/v1.2.0)** · Sell several products in one sale. Set prices separately or enter one total and split it by quantity.
+**[New in v1.2.1](https://github.com/Dav1d17/Haultick/releases/tag/v1.2.1)** · Consistent RTL/LTR alignment in the Settings language selector with clean mixed-script labels.
 
 ## Showcase
 
@@ -154,10 +154,10 @@ The macOS build is ad-hoc signed and has no Apple notarization, so macOS Gatekee
   set -e
   dir=$(mktemp -d)
   trap 'hdiutil detach "$dir/mnt" -quiet 2>/dev/null || true; rm -rf "$dir"' EXIT
-  curl -fL "https://github.com/Dav1d17/Haultick/releases/download/v1.2.0/Haultick-1.2.0-mac-universal.dmg" -o "$dir/Haultick-1.2.0-mac-universal.dmg"
-  curl -fL "https://github.com/Dav1d17/Haultick/releases/download/v1.2.0/SHA256SUMS-mac.txt" -o "$dir/SHA256SUMS-mac.txt"
+  curl -fL "https://github.com/Dav1d17/Haultick/releases/download/v1.2.1/Haultick-1.2.1-mac-universal.dmg" -o "$dir/Haultick-1.2.1-mac-universal.dmg"
+  curl -fL "https://github.com/Dav1d17/Haultick/releases/download/v1.2.1/SHA256SUMS-mac.txt" -o "$dir/SHA256SUMS-mac.txt"
   (cd "$dir" && shasum -a 256 -c SHA256SUMS-mac.txt)
-  hdiutil attach "$dir/Haultick-1.2.0-mac-universal.dmg" -mountpoint "$dir/mnt" -nobrowse -quiet
+  hdiutil attach "$dir/Haultick-1.2.1-mac-universal.dmg" -mountpoint "$dir/mnt" -nobrowse -quiet
   rm -rf /Applications/Haultick.app
   ditto "$dir/mnt/Haultick.app" /Applications/Haultick.app
   hdiutil detach "$dir/mnt" -quiet
@@ -171,7 +171,7 @@ This command downloads the universal disk image to a temporary folder, checks it
 <details>
 <summary><strong>Prefer to download the .dmg manually?</strong></summary>
 
-**[Download the universal Mac DMG](https://github.com/Dav1d17/Haultick/releases/download/v1.2.0/Haultick-1.2.0-mac-universal.dmg)** · [SHA-256 checksum](https://github.com/Dav1d17/Haultick/releases/download/v1.2.0/SHA256SUMS-mac.txt)
+**[Download the universal Mac DMG](https://github.com/Dav1d17/Haultick/releases/download/v1.2.1/Haultick-1.2.1-mac-universal.dmg)** · [SHA-256 checksum](https://github.com/Dav1d17/Haultick/releases/download/v1.2.1/SHA256SUMS-mac.txt)
 
 1. Open the disk image and drag **Haultick** into **Applications**.
 2. Eject the disk image and open **Haultick** from **Applications**.
@@ -193,14 +193,14 @@ Use Command in place of Ctrl for the shortcuts above. Inventory stays in `~/Libr
 
 ## Windows
 
-Choose a Windows x64 download for [Haultick v1.2.0](https://github.com/Dav1d17/Haultick/releases/tag/v1.2.0).
+Choose a Windows x64 download for [Haultick v1.2.1](https://github.com/Dav1d17/Haultick/releases/tag/v1.2.1).
 
-- **[Windows installer](https://github.com/Dav1d17/Haultick/releases/download/v1.2.0/Haultick-Setup-1.2.0.exe)** (recommended) adds Start Menu and desktop shortcuts and supports in-app updates.
-- **[Windows portable](https://github.com/Dav1d17/Haultick/releases/download/v1.2.0/Haultick-Portable-1.2.0.exe)** runs from a folder or USB drive without installation.
+- **[Windows installer](https://github.com/Dav1d17/Haultick/releases/download/v1.2.1/Haultick-Setup-1.2.1.exe)** (recommended) adds Start Menu and desktop shortcuts and supports in-app updates.
+- **[Windows portable](https://github.com/Dav1d17/Haultick/releases/download/v1.2.1/Haultick-Portable-1.2.1.exe)** runs from a folder or USB drive without installation.
 
 Both Windows versions use the same save folder (`%AppData%\Haultick`), so switching between them keeps your data. Fresh installs with no existing save file start completely blank.
 
-> Note: Builds are unsigned right now, so Windows SmartScreen may show a "Windows protected your PC" warning the first time you run them. Click **More info > Run anyway**. You can verify the files using [SHA256SUMS.txt](https://github.com/Dav1d17/Haultick/releases/download/v1.2.0/SHA256SUMS.txt).
+> Note: Builds are unsigned right now, so Windows SmartScreen may show a "Windows protected your PC" warning the first time you run them. Click **More info > Run anyway**. You can verify the files using [SHA256SUMS.txt](https://github.com/Dav1d17/Haultick/releases/download/v1.2.1/SHA256SUMS.txt).
 
 ### Updates
 

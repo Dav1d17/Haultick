@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="212" height="52" viewBox="0 0 212 52" role="img" aria-label="Download Haultick v1.2.1 for Windows">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#232136"/>
+      <stop offset="100%" stop-color="#171625"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.75" y="0.75" width="210.5" height="50.5" rx="10" fill="url(#bg)" stroke="#4c4775" stroke-width="1.5"/>
+  <!-- Windows logo -->
+  <g transform="translate(21, 14) scale(1.0)" fill="#38bdf8">
+    <path d="M0 3.449L9.75 2.1v.003v9.397H0V3.449zm11.02-1.522L24 0v11.499H11.02V1.927zM0 12.501h9.75v9.398L0 20.55v-8.049zm11.02 0H24V24l-12.98-1.927v-9.572z"/>
+  </g>
+  <text x="58" y="21" fill="#c7d2fe" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="500" letter-spacing="0.2">Download for</text>
+  <text x="58" y="39" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="-0.2">Windows</text>
+  <text x="194" y="38" fill="#9ca3af" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="500" text-anchor="end">v1.2.1</text>
+</svg>
